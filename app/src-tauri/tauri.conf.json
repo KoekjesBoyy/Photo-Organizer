@@ -30,6 +30,12 @@
       "dmg"
     ],
     "category": "Photography",
+    "resources": {
+      "../../models/ch_PP-OCRv4_det_infer.onnx": "models/ch_PP-OCRv4_det_infer.onnx",
+      "../../models/en_PP-OCRv4_rec_infer.onnx": "models/en_PP-OCRv4_rec_infer.onnx",
+      "../../models/en_dict.txt": "models/en_dict.txt",
+      "../../models/MODELS.md": "models/MODELS.md"
+    },
     "shortDescription": "Sort motocross photos into folders by number plate",
     "longDescription": "MX Sorter is a free, offline desktop app that sorts motocross race photos into folders named after the rider's number plate. Uncertain photos go to an Unknown folder.",
     "icon": [

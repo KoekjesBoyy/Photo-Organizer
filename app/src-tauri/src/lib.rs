@@ -1,21 +1,57 @@
 //! MX Sorter desktop shell (Tauri 2).
 //!
-//! The frontend is a plain static site in `../ui` (no bundler). It talks to
-//! Rust through `window.__TAURI__.core.invoke(...)` (enabled by
-//! `app.withGlobalTauri = true` in `tauri.conf.json`).
+//! The frontend is a plain static site in `../frontend` (no bundler). It talks to Rust
+//! through `window.__TAURI__.core.invoke(...)` (enabled by `app.withGlobalTauri = true`
+//! in `tauri.conf.json`); the command/event contract is in `docs/ARCHITECTURE.md`.
+//!
+//! * [`commands`] — one `#[tauri::command]` per contract entry
+//! * [`runner`] — the run thread and the `run://*` events
+//! * [`state`] — settings, models folder, active run, cached results
 
-/// Bridge smoke test: the UI calls `invoke("ping")` and expects `"pong"`.
-#[tauri::command]
-fn ping() -> String {
-    "pong".to_string()
+mod commands;
+mod runner;
+mod state;
+
+use tauri::Manager;
+
+/// `RUST_LOG` (env_logger syntax) controls the level; default `info`. Core warnings
+/// (unreadable photos, skipped manifests, ...) go to stderr.
+fn init_logging() {
+    let env = env_logger::Env::default().filter_or("RUST_LOG", "info");
+    let _ = env_logger::Builder::from_env(env).format_timestamp_millis().try_init();
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    init_logging();
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![ping])
+        .setup(|app| {
+            log::info!("MX Sorter {} starting", app.package_info().version);
+            let state = state::AppState::init(app.handle())?;
+            app.manage(state);
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::ping,
+            commands::get_app_info,
+            commands::get_settings,
+            commands::save_settings,
+            commands::pick_folder,
+            commands::scan_folder,
+            commands::start_run,
+            commands::cancel_run,
+            commands::get_run_status,
+            commands::get_run_result,
+            commands::list_runs,
+            commands::list_unknowns,
+            commands::get_unknown_item,
+            commands::get_thumbnail,
+            commands::assign_photo,
+            commands::undo_run,
+            commands::open_path,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running MX Sorter");
 }

@@ -12,7 +12,7 @@ use anyhow::{bail, Context, Result};
 
 use crate::burst::{group_by_time, propagate, PhotoMeta};
 use crate::fileops::{copy_file, move_file, safe_folder_name};
-use crate::manifest::{new_run_id, now_rfc3339, Entry, Manifest, Op, Stats};
+use crate::manifest::{new_run_id, now_rfc3339, validate_run_id, Entry, Manifest, Op, Stats};
 use crate::ocr::{load_image_oriented_bytes, OcrEngine, OcrOptions, TextHit, DEFAULT_DET_MODEL, DEFAULT_REC_DICT, DEFAULT_REC_MODEL};
 use crate::plate::{analyze, PlateAnalysis, PlateOptions, PlateStatus, Reason, StartList};
 use crate::scan::{list_photos, DEFAULT_OUTPUT_SUBFOLDER};
@@ -86,6 +86,9 @@ pub struct RunOptions {
     pub escalate: bool,
     /// Analyse and report, but move nothing and write no manifest.
     pub dry_run: bool,
+    /// Use this run id (`YYYYMMDD-HHMMSS-xxxx`, see [`validate_run_id`]) instead of
+    /// generating one, so a caller can know the id before the run starts.
+    pub run_id: Option<String>,
 }
 
 impl RunOptions {
@@ -97,6 +100,7 @@ impl RunOptions {
             limit_side: config.limit_side,
             escalate: config.escalate,
             dry_run: false,
+            run_id: None,
         }
     }
 }
@@ -447,7 +451,13 @@ pub fn run(
 ) -> Result<RunResult> {
     let started = Instant::now();
     let started_at = now_rfc3339();
-    let run_id = new_run_id();
+    let run_id = match &opts.run_id {
+        Some(id) => {
+            validate_run_id(id)?;
+            id.clone()
+        }
+        None => new_run_id(),
+    };
     let source = PathBuf::from(&config.source);
     if config.source.is_empty() || !source.is_dir() {
         bail!("source folder {} does not exist", source.display());
@@ -690,6 +700,27 @@ mod tests {
         cfg.file_mode = FileMode::Copy;
         cfg.multi_rider = MultiRider::CopyToEach;
         assert_eq!(plan_ops(&a, &cfg), vec![(Some("18".into()), Op::Copy), (Some("42".into()), Op::Copy)]);
+    }
+
+    #[test]
+    fn custom_run_id_is_used_and_validated() {
+        let Some(models) = find_models_dir(&[]) else {
+            eprintln!("models not found; skipping");
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let mut cfg = RunConfig::default();
+        cfg.source = dir.path().to_string_lossy().into_owned();
+        let mut opts = RunOptions::from_config(&cfg, &models);
+        opts.dry_run = true;
+        opts.threads = 1;
+        opts.run_id = Some("20260908-120000-beef".into());
+        let cancel = Arc::new(AtomicBool::new(false));
+        let r = run(&cfg, &opts, cancel.clone(), &|_| {}).unwrap();
+        assert_eq!(r.run_id, "20260908-120000-beef");
+        assert_eq!(r.total, 0);
+        opts.run_id = Some("../evil".into());
+        assert!(run(&cfg, &opts, cancel, &|_| {}).is_err());
     }
 
     #[test]

@@ -24,6 +24,14 @@ struct Photo<'a> {
     latest: &'a Entry,
 }
 
+impl Photo<'_> {
+    /// Still an unknown photo the user has not dealt with, and still on disk.
+    fn is_pending(&self) -> bool {
+        let e = self.latest;
+        e.number.is_none() && !e.resolved && Path::new(&e.dst).exists()
+    }
+}
+
 /// Photos of a run in time order (timestamp, then file name), one per source file.
 fn photos_in_time_order(m: &Manifest) -> Vec<Photo<'_>> {
     let mut order: Vec<&str> = Vec::new();
@@ -66,55 +74,91 @@ fn small_thumb(output: &Path, run_id: &str, src: &str, current: &Path) -> Option
     get_or_make_thumb(current, THUMB_SIDE, Some(&cache)).ok()
 }
 
-/// Unresolved unknown photos of a run that are still in the unknown folder, in time order.
-pub fn list_unknowns(output: &Path, run_id: &str) -> Result<Vec<UnknownItem>> {
-    let m = Manifest::load(output, run_id)?;
-    let photos = photos_in_time_order(&m);
-    let mut items = Vec::new();
-    for (pos, p) in photos.iter().enumerate() {
-        let e = p.latest;
-        if e.number.is_some() || e.resolved {
+/// The review item for `photos[pos]`. With `with_images` the small thumbnail, the
+/// candidate crops and the burst thumbnails are filled in (cache reads, and image
+/// decoding when a cache file is missing); without it they are `None` and nothing but
+/// the manifest is touched.
+fn build_item(output: &Path, run_id: &str, photos: &[Photo<'_>], pos: usize, with_images: bool) -> UnknownItem {
+    let p = &photos[pos];
+    let e = p.latest;
+    let file = Path::new(&e.dst);
+    let candidates = e
+        .candidates
+        .iter()
+        .enumerate()
+        .map(|(i, c)| Candidate {
+            number: c.number.clone(),
+            score: c.score,
+            crop: if with_images { e.crop_paths.get(i).and_then(|p| read_data_url(Path::new(p))) } else { None },
+        })
+        .collect();
+    let mut burst = Vec::new();
+    for offset in -BURST_RADIUS..=BURST_RADIUS {
+        let j = pos as i64 + offset as i64;
+        if j < 0 || j >= photos.len() as i64 {
             continue;
         }
-        let file = Path::new(&e.dst);
-        if !file.exists() {
-            continue;
-        }
-        let candidates = e
-            .candidates
-            .iter()
-            .enumerate()
-            .map(|(i, c)| Candidate {
-                number: c.number.clone(),
-                score: c.score,
-                crop: e.crop_paths.get(i).and_then(|p| read_data_url(Path::new(p))),
-            })
-            .collect();
-        let mut burst = Vec::new();
-        for offset in -BURST_RADIUS..=BURST_RADIUS {
-            let j = pos as i64 + offset as i64;
-            if j < 0 || j >= photos.len() as i64 {
-                continue;
-            }
-            let n = &photos[j as usize];
-            let current = Path::new(&n.latest.dst);
-            burst.push(BurstNeighbor {
-                file: n.latest.dst.clone(),
-                number: n.latest.number.clone(),
-                offset,
-                thumb: small_thumb(output, run_id, n.src, current),
-            });
-        }
-        items.push(UnknownItem {
-            file: e.dst.clone(),
-            name: file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
-            timestamp: e.timestamp.clone(),
-            thumb: small_thumb(output, run_id, p.src, file),
-            candidates,
-            burst,
+        let n = &photos[j as usize];
+        let current = Path::new(&n.latest.dst);
+        burst.push(BurstNeighbor {
+            file: n.latest.dst.clone(),
+            number: n.latest.number.clone(),
+            offset,
+            thumb: if with_images { small_thumb(output, run_id, n.src, current) } else { None },
         });
     }
-    Ok(items)
+    UnknownItem {
+        file: e.dst.clone(),
+        name: file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+        timestamp: e.timestamp.clone(),
+        thumb: if with_images { small_thumb(output, run_id, p.src, file) } else { None },
+        candidates,
+        burst,
+    }
+}
+
+fn list(output: &Path, run_id: &str, with_images: bool) -> Result<Vec<UnknownItem>> {
+    let m = Manifest::load(output, run_id)?;
+    let photos = photos_in_time_order(&m);
+    Ok(photos
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.is_pending())
+        .map(|(pos, _)| build_item(output, run_id, &photos, pos, with_images))
+        .collect())
+}
+
+/// Unresolved unknown photos of a run that are still in the unknown folder, in time order,
+/// with thumbnails and crops. Prefer [`list_unknowns_light`] + [`get_unknown_item`] for
+/// large runs.
+pub fn list_unknowns(output: &Path, run_id: &str) -> Result<Vec<UnknownItem>> {
+    list(output, run_id, true)
+}
+
+/// The same items as [`list_unknowns`] but without any image data: `thumb`, every
+/// candidate `crop` and every burst `thumb` are `None`. Only the manifest is read (plus
+/// one `exists` check per unknown photo), so this is fast even for thousands of items.
+pub fn list_unknowns_light(output: &Path, run_id: &str) -> Result<Vec<UnknownItem>> {
+    list(output, run_id, false)
+}
+
+/// The full review item (thumbnail, crops, burst thumbnails) of one unresolved unknown
+/// photo. `file` is its current path as listed by [`list_unknowns_light`]; a bare file
+/// name inside the unknown folder is accepted as a fallback.
+pub fn get_unknown_item(output: &Path, run_id: &str, file: &Path) -> Result<UnknownItem> {
+    let m = Manifest::load(output, run_id)?;
+    let photos = photos_in_time_order(&m);
+    let pending = |p: &Photo<'_>| p.is_pending();
+    let pos = photos
+        .iter()
+        .position(|p| pending(p) && Path::new(&p.latest.dst) == file)
+        .or_else(|| photos.iter().position(|p| pending(p) && same_file(Path::new(&p.latest.dst), file)))
+        .or_else(|| {
+            let name = file.file_name()?;
+            photos.iter().position(|p| pending(p) && Path::new(&p.latest.dst).file_name() == Some(name))
+        })
+        .with_context(|| format!("{} is not an unresolved unknown photo of run {run_id}", file.display()))?;
+    Ok(build_item(output, run_id, &photos, pos, true))
 }
 
 fn same_file(a: &Path, b: &Path) -> bool {
@@ -206,17 +250,16 @@ mod tests {
         }
     }
 
-    #[test]
-    fn list_assign_and_undo() {
-        let tmp = tempfile::tempdir().unwrap();
-        let source = tmp.path().join("src");
-        let output = tmp.path().join("out");
+    /// Three tiny fake photos moved by a fake run: p0 sorted to 18 (t=1), p1 unknown (t=2),
+    /// p2 unknown (t=3). Returns the output folder, the saved manifest and `(src, dst)` pairs.
+    fn fixture(tmp: &Path) -> (PathBuf, Manifest, Vec<(PathBuf, PathBuf)>) {
+        let source = tmp.join("src");
+        let output = tmp.join("out");
         std::fs::create_dir_all(&source).unwrap();
         let mut cfg = RunConfig::default();
         cfg.source = source.to_string_lossy().into_owned();
         cfg.output = output.to_string_lossy().into_owned();
         let mut m = Manifest::new("20260908-120000-0009", &cfg, "Onbekend");
-        // three photos: p1 sorted 18 (t=1), p2 unknown (t=2), p3 unknown (t=3); files are tiny fakes
         let mut files = Vec::new();
         for (i, (num, ts)) in [(Some("18"), "2026-09-08T12:00:01.000"), (None, "2026-09-08T12:00:02.000"), (None, "2026-09-08T12:00:03.000")].iter().enumerate() {
             let src = source.join(format!("p{i}.jpg"));
@@ -231,6 +274,13 @@ mod tests {
         }
         m.stats = Stats { total: 3, sorted: 1, unknown: 2, multi: 0 };
         m.save().unwrap();
+        (output, m, files)
+    }
+
+    #[test]
+    fn list_assign_and_undo() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (output, m, files) = fixture(tmp.path());
 
         let items = list_unknowns(&output, &m.run_id).unwrap();
         assert_eq!(items.len(), 2);
@@ -278,5 +328,48 @@ mod tests {
             assert_eq!(std::fs::read(src).unwrap(), format!("photo {i}").as_bytes());
         }
         assert!(!output.join("42").exists());
+    }
+
+    #[test]
+    fn light_listing_and_single_item() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (output, m, files) = fixture(tmp.path());
+        // A cached thumbnail exists for p2 so the full item has image data, the light one not.
+        let cache = thumb_path(&output, &m.run_id, &files[2].0, "t160");
+        std::fs::create_dir_all(cache.parent().unwrap()).unwrap();
+        std::fs::write(&cache, b"\xFF\xD8fake jpeg").unwrap();
+
+        let light = list_unknowns_light(&output, &m.run_id).unwrap();
+        let full = list_unknowns(&output, &m.run_id).unwrap();
+        assert_eq!(light.len(), 2);
+        assert_eq!(light.len(), full.len());
+        for (l, f) in light.iter().zip(&full) {
+            assert_eq!(l.file, f.file);
+            assert_eq!(l.name, f.name);
+            assert_eq!(l.timestamp, f.timestamp);
+            assert_eq!(l.candidates.len(), f.candidates.len());
+            assert_eq!(l.burst.len(), f.burst.len());
+            assert!(l.thumb.is_none());
+            assert!(l.candidates.iter().all(|c| c.crop.is_none()));
+            assert!(l.burst.iter().all(|b| b.thumb.is_none()));
+        }
+        assert!(light[1].thumb.is_none(), "light item never carries the cached thumb");
+        assert!(full[1].thumb.as_deref().unwrap().starts_with("data:image/jpeg;base64,"), "full item uses the cache");
+
+        let item = get_unknown_item(&output, &m.run_id, &files[2].1).unwrap();
+        assert_eq!(item.file, files[2].1.to_string_lossy());
+        assert_eq!(item.name, "p2.jpg");
+        assert!(item.thumb.is_some());
+        let offsets: Vec<i32> = item.burst.iter().map(|b| b.offset).collect();
+        assert_eq!(offsets, vec![-2, -1, 0]);
+        // by bare file name too
+        assert_eq!(get_unknown_item(&output, &m.run_id, Path::new("p1.jpg")).unwrap().file, files[1].1.to_string_lossy());
+        // sorted photos and unknown paths are refused
+        assert!(get_unknown_item(&output, &m.run_id, &files[0].1).is_err());
+        assert!(get_unknown_item(&output, &m.run_id, Path::new("/nope.jpg")).is_err());
+        // after a manual assignment the photo is gone from both listings
+        assign_photo(&output, &m.run_id, &files[2].1, Some("7")).unwrap();
+        assert_eq!(list_unknowns_light(&output, &m.run_id).unwrap().len(), 1);
+        assert!(get_unknown_item(&output, &m.run_id, &files[2].1).is_err());
     }
 }
