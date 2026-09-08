@@ -15,7 +15,7 @@ use mxsort_core::types::{
 };
 use mxsort_core::{fileops, review, scan, thumbs};
 use serde::Serialize;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Runtime, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -36,7 +36,7 @@ pub fn ping() -> String {
 }
 
 #[tauri::command(rename_all = "snake_case")]
-pub fn get_app_info(app: AppHandle, state: State<'_, AppState>) -> Result<AppInfo, String> {
+pub fn get_app_info<R: Runtime>(app: AppHandle<R>, state: State<'_, AppState>) -> Result<AppInfo, String> {
     let info = AppInfo {
         version: app.package_info().version.to_string(),
         platform: Platform::current(),
@@ -106,7 +106,7 @@ pub fn save_settings(state: State<'_, AppState>, settings: Settings) -> Result<S
 /// Native folder picker. `kind` is `"source"` or `"output"`; `start` an optional folder
 /// to open the dialog in. Resolves to `null` when the user cancels.
 #[tauri::command(rename_all = "snake_case")]
-pub async fn pick_folder(app: AppHandle, state: State<'_, AppState>, kind: String, start: Option<String>) -> Result<Option<String>, String> {
+pub async fn pick_folder<R: Runtime>(app: AppHandle<R>, state: State<'_, AppState>, kind: String, start: Option<String>) -> Result<Option<String>, String> {
     let dutch = match state.settings().language {
         Language::Nl => true,
         Language::En => false,
@@ -156,7 +156,7 @@ pub struct StartRunResponse {
 }
 
 #[tauri::command(rename_all = "snake_case")]
-pub async fn start_run(app: AppHandle, state: State<'_, AppState>, config: RunConfig) -> Result<StartRunResponse, String> {
+pub async fn start_run<R: Runtime>(app: AppHandle<R>, state: State<'_, AppState>, config: RunConfig) -> Result<StartRunResponse, String> {
     runner::start(&app, &state, config).map(|run_id| StartRunResponse { run_id })
 }
 
@@ -299,6 +299,11 @@ pub async fn undo_run(state: State<'_, AppState>, run_id: String) -> Result<Undo
     }
     let result = tauri::async_runtime::spawn_blocking(move || {
         let mut m = Manifest::load(&output, &run_id).map_err(fmt_err)?;
+        if m.undone {
+            // The UI disables its undo button after a successful undo (and its browser
+            // mock rejects a second call); a silent "0 restored" would only mislead.
+            return Err(format!("Run {run_id} was already undone."));
+        }
         fileops::undo(&mut m).map_err(fmt_err)
     })
     .await
@@ -309,7 +314,7 @@ pub async fn undo_run(state: State<'_, AppState>, run_id: String) -> Result<Undo
 
 /// Open a folder in Finder/Explorer, or reveal a file in its folder.
 #[tauri::command(rename_all = "snake_case")]
-pub fn open_path(app: AppHandle, path: String) -> Result<(), String> {
+pub fn open_path<R: Runtime>(app: AppHandle<R>, path: String) -> Result<(), String> {
     let p = PathBuf::from(path.trim());
     if !p.exists() {
         return Err(format!("{} does not exist.", p.display()));

@@ -11,7 +11,7 @@ use mxsort_core::run;
 use mxsort_core::scan::DEFAULT_OUTPUT_SUBFOLDER;
 use mxsort_core::settings;
 use mxsort_core::types::{Progress, RunResult, Settings};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Runtime};
 
 /// The run that is currently executing on its own thread.
 pub struct ActiveRun {
@@ -48,9 +48,20 @@ impl AppState {
     /// Models are looked up in this order: `$MXSORT_MODELS`, `<resource dir>/models`
     /// (bundled; in dev the Tauri build script copies them to `target/<profile>/models`),
     /// `<repo>/models` (dev fallback), then the core's exe-relative candidates.
-    pub fn init(app: &AppHandle) -> Result<Self, Box<dyn std::error::Error>> {
-        let config_dir = app.path().app_config_dir()?;
-        let app_data_dir = app.path().app_data_dir().unwrap_or_else(|_| config_dir.clone());
+    ///
+    /// `$MXSORT_CONFIG_DIR`, when set, replaces both the app config dir (`settings.json`)
+    /// and the app data dir, so tests and portable installs never touch the user's own
+    /// settings.
+    pub fn init<R: Runtime>(app: &AppHandle<R>) -> Result<Self, Box<dyn std::error::Error>> {
+        let override_dir = std::env::var_os("MXSORT_CONFIG_DIR").map(PathBuf::from).filter(|p| !p.as_os_str().is_empty());
+        let config_dir = match &override_dir {
+            Some(dir) => dir.clone(),
+            None => app.path().app_config_dir()?,
+        };
+        let app_data_dir = match &override_dir {
+            Some(dir) => dir.clone(),
+            None => app.path().app_data_dir().unwrap_or_else(|_| config_dir.clone()),
+        };
         let settings_path = config_dir.join("settings.json");
         let settings = settings::load(&settings_path);
 

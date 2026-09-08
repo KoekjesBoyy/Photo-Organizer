@@ -8,7 +8,7 @@ use mxsort_core::manifest::new_run_id;
 use mxsort_core::run::{self, RunOptions};
 use mxsort_core::types::{Counts, Phase, Progress, RunConfig};
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, Runtime};
 
 use crate::state::{lock, ActiveRun, AppState};
 
@@ -25,7 +25,7 @@ pub struct RunError {
 
 /// Validate the configuration, generate the run id, remember the folders and start the
 /// run thread. Returns the run id immediately.
-pub fn start(app: &AppHandle, state: &AppState, mut config: RunConfig) -> Result<String, String> {
+pub fn start<R: Runtime>(app: &AppHandle<R>, state: &AppState, mut config: RunConfig) -> Result<String, String> {
     let source_str = config.source.trim().to_string();
     if source_str.is_empty() {
         return Err("Choose a source folder first.".to_string());
@@ -107,8 +107,8 @@ pub fn start(app: &AppHandle, state: &AppState, mut config: RunConfig) -> Result
     Ok(run_id)
 }
 
-fn run_thread(
-    app: AppHandle,
+fn run_thread<R: Runtime>(
+    app: AppHandle<R>,
     config: RunConfig,
     opts: RunOptions,
     cancel: Arc<AtomicBool>,

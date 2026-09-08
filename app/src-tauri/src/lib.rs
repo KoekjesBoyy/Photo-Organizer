@@ -11,6 +11,8 @@
 mod commands;
 mod runner;
 mod state;
+#[cfg(test)]
+mod tests;
 
 use tauri::Manager;
 
@@ -21,10 +23,13 @@ fn init_logging() {
     let _ = env_logger::Builder::from_env(env).format_timestamp_millis().try_init();
 }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() {
-    init_logging();
-    tauri::Builder::default()
+/// Everything the app is made of, on top of any builder: the plugins, the setup hook
+/// (settings + models into [`state::AppState`]) and every command of the contract.
+///
+/// Generic over the runtime so that [`run`] uses it on the real (Wry) runtime and the
+/// tests drive the very same app on `tauri::test::MockRuntime`.
+pub fn build_app<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
+    builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
@@ -53,6 +58,12 @@ pub fn run() {
             commands::open_path,
             commands::frontend_log,
         ])
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    init_logging();
+    build_app(tauri::Builder::default())
         .run(tauri::generate_context!())
         .expect("error while running MX Sorter");
 }
