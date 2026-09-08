@@ -59,6 +59,16 @@ pub const MAX_TEXT_HEIGHT: f32 = 0.14;
 /// track markers, sponsor logos and cut-off plates three times out of four; a real
 /// single-digit rider is normally seen on two plates or has to be read very big and clear.
 pub const SINGLE_DIGIT_FACTOR: f32 = 0.4;
+/// A box closer than this fraction of the image width or height to the frame border may
+/// have a digit cut off by the frame ("36" for a 136 half out of the picture): x0.5.
+pub const EDGE_MARGIN: f32 = 0.02;
+pub const EDGE_FACTOR: f32 = 0.5;
+/// This many numeric hits stacked in one column (same left edge, same text height) are a
+/// scoreboard, a timing tower or a map legend, never plates: ignored.
+pub const COLUMN_MIN_HITS: usize = 3;
+/// A candidate scoring at least this fraction of the threshold that *contains* the best
+/// number ("348" next to a best "34") contradicts it: the photo goes to review.
+pub const CONFLICT_MIN_SCORE: f32 = 0.5;
 
 /// Scale for a hit's recognition confidence: 1 from [`MID_CONF`] up, [`MID_CONF_FACTOR`]
 /// from [`LOW_CONF`] up, [`LOW_CONF_FACTOR`] below.
@@ -72,13 +82,73 @@ pub fn confidence_factor(conf: f32) -> f32 {
     }
 }
 
+/// [`EDGE_FACTOR`] for a box that comes within [`EDGE_MARGIN`] of the frame border, else 1.
+pub fn edge_factor(q: &Quad, img_w: u32, img_h: u32) -> f32 {
+    if img_w == 0 || img_h == 0 {
+        return 1.0;
+    }
+    let (w, h) = (img_w as f32, img_h as f32);
+    let (mx, my) = (EDGE_MARGIN * w, EDGE_MARGIN * h);
+    if q.iter().any(|p| p[0] < mx || p[1] < my || p[0] > w - mx || p[1] > h - my) {
+        EDGE_FACTOR
+    } else {
+        1.0
+    }
+}
+
+/// Which hits sit in a column of at least [`COLUMN_MIN_HITS`] numeric hits: left edges
+/// within half a text height, text heights within 25 %, tops at least half a text height
+/// apart (stacked, not side by side) and within four text heights. Front board and side
+/// plate never line up like that; scoreboards and legends do.
+fn stacked_numeric_hits(hits: &[TextHit]) -> Vec<bool> {
+    let geo: Vec<Option<(f32, f32, f32)>> = hits
+        .iter()
+        .map(|h| {
+            if !h.text.chars().any(|c| c.is_ascii_digit()) {
+                return None;
+            }
+            let chars = h.text.chars().filter(|c| c.is_ascii_alphanumeric()).count().max(1);
+            let left = h.quad.iter().map(|p| p[0]).fold(f32::INFINITY, f32::min);
+            let top = h.quad.iter().map(|p| p[1]).fold(f32::INFINITY, f32::min);
+            Some((left, top, text_height(&h.quad, chars)))
+        })
+        .collect();
+    let mut stacked = vec![false; hits.len()];
+    for i in 0..hits.len() {
+        let Some((l, t, h)) = geo[i] else { continue };
+        let column: Vec<usize> = (0..hits.len())
+            .filter(|&j| {
+                j == i
+                    || geo[j].is_some_and(|(l2, t2, h2)| {
+                        let dt = (t - t2).abs();
+                        (l - l2).abs() <= 0.5 * h && (h - h2).abs() <= 0.25 * h && dt >= 0.5 * h && dt <= 4.0 * h
+                    })
+            })
+            .collect();
+        if column.len() >= COLUMN_MIN_HITS {
+            for j in column {
+                stacked[j] = true;
+            }
+        }
+    }
+    stacked
+}
+
 /// The single place where the user's strictness (0..=100) becomes an acceptance
-/// threshold: linear, 0.30 at 0 up to 0.90 at 100 (0.66 at the default 60).
-/// HIGHER strictness = HIGHER threshold = more photos end up in the unknown folder.
-/// Provisional; to be retuned from the benchmark.
+/// threshold. Piecewise linear, tuned on the labelled set (`bench/RESULTS.md`, round 2):
+/// 0.50 at 0, 0.66 at the default 60 (the most correct reads with at most ~3 % of all
+/// photos in a wrong folder), 1.12 at 100 (at most ~1 % wrong). HIGHER strictness =
+/// HIGHER threshold = more photos end up in the unknown folder.
 pub fn threshold_for_strictness(strictness: u8) -> f32 {
+    const AT_0: f32 = 0.50;
+    const AT_60: f32 = 0.66;
+    const AT_100: f32 = 1.12;
     let s = strictness.min(100) as f32 / 100.0;
-    (0.30 + 0.60 * s).clamp(0.30, 0.90)
+    if s <= 0.6 {
+        AT_0 + (AT_60 - AT_0) * (s / 0.6)
+    } else {
+        AT_60 + (AT_100 - AT_60) * ((s - 0.6) / 0.4)
+    }
 }
 
 /// Rider numbers entered by the user for one event.
@@ -130,6 +200,21 @@ impl StartList {
         let mut found: Option<&str> = None;
         for m in &self.members {
             if is_single_edit(number, m) {
+                if found.is_some() {
+                    return None;
+                }
+                found = Some(m.as_str());
+            }
+        }
+        found
+    }
+
+    /// The one member that is `number` with a single character removed (`92` for a read
+    /// `921`, `75` for `750`); `None` when there is no such member or more than one.
+    pub fn unique_deletion(&self, number: &str) -> Option<&str> {
+        let mut found: Option<&str> = None;
+        for m in &self.members {
+            if m.chars().count() + 1 == number.chars().count() && is_single_edit(number, m) {
                 if found.is_some() {
                     return None;
                 }
@@ -433,7 +518,9 @@ pub fn position_factor(center: [f32; 2], img_w: u32, img_h: u32) -> f32 {
 /// Apply the start list to a normalised number: exact member x1.3; single-edit
 /// distance to a unique member -> that member x0.8, unless the read is `strong` (a
 /// direct, high-confidence read is what it says: a late entry or wildcard rider must not
-/// be filed under the neighbouring number); otherwise x0.2.
+/// be filed under the neighbouring number). A strong read that is a unique member plus
+/// one extra character (`921` where the list has `92`, `750` for `75`) is that member
+/// with a stray digit glued on -> the member x0.8. Otherwise x0.2.
 fn apply_start_list(number: String, list: Option<&StartList>, strong: bool) -> (String, f32) {
     match list {
         None => (number, 1.0),
@@ -447,7 +534,10 @@ fn apply_start_list(number: String, list: Option<&StartList>, strong: bool) -> (
                     None => (number, START_LIST_MISS),
                 }
             } else {
-                (number, START_LIST_MISS)
+                match l.unique_deletion(&number) {
+                    Some(m) => (m.to_string(), START_LIST_NEAR),
+                    None => (number, START_LIST_MISS),
+                }
             }
         }
     }
@@ -469,8 +559,14 @@ pub fn analyze(
         hit_scores: Vec<(usize, f32)>,
     }
     let mut agg: BTreeMap<String, Agg> = BTreeMap::new();
+    let stacked = stacked_numeric_hits(hits);
+    let zero_allowed = start_list.is_some_and(|l| l.contains("0"));
 
     for (i, hit) in hits.iter().enumerate() {
+        // A column of numbers is a scoreboard or a legend, not a set of plates.
+        if stacked[i] {
+            continue;
+        }
         let chars = hit.text.chars().filter(|c| c.is_ascii_alphanumeric()).count();
         let (height, center) = box_geometry(&hit.quad, chars);
         // Banners, pit boards and track signs: text far taller than any plate.
@@ -478,7 +574,7 @@ pub fn analyze(
             continue;
         }
         let geom = size_factor(height, img_h) * position_factor(center, img_w, img_h);
-        let conf_factor = confidence_factor(hit.conf);
+        let conf_factor = confidence_factor(hit.conf) * edge_factor(&hit.quad, img_w, img_h);
         let tokens: Vec<&str> = split_tokens(&hit.text).collect();
         let line_factor = if tokens.len() >= LONG_LINE_TOKENS { LONG_LINE_FACTOR } else { 1.0 };
         // The same number twice in one line counts once (best score).
@@ -488,6 +584,10 @@ pub fn analyze(
             else {
                 continue;
             };
+            // Nobody races as 0: a lone "0" is a tyre, a ring or the tail of a hidden number.
+            if number == "0" && !zero_allowed {
+                continue;
+            }
             let strong = factor >= 1.0 && hit.conf >= START_LIST_ADOPT_MAX_CONF;
             let (number, list_factor) = apply_start_list(number, start_list, strong);
             let score = hit.conf * conf_factor * factor * geom * line_factor * list_factor;
@@ -535,6 +635,14 @@ pub fn analyze(
     }
     let best_hits = best.hits.clone();
     let best_number = best.number.clone();
+    // The best number is a prefix or suffix of another real candidate ("34" while a
+    // second box read "348"): the detector clipped a digit off the winning box. The two
+    // reads contradict each other and the photo goes to review, whatever the second
+    // candidate's score above [`CONFLICT_MIN_SCORE`] x threshold.
+    let conflict_floor = CONFLICT_MIN_SCORE * opts.threshold;
+    if analysis.candidates.iter().skip(1).any(|c| c.score >= conflict_floor && c.number != best_number && c.number.contains(best_number.as_str())) {
+        return analysis;
+    }
     let mut numbers = vec![best_number.clone()];
     let mut confidence = best.score;
     for c in analysis.candidates.iter().skip(1) {
@@ -579,11 +687,18 @@ mod tests {
 
     #[test]
     fn strictness_mapping() {
-        assert!((threshold_for_strictness(0) - 0.30).abs() < 1e-6);
+        assert!((threshold_for_strictness(0) - 0.50).abs() < 1e-6);
         assert!((threshold_for_strictness(60) - 0.66).abs() < 1e-6);
-        assert!((threshold_for_strictness(100) - 0.90).abs() < 1e-6);
-        assert!(threshold_for_strictness(200) <= 0.90);
-        assert!(threshold_for_strictness(80) > threshold_for_strictness(40));
+        assert!((threshold_for_strictness(100) - 1.12).abs() < 1e-6);
+        assert!((threshold_for_strictness(200) - 1.12).abs() < 1e-6);
+        // monotonic, steeper above the default
+        let mut prev = 0.0;
+        for s in 0..=100u8 {
+            let t = threshold_for_strictness(s);
+            assert!(t >= prev, "{s}");
+            prev = t;
+        }
+        assert!(threshold_for_strictness(80) - threshold_for_strictness(60) > threshold_for_strictness(60) - threshold_for_strictness(40));
     }
 
     #[test]
@@ -666,8 +781,8 @@ mod tests {
         let hits = vec![hit("7", 0.99, 2900.0, 1900.0, 130.0, 200.0)];
         let a = analyze(&hits, 6000, 4000, &opts, None);
         assert_eq!(a.status, PlateStatus::Unknown, "0.99 x 1.5 x 0.4 = 0.59 < 0.66: still review");
-        let a = analyze(&hits, 6000, 4000, &PlateOptions::for_strictness(40, false), None);
-        assert_eq!(a.status, PlateStatus::Sorted, "score {}", a.candidates[0].score);
+        let a = analyze(&hits, 6000, 4000, &PlateOptions::for_strictness(20, false), None);
+        assert_eq!(a.status, PlateStatus::Sorted, "score {} at strictness 20 (threshold 0.553)", a.candidates[0].score);
         // A narrow box of the same height read as "18" (two digits) is rotated text.
         let hits = vec![hit("18", 1.0, 2980.0, 1951.0, 40.0, 98.0)];
         let a = analyze(&hits, 6000, 4000, &opts, None);
@@ -716,10 +831,97 @@ mod tests {
         let a = analyze(&hits, 1000, 1000, &opts, None);
         assert_eq!(a.status, PlateStatus::Unknown, "{:?}", a.numbers);
         assert_eq!(a.candidates.len(), 2);
+        // ... even when the fuller read is weak (below the multi bar) but still a real
+        // candidate: half the threshold is enough to contradict.
+        let strict = PlateOptions::for_strictness(100, false);
+        let hits = vec![hit("34", 0.99, 470.0, 470.0, 80.0, 60.0), hit("348", 0.95, 800.0, 100.0, 120.0, 40.0)];
+        let a = analyze(&hits, 1000, 1000, &strict, None);
+        assert!(a.candidates[1].score < strict.multi_threshold && a.candidates[1].score >= CONFLICT_MIN_SCORE * strict.threshold, "{:?}", a.candidates);
+        assert_eq!(a.status, PlateStatus::Unknown, "{:?}", a.numbers);
+        // A negligible "348" (tiny corner text) does not veto a clear "34".
+        let hits = vec![hit("34", 0.99, 470.0, 470.0, 80.0, 60.0), hit("348", 0.6, 0.0, 0.0, 30.0, 10.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Sorted);
         // Genuinely different numbers are still two riders.
         let hits = vec![hit("348", 0.97, 400.0, 470.0, 120.0, 60.0), hit("43", 0.95, 600.0, 470.0, 80.0, 60.0)];
         let a = analyze(&hits, 1000, 1000, &opts, None);
         assert_eq!(a.status, PlateStatus::Multi);
+    }
+
+    #[test]
+    fn boxes_at_the_frame_border_are_suspect() {
+        let opts = PlateOptions::for_strictness(60, false);
+        // A clean "36" whose box starts 10 px from the left edge of a 1000 px photo: the
+        // first digit may be outside the frame (136?) -> halved -> review.
+        let hits = vec![hit("36", 0.99, 10.0, 470.0, 80.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Unknown, "score {}", a.candidates[0].score);
+        assert!((edge_factor(&hits[0].quad, 1000, 1000) - EDGE_FACTOR).abs() < 1e-6);
+        // The same box 30 px in is fine.
+        let hits = vec![hit("36", 0.99, 30.0, 470.0, 80.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Sorted);
+        assert!((edge_factor(&hits[0].quad, 1000, 1000) - 1.0).abs() < 1e-6);
+        // Touching the bottom or right edge counts too.
+        assert!((edge_factor(&hit("1", 0.9, 900.0, 950.0, 60.0, 45.0).quad, 1000, 1000) - EDGE_FACTOR).abs() < 1e-6);
+    }
+
+    #[test]
+    fn zero_is_not_a_rider_number() {
+        let opts = PlateOptions::for_strictness(60, false);
+        // Three tyres on the track read as "0" (three boxes, so the lone-digit rule would
+        // not help): no candidate at all.
+        let hits = vec![hit("0", 0.7, 300.0, 500.0, 70.0, 80.0), hit("0", 0.66, 450.0, 520.0, 74.0, 86.0), hit("0", 0.71, 600.0, 480.0, 50.0, 56.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert!(a.candidates.is_empty(), "{:?}", a.candidates);
+        // ... unless a rider 0 is on the start list.
+        let list = StartList::parse("0 18");
+        let hits = vec![hit("0", 0.98, 470.0, 470.0, 60.0, 60.0), hit("0", 0.97, 600.0, 470.0, 60.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, Some(&list));
+        assert_eq!(a.numbers, vec!["0"]);
+    }
+
+    #[test]
+    fn a_column_of_numbers_is_a_scoreboard() {
+        let opts = PlateOptions::for_strictness(60, false);
+        // A timing tower: "1".."5" stacked with equal heights and one left edge, plus lap
+        // counts next to them. None of it is a plate.
+        let mut hits = Vec::new();
+        for (row, (pos, lap)) in [("1", "25"), ("2", "48"), ("3", "45"), ("4", "12"), ("5", "3")].iter().enumerate() {
+            let y = 400.0 + row as f32 * 26.0;
+            hits.push(hit(pos, 0.99, 320.0, y, 14.0, 23.0));
+            hits.push(hit(lap, 0.99, 346.0, y, 28.0, 23.0));
+        }
+        let a = analyze(&hits, 1024, 768, &opts, None);
+        assert!(a.candidates.is_empty(), "{:?}", a.candidates);
+        // A legend that repeats "10 m" three times must not sum up to a sorted "10".
+        let hits = vec![hit("10 m", 0.99, 840.0, 1655.0, 60.0, 28.0), hit("10 m", 0.99, 840.0, 1680.0, 60.0, 30.0), hit("10 m", 0.99, 840.0, 1707.0, 60.0, 30.0)];
+        let a = analyze(&hits, 1749, 1749, &opts, None);
+        assert!(a.candidates.is_empty(), "{:?}", a.candidates);
+        // Front board + side plate of one bike (two boxes, different heights) still add up.
+        let hits = vec![hit("18", 0.9, 480.0, 490.0, 40.0, 20.0), hit("18", 0.9, 480.0, 560.0, 60.0, 30.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Sorted);
+        assert_eq!(a.candidates[0].hits.len(), 2);
+    }
+
+    #[test]
+    fn start_list_adopts_a_member_plus_one_glued_digit() {
+        let opts = PlateOptions::for_strictness(60, false);
+        let list = StartList::parse("92 75 58");
+        // A strong read "921" where the list has 92: the member with a stray digit -> 92 x0.8.
+        let hits = vec![hit("921", 0.98, 455.0, 470.0, 90.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, Some(&list));
+        assert_eq!(a.numbers, vec!["92"]);
+        assert!((a.candidates[0].score - 0.98 * 1.5 * START_LIST_NEAR).abs() < 1e-5);
+        // Ambiguous ("758" could be 75 or 58): not adopted, goes to review.
+        let hits = vec![hit("758", 0.98, 455.0, 470.0, 90.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, Some(&list));
+        assert_eq!(a.status, PlateStatus::Unknown);
+        assert_eq!(a.candidates[0].number, "758");
+        assert_eq!(list.unique_deletion("758"), None);
+        assert_eq!(list.unique_deletion("921"), Some("92"));
+        assert_eq!(list.unique_deletion("92"), None, "same length is a substitution, not a deletion");
     }
 
     #[test]
