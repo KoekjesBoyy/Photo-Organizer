@@ -3,11 +3,16 @@
 //! 1. Every hit's text is split into tokens; each token is normalised
 //!    ([`normalize_token`]) into a rider number (`^[0-9]{1,3}[A-Z]?$`, letters only when
 //!    `allow_letters`), optionally through a confusable-character mapping.
-//! 2. Each token is scored `conf x size_factor x position_factor` (x0.85 when it came
-//!    through the confusable mapping) and adjusted by the optional start list.
-//! 3. Scores are summed per number (front + side plates add up, capped at 1.5).
+//! 2. Each token is scored `conf x confidence_factor x size_factor x position_factor`
+//!    (x0.85 when it came through the confusable mapping, x0.5 in a line of three or more
+//!    tokens) and adjusted by the optional start list. Text taller than 14 % of the image
+//!    (banners, pit boards) is ignored.
+//! 3. Scores are summed per number (front + side plates add up, capped at 1.5); a
+//!    single-digit number seen in one box only is scaled by 0.4.
 //! 4. Decision: best >= threshold -> `Sorted`; further numbers >= `multi_threshold` with
-//!    their own boxes -> `Multi`; otherwise `Unknown` (candidates are kept for review).
+//!    their own boxes -> `Multi` (a partial read of the best number is not a second rider;
+//!    when the best number is itself the partial one the photo stays `Unknown`);
+//!    otherwise `Unknown` (candidates are kept for review).
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -38,6 +43,34 @@ pub const LONG_LINE_FACTOR: f32 = 0.5;
 /// A box this much taller than wide holding two or more characters is rotated text: its
 /// text height is the horizontal side (the recognizer rotates such crops by 90 degrees).
 pub const ROTATED_BOX_ASPECT: f32 = 1.5;
+/// Recognition-confidence bands, measured on the labelled set (`bench/RESULTS.md`,
+/// round 2): the top candidate of a photo was wrong two times out of three when its read
+/// had conf < 0.8, about one in four between 0.8 and 0.9, and about one in five above.
+/// A read below [`LOW_CONF`] is scaled by [`LOW_CONF_FACTOR`], one below [`MID_CONF`] by
+/// [`MID_CONF_FACTOR`], so such reads go to review instead of a folder.
+pub const LOW_CONF: f32 = 0.8;
+pub const LOW_CONF_FACTOR: f32 = 0.4;
+pub const MID_CONF: f32 = 0.9;
+pub const MID_CONF_FACTOR: f32 = 0.7;
+/// Text taller than this fraction of the image height is a banner, a pit board or a track
+/// sign, never a number plate (every such read in the labelled set was wrong): ignored.
+pub const MAX_TEXT_HEIGHT: f32 = 0.14;
+/// A single-digit number seen in only one box is scaled by this. Lone digits come from
+/// track markers, sponsor logos and cut-off plates three times out of four; a real
+/// single-digit rider is normally seen on two plates or has to be read very big and clear.
+pub const SINGLE_DIGIT_FACTOR: f32 = 0.4;
+
+/// Scale for a hit's recognition confidence: 1 from [`MID_CONF`] up, [`MID_CONF_FACTOR`]
+/// from [`LOW_CONF`] up, [`LOW_CONF_FACTOR`] below.
+pub fn confidence_factor(conf: f32) -> f32 {
+    if conf < LOW_CONF {
+        LOW_CONF_FACTOR
+    } else if conf < MID_CONF {
+        MID_CONF_FACTOR
+    } else {
+        1.0
+    }
+}
 
 /// The single place where the user's strictness (0..=100) becomes an acceptance
 /// threshold: linear, 0.30 at 0 up to 0.90 at 100 (0.66 at the default 60).
@@ -440,7 +473,12 @@ pub fn analyze(
     for (i, hit) in hits.iter().enumerate() {
         let chars = hit.text.chars().filter(|c| c.is_ascii_alphanumeric()).count();
         let (height, center) = box_geometry(&hit.quad, chars);
+        // Banners, pit boards and track signs: text far taller than any plate.
+        if img_h > 0 && height / img_h as f32 > MAX_TEXT_HEIGHT {
+            continue;
+        }
         let geom = size_factor(height, img_h) * position_factor(center, img_w, img_h);
+        let conf_factor = confidence_factor(hit.conf);
         let tokens: Vec<&str> = split_tokens(&hit.text).collect();
         let line_factor = if tokens.len() >= LONG_LINE_TOKENS { LONG_LINE_FACTOR } else { 1.0 };
         // The same number twice in one line counts once (best score).
@@ -452,7 +490,7 @@ pub fn analyze(
             };
             let strong = factor >= 1.0 && hit.conf >= START_LIST_ADOPT_MAX_CONF;
             let (number, list_factor) = apply_start_list(number, start_list, strong);
-            let score = hit.conf * factor * geom * line_factor * list_factor;
+            let score = hit.conf * conf_factor * factor * geom * line_factor * list_factor;
             in_hit.entry(number).and_modify(|s| *s = s.max(score)).or_insert(score);
         }
         for (number, score) in in_hit {
@@ -471,9 +509,14 @@ pub fn analyze(
         .into_iter()
         .map(|(number, a)| {
             hit_scores.insert(number.clone(), a.hit_scores.clone());
+            let digits = number.chars().filter(|c| c.is_ascii_digit()).count();
+            let mut score = a.sum.min(SCORE_CAP);
+            if digits == 1 && a.hit_scores.len() < 2 {
+                score *= SINGLE_DIGIT_FACTOR;
+            }
             ScoredCandidate {
                 number,
-                score: a.sum.min(SCORE_CAP),
+                score,
                 quad: hits[a.best_hit].quad,
                 source_text: hits[a.best_hit].text.clone(),
                 conf: hits[a.best_hit].conf,
@@ -491,7 +534,8 @@ pub fn analyze(
         return analysis;
     }
     let best_hits = best.hits.clone();
-    let mut numbers = vec![best.number.clone()];
+    let best_number = best.number.clone();
+    let mut numbers = vec![best_number.clone()];
     let mut confidence = best.score;
     for c in analysis.candidates.iter().skip(1) {
         if c.score < opts.multi_threshold {
@@ -504,10 +548,20 @@ pub fn analyze(
             .get(&c.number)
             .map(|hs| hs.iter().filter(|(h, _)| !best_hits.contains(h)).map(|(_, s)| *s).sum::<f32>().min(SCORE_CAP))
             .unwrap_or(0.0);
-        if exclusive >= opts.multi_threshold {
-            numbers.push(c.number.clone());
-            confidence = confidence.min(exclusive);
+        if exclusive < opts.multi_threshold {
+            continue;
         }
+        // "34" next to "348" is a partial read of the same plate, not a second rider.
+        // When the partial read is the BEST one the two reads contradict each other and
+        // the photo goes to review rather than into the shorter number's folder.
+        if best_number.contains(c.number.as_str()) {
+            continue;
+        }
+        if c.number.contains(best_number.as_str()) {
+            return analysis;
+        }
+        numbers.push(c.number.clone());
+        confidence = confidence.min(exclusive);
     }
     analysis.status = if numbers.len() > 1 { PlateStatus::Multi } else { PlateStatus::Sorted };
     analysis.numbers = numbers;
@@ -595,16 +649,77 @@ mod tests {
     #[test]
     fn single_digit_plates_are_not_underrated() {
         let opts = PlateOptions::for_strictness(60, false);
-        // A 4000 px tall photo; a single "3" in a 63 x 98 px box (2.5 % of the height) at the centre:
-        // 0.82 with the vertical side, 0.52 (unknown) with the shorter side.
+        // A 4000 px tall photo; a single "3" in a 63 x 98 px box (2.5 % of the height) at the
+        // centre: text height 0.82 with the vertical side (0.52 with the shorter side), then
+        // x0.4 because a lone digit in one box is usually a track marker -> review, kept.
         let hits = vec![hit("3", 1.0, 2969.0, 1951.0, 63.0, 98.0)];
         let a = analyze(&hits, 6000, 4000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Unknown, "score {}", a.candidates[0].score);
+        assert_eq!(a.candidates[0].number, "3");
+        assert!((a.candidates[0].score - 98.0 / 4000.0 / REFERENCE_TEXT_HEIGHT * SINGLE_DIGIT_FACTOR).abs() < 1e-3);
+        // The same digit on the front board and a side plate corroborate each other.
+        let hits = vec![hit("3", 1.0, 2969.0, 1951.0, 63.0, 98.0), hit("3", 0.95, 3300.0, 2100.0, 63.0, 98.0)];
+        let a = analyze(&hits, 6000, 4000, &opts, None);
         assert_eq!(a.status, PlateStatus::Sorted, "score {}", a.candidates[0].score);
-        assert!((a.candidates[0].score - 98.0 / 4000.0 / REFERENCE_TEXT_HEIGHT).abs() < 1e-3);
+        assert_eq!(a.numbers, vec!["3"]);
+        // A very big, very clear lone digit still makes it: 200 px tall (5 %), conf 0.99.
+        let hits = vec![hit("7", 0.99, 2900.0, 1900.0, 130.0, 200.0)];
+        let a = analyze(&hits, 6000, 4000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Unknown, "0.99 x 1.5 x 0.4 = 0.59 < 0.66: still review");
+        let a = analyze(&hits, 6000, 4000, &PlateOptions::for_strictness(40, false), None);
+        assert_eq!(a.status, PlateStatus::Sorted, "score {}", a.candidates[0].score);
         // A narrow box of the same height read as "18" (two digits) is rotated text.
         let hits = vec![hit("18", 1.0, 2980.0, 1951.0, 40.0, 98.0)];
         let a = analyze(&hits, 6000, 4000, &opts, None);
         assert!(a.candidates[0].score < 0.5, "{}", a.candidates[0].score);
+    }
+
+    #[test]
+    fn confidence_bands() {
+        let opts = PlateOptions::for_strictness(60, false);
+        // A big centred "24": sorted when read clearly, review when the recogniser doubts.
+        for (conf, factor, sorted) in [(0.95, 1.0, true), (0.85, MID_CONF_FACTOR, true), (0.75, LOW_CONF_FACTOR, false)] {
+            let hits = vec![hit("24", conf, 460.0, 470.0, 80.0, 60.0)];
+            let a = analyze(&hits, 1000, 1000, &opts, None);
+            assert_eq!(a.status == PlateStatus::Sorted, sorted, "conf {conf}: score {}", a.candidates[0].score);
+            assert_eq!(a.candidates[0].number, "24", "the candidate is kept for review");
+            assert!((a.candidates[0].score - conf * factor * 1.5).abs() < 1e-5, "conf {conf}");
+        }
+        assert!((confidence_factor(0.9) - 1.0).abs() < 1e-6);
+        assert!((confidence_factor(0.8) - MID_CONF_FACTOR).abs() < 1e-6);
+        assert!((confidence_factor(0.79) - LOW_CONF_FACTOR).abs() < 1e-6);
+    }
+
+    #[test]
+    fn banner_text_is_ignored() {
+        let opts = PlateOptions::for_strictness(60, false);
+        // A "25" that is 300 px tall in a 1000 px photo is a banner or pit board: no candidate.
+        let hits = vec![hit("25", 0.99, 300.0, 350.0, 400.0, 300.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert!(a.candidates.is_empty(), "{:?}", a.candidates);
+        // 13 % is still a (very close) plate.
+        let hits = vec![hit("25", 0.99, 400.0, 435.0, 170.0, 130.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Sorted);
+    }
+
+    #[test]
+    fn partial_second_read_is_not_a_second_rider() {
+        let opts = PlateOptions::for_strictness(60, false);
+        // "348" on the front board and a second box that only caught "34": one rider, 348.
+        let hits = vec![hit("348", 0.97, 400.0, 470.0, 120.0, 60.0), hit("34", 0.95, 600.0, 470.0, 80.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Sorted);
+        assert_eq!(a.numbers, vec!["348"]);
+        // The partial read scoring highest: the reads contradict -> review, candidates kept.
+        let hits = vec![hit("34", 0.99, 470.0, 470.0, 80.0, 60.0), hit("348", 0.9, 100.0, 100.0, 120.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Unknown, "{:?}", a.numbers);
+        assert_eq!(a.candidates.len(), 2);
+        // Genuinely different numbers are still two riders.
+        let hits = vec![hit("348", 0.97, 400.0, 470.0, 120.0, 60.0), hit("43", 0.95, 600.0, 470.0, 80.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Multi);
     }
 
     #[test]
@@ -735,8 +850,8 @@ mod tests {
     #[test]
     fn analyze_aggregates_front_and_side_plates() {
         let opts = PlateOptions { threshold: 0.9, ..PlateOptions::for_strictness(60, false) };
-        // Two boxes each 20px tall (size 0.67), conf 0.8, centre -> 0.53 each, sum 1.07 > 0.9.
-        let hits = vec![hit("18", 0.8, 480.0, 490.0, 40.0, 20.0), hit("18", 0.8, 520.0, 490.0, 40.0, 20.0)];
+        // Two boxes each 20px tall (size 0.67), conf 0.9, centre -> 0.6 each, sum 1.2 > 0.9.
+        let hits = vec![hit("18", 0.9, 480.0, 490.0, 40.0, 20.0), hit("18", 0.9, 520.0, 490.0, 40.0, 20.0)];
         let a = analyze(&hits, 1000, 1000, &opts, None);
         assert_eq!(a.status, PlateStatus::Sorted);
         assert_eq!(a.candidates[0].hits.len(), 2);
@@ -755,11 +870,11 @@ mod tests {
         let a = analyze(&hits, 1000, 1000, &opts, Some(&list));
         assert_eq!(a.numbers, vec!["18"]);
         assert!((a.candidates[0].score - 0.9 * 0.85 * 1.5 * 1.3).abs() < 1e-5);
-        // a weak "19" is one edit from the unique member 18 -> adopted with x0.8
+        // a weak "19" (conf 0.8 -> x0.7) is one edit from the unique member 18 -> adopted with x0.8
         let hits = vec![hit("19", 0.8, 470.0, 470.0, 60.0, 60.0)];
         let a = analyze(&hits, 1000, 1000, &opts, Some(&list));
         assert_eq!(a.numbers, vec!["18"]);
-        assert!((a.candidates[0].score - 0.8 * 1.5 * 0.8).abs() < 1e-5);
+        assert!((a.candidates[0].score - 0.8 * MID_CONF_FACTOR * 1.5 * 0.8).abs() < 1e-5);
         // "77" is nowhere near -> x0.2 -> unknown
         let hits = vec![hit("77", 0.9, 470.0, 470.0, 60.0, 60.0)];
         let a = analyze(&hits, 1000, 1000, &opts, Some(&list));

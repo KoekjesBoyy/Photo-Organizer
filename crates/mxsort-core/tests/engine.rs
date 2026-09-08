@@ -22,7 +22,9 @@ fn reads_both_numbers_on_the_fixture_plate() {
     }
     let mut engine = OcrEngine::from_models_dir(&models, OcrOptions::default()).expect("engine");
     let img = load_image_oriented(fixture("plate_18_42.jpg")).expect("fixture");
-    assert_eq!((img.width(), img.height()), (880, 336));
+    // A photo-sized canvas (the plate digits are ~9 % of the height, like a real front
+    // board): text much taller than that is a banner to the scorer and would be ignored.
+    assert_eq!((img.width(), img.height()), (1600, 1067));
 
     let hits = engine.recognize(&img).expect("recognize");
     let texts: Vec<&str> = hits.iter().map(|h| h.text.trim()).collect();
@@ -33,7 +35,7 @@ fn reads_both_numbers_on_the_fixture_plate() {
         assert!(h.det_score > 0.5);
         // quads are inside the image and ordered top-left first (reading order)
         for p in h.quad {
-            assert!(p[0] >= 0.0 && p[0] < 880.0 && p[1] >= 0.0 && p[1] < 336.0, "{:?}", h.quad);
+            assert!(p[0] >= 0.0 && p[0] < 1600.0 && p[1] >= 0.0 && p[1] < 1067.0, "{:?}", h.quad);
         }
         assert!(h.quad[0][0] < h.quad[1][0] && h.quad[0][1] < h.quad[3][1]);
     }
@@ -43,7 +45,7 @@ fn reads_both_numbers_on_the_fixture_plate() {
     assert!(i18 < i42);
 
     // A tight crop can be fed straight to the recognizer, skipping detection.
-    let crop = img.crop_imm(120, 75, 250, 190);
+    let crop = img.crop_imm(530, 445, 180, 140);
     let r = engine.recognize_crop(&crop).expect("rec");
     assert_eq!(r.text.trim(), "18");
 }

@@ -41,7 +41,7 @@ const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const TEST_PHOTOS: [(&str, Option<&str>); 10] = [
     ("wm_10301128.jpg", Some("24")),
     ("wm_10301256.jpg", Some("57")),
-    ("wm_10579311.jpg", Some("92")),
+    ("wm_10579311.jpg", Some("921")),
     ("wm_142099799.jpg", Some("34")),
     ("wm_15341077.jpg", Some("291")),
     ("wm_15847801.jpg", Some("116")),

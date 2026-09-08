@@ -16,3 +16,5 @@ bench/out/
 # OS / editor
 .DS_Store
 *.log
+test-data/web/raw/
+test-data/web/incoming/
