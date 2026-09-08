@@ -33,7 +33,7 @@ so the Rust commands must use `#[tauri::command(rename_all = "snake_case")]`.
 | 1 | Kies foto's / Choose photos | `js/screens/setup.js` | `pick_folder`, `scan_folder`, `save_settings` (start lists, last folders), `start_run` |
 | 2 | Sorteren / Sorting | `js/screens/progress.js` | events `run://progress`, `run://finished`, `run://error`; `cancel_run` |
 | 3 | Resultaat / Result | `js/screens/results.js` | `open_path`, `undo_run`, `list_runs` |
-| 4 | Controleren / Review | `js/screens/review.js` | `list_unknowns`, `get_thumbnail` (1600 px preview, cached + prefetch of the next 2; 240 px burst thumbs), `assign_photo` |
+| 4 | Controleren / Review | `js/screens/review.js` | `list_unknowns` (lightweight: no images), `get_unknown_item` (per shown item: 160 px thumb, candidate crops, burst thumbs; cached by file + prefetch of the next 2), `get_thumbnail` (1600 px preview, cached + prefetch of the next 2; 240 px fallback for burst tiles without a thumb), `assign_photo` |
 | – | Settings modal | `js/screens/settings.js` | `get_settings`, `save_settings` |
 | – | Help modal | `js/screens/help.js` | – |
 

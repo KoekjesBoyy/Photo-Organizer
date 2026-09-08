@@ -1,4 +1,11 @@
 // Screen 4 — assign unknown photos one by one. Keyboard-first.
+//
+// `list_unknowns` returns LIGHTWEIGHT items (no thumb, no candidate crops, no burst thumbs) so
+// it stays fast for 1000+ unknowns. The full item (160 px thumb, crops, burst thumbs) comes from
+// `get_unknown_item`, fetched per shown item, cached by file and prefetched for the next two.
+// While it loads the screen shows the lightweight data with neutral placeholder boxes and fills
+// the images in place once it arrives; if the call fails the lightweight item is kept and burst
+// thumbs fall back to `get_thumbnail`. The big preview always comes from `get_thumbnail(1600)`.
 import { state, emit } from '../state.js';
 import { api } from '../api.js';
 import { t, photos, fmtNumber, fmtTime } from '../i18n.js';
@@ -10,10 +17,13 @@ import { adjustResult } from './results.js';
 const PREVIEW_SIDE = 1600;
 const THUMB_SIDE = 240;
 const NUMBER_RE = /^[0-9]{1,3}[A-Z]?$/;
+const FULL_CACHE_MAX = 24;
 
 let els = {};
-let previewCache = new Map();   // path -> Promise<dataUrl>
-let thumbCache = new Map();
+let previewCache = new Map();   // file -> Promise<dataUrl> (1600 px preview)
+let thumbCache = new Map();     // file -> Promise<dataUrl> (240 px fallback for burst tiles without a thumb)
+let fullCache = new Map();      // file -> { promise: Promise<UnknownItem>, item: UnknownItem|null } (get_unknown_item)
+let aliases = new Map();        // old/new path of an assigned photo -> { file, number } (one shared object per photo)
 let loadToken = 0;
 let keyHandler = null;
 let busy = false;
@@ -25,7 +35,7 @@ export function render(root) {
   const rv = state.review;
   if (!rv.loaded || rv.runId !== r.run_id) {
     rv.runId = r.run_id; rv.items = []; rv.index = 0; rv.lastNumber = null; rv.outcomes = new Map(); rv.loaded = false;
-    previewCache = new Map(); thumbCache = new Map();
+    previewCache = new Map(); thumbCache = new Map(); fullCache = new Map(); aliases = new Map();
     root.append(h('div', { class: 'row', style: { padding: '48px 0', justifyContent: 'center' } }, spinner(), h('span', { class: 'muted' }, t('common.loading'))));
     api.listUnknowns(r.run_id).then((items) => {
       rv.items = Array.isArray(items) ? items : [];
@@ -102,9 +112,14 @@ function paintItem(item) {
   const rv = state.review;
   clear(els.body);
   const outcome = rv.outcomes.get(rv.index);
+  const token = ++loadToken;
+  const full = peekFull(item);   // already fetched: render the final state right away
+  const view = full || item;     // otherwise the lightweight item with neutral placeholders
 
   // left: preview + burst ------------------------------------------------------
   els.img = h('img', { alt: item.name || '', hidden: true });
+  els.bigLoaded = false;
+  els.bigFailed = false;
   els.loading = h('div', { class: 'preview__loading' }, spinner(), t('review.loading'));
   const preview = h('div', { class: 'preview' }, els.loading, els.img);
   const meta = h('div', { class: 'preview__meta' },
@@ -112,7 +127,7 @@ function paintItem(item) {
     item.timestamp ? h('span', null, t('review.timestamp', { time: fmtTime(item.timestamp) })) : null);
   const burst = h('div', { class: 'burst' },
     h('div', { class: 'burst__title' }, icon('burst'), h('span', null, t('review.burst')), h('span', { class: 'burst__hint' }, t('review.burstHint'))),
-    buildBurst(item));
+    buildBurst(item, view, !full));
 
   // right: panel -------------------------------------------------------------------
   els.input = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', spellcheck: 'false', placeholder: t('review.inputPlaceholder'),
@@ -131,7 +146,7 @@ function paintItem(item) {
   const panel = h('div', { class: 'review-panel' },
     h('div', { class: 'card' },
       h('h3', { style: { marginBottom: '10px' } }, t('review.saw')),
-      buildCandidates(item),
+      buildCandidates(view, !full),
       outcome ? h('div', { style: { marginTop: '12px' } }, callout(outcome.number ? 'ok' : 'info', outcome.number ? t('review.alreadyAssigned', { number: outcome.number }) : t('review.alreadyLeft'))) : null),
     h('div', { class: 'card' },
       h('div', { class: 'number-entry' }, h('label', { class: 'field__label', for: 'review-number' }, t('review.inputLabel')), els.input),
@@ -147,7 +162,8 @@ function paintItem(item) {
 
   els.body.append(h('div', { class: 'review' }, h('div', null, preview, meta, burst), panel));
   paintAssignBtn();
-  loadPreview(item);
+  loadPreview(item, token);
+  if (!full) loadFull(item, token);
   setTimeout(() => { if (els.input && els.input.isConnected) els.input.focus({ preventScroll: true }); }, 0);
 }
 
@@ -158,40 +174,80 @@ function paintAssignBtn() {
   append(els.assignBtn, [icon('check'), h('span', null, t('review.assign')), NUMBER_RE.test(v) ? plate(v) : null, h('span', { class: 'btn__kbd', 'aria-hidden': 'true' }, '⏎')]);
 }
 
-function buildCandidates(item) {
-  const cands = (item.candidates || []).slice().sort((a, b) => b.score - a.score).slice(0, 4);
-  if (!cands.length) return h('div', { class: 'candidate__none' }, t('review.sawNone'));
-  return h('div', { class: 'candidates' }, cands.map((c) => {
+// ---- candidates ------------------------------------------------------------------
+function topCandidates(src) {
+  return (Array.isArray(src.candidates) ? src.candidates : []).filter((c) => c && c.number != null).slice().sort((a, b) => b.score - a.score).slice(0, 4);
+}
+function sigCands(list) { return list.map((c) => c.number + ':' + c.score).join('|'); }
+
+/** `pending` = the full item is still loading: unknown crops get an empty (neutral) box instead of nothing. */
+function buildCandidates(src, pending) {
+  const cands = topCandidates(src);
+  els.candList = cands;
+  els.candRows = [];
+  if (!cands.length) { els.candidates = h('div', { class: 'candidate__none' }, t('review.sawNone')); return els.candidates; }
+  els.candidates = h('div', { class: 'candidates' }, cands.map((c) => {
     const pct = Math.round(Math.max(0, Math.min(1, c.score)) * 100);
+    const box = c.crop || pending ? h('div', { class: 'candidate__crop' }, c.crop ? h('img', { src: c.crop, alt: '' }) : null) : h('span');
+    els.candRows.push({ number: c.number, box });
     return h('button', { type: 'button', class: 'candidate', onClick: () => assign(c.number) },
       plate(c.number, { size: 'lg' }),
       h('div', { class: 'candidate__score' },
         h('div', { class: 'bar bar--sm', 'aria-hidden': 'true' }, h('div', { class: 'bar__fill', style: { width: pct + '%' } })),
         h('span', null, t('review.score', { pct }))),
-      c.crop ? h('div', { class: 'candidate__crop' }, h('img', { src: c.crop, alt: '' })) : h('span'));
+      box);
   }));
+  return els.candidates;
 }
 
-function buildBurst(item) {
-  const rv = state.review;
-  const nb = Array.isArray(item.burst) ? item.burst : [];
-  const strip = h('div', { class: 'burst__strip' });
-  if (!nb.length) return strip;
+function setCrop(box, crop) {
+  if (!box.isConnected || box.tagName !== 'DIV' || box.firstChild) return;
+  if (crop) box.append(h('img', { src: crop, alt: '' }));
+  else box.replaceWith(h('span'));
+}
+
+// ---- burst strip -------------------------------------------------------------------
+/** Neighbours in time order with this photo in the middle. The backend may include this photo itself (offset 0). */
+function burstEntries(item, src) {
+  const nb = (Array.isArray(src.burst) ? src.burst : []).filter((b) => b && typeof b === 'object' && b.file);
+  if (!nb.length) return [];
+  const selfIdx = nb.findIndex((b) => b.offset === 0 || b.file === item.file);
+  const self = { current: true, file: item.file, number: null, offset: 0, thumb: (selfIdx >= 0 && nb[selfIdx].thumb) || src.thumb || null };
+  if (selfIdx >= 0) return nb.map((b, i) => (i === selfIdx ? self : b));
   let mid = Math.floor(nb.length / 2);
   if (nb.some((b) => typeof b.offset === 'number')) mid = nb.filter((b) => b.offset < 0).length;
-  const entries = [...nb.slice(0, mid), { current: true, file: item.file, number: null }, ...nb.slice(mid)];
+  return [...nb.slice(0, mid), self, ...nb.slice(mid)];
+}
+function sigBurst(entries) { return entries.map((e) => (e.current ? '*' : e.file) + ':' + (e.number == null ? '' : e.number)).join('|'); }
+
+/** `pending` = the full item is still loading: tiles stay empty (neutral) boxes until fillBurst(). */
+function buildBurst(item, src, pending) {
+  const entries = burstEntries(item, src);
+  els.burstEntries = entries;
+  els.burstTiles = [];
+  els.burstStrip = h('div', { class: 'burst__strip' });
   for (const e of entries) {
     const thumbBox = h('div', { class: 'burst__thumb' });
     const b = h('button', { type: 'button', class: 'burst__item', dataset: { current: String(!!e.current) }, disabled: e.current || !e.number, title: e.file,
       onClick: () => { if (e.number) { els.input.value = e.number; paintAssignBtn(); els.input.focus(); } } },
       thumbBox,
       e.current ? h('small', null, t('review.burstThis')) : plate(e.number || null));
-    strip.append(b);
-    const src = e.current ? item.thumb : null;
-    if (src) thumbBox.append(h('img', { src, alt: '' }));
-    else getThumb(e.file).then((url) => { if (url && thumbBox.isConnected) thumbBox.append(h('img', { src: url, alt: '' })); }).catch(() => {});
+    els.burstStrip.append(b);
+    els.burstTiles.push({ entry: e, box: thumbBox });
   }
-  return strip;
+  if (!pending) fillBurst(entries);
+  return els.burstStrip;
+}
+
+/** Puts thumbs into the tiles (same order as the rendered entries); tiles without one fall back to get_thumbnail. */
+function fillBurst(entries) {
+  els.burstTiles.forEach((tile, i) => setThumb(tile.box, entries[i] ? entries[i].thumb : null, tile.entry.file));
+}
+
+function setThumb(box, thumb, file) {
+  if (box.firstChild) return;   // may run before the strip is attached (item already cached)
+  if (thumb) { box.append(h('img', { src: thumb, alt: '' })); return; }
+  getThumb(file).then((url) => { if (url && box.isConnected && !box.firstChild) box.append(h('img', { src: url, alt: '' })); }).catch(() => {});
 }
 
 function getThumb(path) {
@@ -200,6 +256,81 @@ function getThumb(path) {
   return thumbCache.get(path);
 }
 
+// ---- full item (get_unknown_item) --------------------------------------------------
+function getFull(item) {
+  const key = item.file;
+  let entry = fullCache.get(key);
+  if (!entry) {
+    entry = { promise: null, item: null };
+    entry.promise = api.getUnknownItem(state.review.runId, key, { silent: true }).then((full) => {
+      if (!full || typeof full !== 'object') throw new Error('Empty item');
+      applyAliases(full);
+      entry.item = full;
+      return full;
+    }).catch((err) => {
+      for (const [k, v] of fullCache) if (v === entry) fullCache.delete(k);   // allow a retry next time
+      throw err;
+    });
+    fullCache.set(key, entry);
+    while (fullCache.size > FULL_CACHE_MAX) fullCache.delete(fullCache.keys().next().value);
+  }
+  return entry.promise;
+}
+
+function peekFull(item) {
+  const entry = fullCache.get(item.file);
+  return entry && entry.item ? entry.item : null;
+}
+
+async function loadFull(item, token) {
+  let full = null;
+  try { full = await getFull(item); } catch (e) { /* keep the lightweight item */ }
+  if (token !== loadToken || !els.body) return;
+  applyFull(item, full);
+}
+
+/** Fills crops, burst thumbs and the small preview placeholder in place; `full` = null means the call failed. */
+function applyFull(item, full) {
+  if (full && full.thumb) showSmall(full.thumb);
+  const cands = full ? topCandidates(full) : null;
+  if (cands && sigCands(cands) !== sigCands(els.candList)) { const old = els.candidates; old.replaceWith(buildCandidates(full, false)); }
+  else for (const row of els.candRows) { const c = cands ? cands.find((x) => x.number === row.number) : null; setCrop(row.box, c ? c.crop : null); }
+  const entries = full ? burstEntries(item, full) : [];
+  if (full && sigBurst(entries) !== sigBurst(els.burstEntries)) { const old = els.burstStrip; old.replaceWith(buildBurst(item, full, false)); }
+  else fillBurst(entries);
+}
+
+/** Burst neighbours may name a photo that was assigned meanwhile: use its new path and number. */
+function applyAliases(src) {
+  if (!src || !Array.isArray(src.burst)) return;
+  for (const b of src.burst) {
+    const a = b && aliases.get(b.file);
+    if (a) { b.file = a.file; b.number = a.number; }
+  }
+}
+
+function noteAssignment(oldFile, newFile, number) {
+  const a = aliases.get(oldFile) || {};   // shared by every path this photo has had, so chains stay consistent
+  a.file = newFile;
+  a.number = number;
+  aliases.set(oldFile, a);
+  aliases.set(newFile, a);
+  rekey(fullCache, oldFile, newFile);
+  rekey(previewCache, oldFile, newFile);
+  const entry = fullCache.get(newFile);
+  if (entry && entry.item) entry.item.file = newFile;
+  for (const it of state.review.items) applyAliases(it);
+  for (const e of fullCache.values()) if (e.item) applyAliases(e.item);
+}
+
+function rekey(map, from, to) {
+  if (from === to || !map.has(from)) return;
+  const v = map.get(from);
+  map.delete(from);
+  map.set(to, v);
+}
+
+// ---- big preview -------------------------------------------------------------------
 function getPreview(item) {
   const key = item.file;
   if (!previewCache.has(key)) previewCache.set(key, api.getThumbnail(item.file, PREVIEW_SIDE, { silent: true }));
@@ -209,21 +340,42 @@ function getPreview(item) {
 
 function prefetch(index) {
   const items = state.review.items;
-  for (let i = index + 1; i <= index + 2 && i < items.length; i++) getPreview(items[i]).catch(() => {});
+  for (let i = index + 1; i <= index + 2 && i < items.length; i++) {
+    getFull(items[i]).catch(() => {});
+    getPreview(items[i]).catch(() => {});
+  }
 }
 
-async function loadPreview(item) {
-  const token = ++loadToken;
-  if (item.thumb && els.img) { els.img.src = item.thumb; els.img.hidden = false; }
+/** Instant blurred placeholder (the 160 px thumb) until the big preview arrives. */
+function showSmall(thumb) {
+  if (!els.img || els.bigLoaded || !thumb) return;
+  els.img.style.filter = 'blur(6px)';
+  els.img.src = thumb;
+  els.img.hidden = false;
+  if (els.bigFailed && els.loading) els.loading.hidden = true;
+}
+
+function showBig(url) {
+  const img = els.img;
+  els.bigLoaded = true;
+  img.src = url;
+  img.hidden = false;
+  const unblur = () => { if (els.img === img && img.src === url) img.style.filter = ''; };
+  if (typeof img.decode === 'function') img.decode().then(unblur, unblur); else unblur();
+}
+
+async function loadPreview(item, token) {
+  const known = peekFull(item);
+  if (known) showSmall(known.thumb);
   try {
     const url = await getPreview(item);
     if (token !== loadToken || !els.img) return;
-    els.img.src = url;
-    els.img.hidden = false;
+    showBig(url);
     els.loading.hidden = true;
   } catch (e) {
     if (token !== loadToken || !els.loading) return;
-    els.loading.hidden = !!item.thumb;
+    els.bigFailed = true;
+    els.loading.hidden = !els.img.hidden;   // keep "loading…" only while nothing is shown at all
   }
 }
 
@@ -250,8 +402,11 @@ async function commit(number) {
   if (els.assignBtn) els.assignBtn.disabled = true;
   try {
     const res = await api.assignPhoto(rv.runId, item.file, number);
-    if (res && res.new_path) item.file = res.new_path;
-    rv.outcomes.set(rv.index, { number, newPath: res ? res.new_path : item.file });
+    const oldFile = item.file;
+    const newFile = res && res.new_path ? res.new_path : oldFile;
+    item.file = newFile;
+    rv.outcomes.set(rv.index, { number, newPath: newFile });
+    noteAssignment(oldFile, newFile, number);   // burst strips of other items now show this number
     adjustResult(prev ? prev.number : null, number);
     if (number) rv.lastNumber = number;
     toast({ kind: number ? 'success' : 'info', title: number ? t('review.assigned', { number }) : t('review.left', { folder: state.run.result.unknown_folder }), timeout: 1800 });

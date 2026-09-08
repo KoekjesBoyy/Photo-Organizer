@@ -59,6 +59,7 @@ export const api = {
   getRunResult: (run_id) => api.call('get_run_result', { run_id }),
   listRuns: (output, opts) => api.call('list_runs', { output }, opts),
   listUnknowns: (run_id) => api.call('list_unknowns', { run_id }),
+  getUnknownItem: (run_id, file, opts) => api.call('get_unknown_item', { run_id, file }, opts),
   getThumbnail: (path, max_side, opts) => api.call('get_thumbnail', { path, max_side }, opts),
   assignPhoto: (run_id, file, number) => api.call('assign_photo', { run_id, file, number }),
   undoRun: (run_id) => api.call('undo_run', { run_id }),

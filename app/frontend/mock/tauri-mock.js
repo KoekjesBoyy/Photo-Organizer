@@ -4,8 +4,9 @@
 //   - a scan of 8 000 photos (64 GB)
 //   - a run that progresses over ~15 s (scanning → recognizing → grouping → moving → done)
 //     emitting run://progress with per-number counts and a "recent" feed of placeholder thumbs
-//   - a RunResult with ~60 numbers and ~7 % unknowns, list_unknowns with candidates + burst
-//     neighbours, assign_photo, undo_run, settings persisted in localStorage.
+//   - a RunResult with ~60 numbers and ~7 % unknowns, a lightweight list_unknowns (candidates +
+//     burst neighbours, no images) and get_unknown_item (160 px thumb, candidate crops, burst
+//     thumbs), assign_photo, undo_run, settings persisted in localStorage.
 // Query flags: ?fast=1 (4x faster run), ?models=0 (models_ok = false).
 (function () {
   if (window.__TAURI__ && window.__TAURI__.core) return;
@@ -244,15 +245,39 @@
     const swapped = digits.slice(0, pos) + (CONFUSE[d] || '1') + digits.slice(pos + 1);
     return swapped.replace(/^0+(?=\d)/, '') || '1';
   }
-  function makeCandidates(i) {
+  // Same candidates with or without crops (the rng is consumed identically either way).
+  function makeCandidates(i, withCrops) {
     const r = rng(9000 + i);
     const truth = photos[i].truth;
     if (r() < 0.22) return [];
-    const list = [{ number: truth, score: 0.42 + r() * 0.3, crop: svgCrop(truth, 700 + i) }];
-    if (r() < 0.75) list.push({ number: confuse(truth, r), score: 0.15 + r() * 0.3, crop: r() < 0.5 ? svgCrop(truth, 800 + i) : null });
+    const list = [{ number: truth, score: 0.42 + r() * 0.3, crop: withCrops ? svgCrop(truth, 700 + i) : null }];
+    if (r() < 0.75) { const hasCrop = r() < 0.5; list.push({ number: confuse(truth, r), score: 0.15 + r() * 0.3, crop: withCrops && hasCrop ? svgCrop(truth, 800 + i) : null }); }
     if (r() < 0.4) list.push({ number: NUMBERS[Math.floor(r() * NUMBERS.length)], score: 0.05 + r() * 0.2, crop: null });
     const seen = new Set();
     return list.filter((c) => (seen.has(c.number) ? false : seen.add(c.number))).map((c) => ({ ...c, score: Math.round(c.score * 100) / 100 })).sort((a, b) => b.score - a.score);
+  }
+
+  // ---- unknown items -------------------------------------------------------------------
+  const assigned = new Map(); // photo index -> number|null, set by assign_photo (a real backend reads this from the manifest)
+  function strictnessOf(run_id) { return active && active.run_id === run_id ? Number(active.config.strictness ?? 60) : 60; }
+  function numberOf(j, strictness) {
+    if (assigned.has(j)) return assigned.get(j);
+    const s = statusOf(j, strictness);
+    return s.status === 'unknown' ? null : s.numbers[0];
+  }
+  // UnknownItem for photo i. Lightweight (list_unknowns): thumb, crops and burst thumbs are null.
+  function unknownItem(i, strictness, full) {
+    const burst = [];
+    for (let j = i - 3; j <= i + 3; j++) {
+      if (j < 0 || j >= TOTAL) continue;
+      const thumb = full ? svgPhoto(j, 240, { muddy: statusOf(j, strictness).status === 'unknown' }) : null;
+      burst.push({ file: cur[j], number: j === i ? null : numberOf(j, strictness), offset: j - i, thumb });
+    }
+    return {
+      file: cur[i], name: photos[i].name, timestamp: new Date(photos[i].t).toISOString(),
+      thumb: full ? svgPhoto(i, 160, { muddy: true }) : null,
+      candidates: makeCandidates(i, full), burst,
+    };
   }
 
   // ---- commands ------------------------------------------------------------------------
@@ -303,17 +328,17 @@
       await sleep(450);
       const idx = unknownsByRun.get(run_id);
       if (!idx) throw `No manifest found for run ${run_id}`;
-      const r = results.get(run_id);
-      const strictness = Number(r && r.run_id ? (active && active.config.strictness) ?? 60 : 60);
-      return idx.map((i) => {
-        const burst = [];
-        for (let j = i - 3; j <= i + 3; j++) {
-          if (j === i || j < 0 || j >= TOTAL) continue;
-          const s = statusOf(j, strictness);
-          burst.push({ file: cur[j], number: s.status === 'unknown' ? null : s.numbers[0], offset: j - i });
-        }
-        return { file: cur[i], name: photos[i].name, timestamp: new Date(photos[i].t).toISOString(), thumb: svgPhoto(i, 480, { muddy: true }), candidates: makeCandidates(i), burst };
-      });
+      const strictness = strictnessOf(run_id);
+      return idx.map((i) => unknownItem(i, strictness, false));
+    },
+    get_unknown_item: async ({ run_id, file }) => {
+      await sleep(120 + Math.random() * 200);
+      const idx = unknownsByRun.get(run_id);
+      if (!idx) throw `No manifest found for run ${run_id}`;
+      const i = paths.get(file);
+      if (i == null) throw `File not found: ${file}`;
+      if (!idx.includes(i)) throw `Not an unknown photo of run ${run_id}: ${file}`;
+      return unknownItem(i, strictnessOf(run_id), true);
     },
     get_thumbnail: async ({ path, max_side }) => {
       await sleep(40 + Math.random() * 110);
@@ -331,6 +356,7 @@
       if (number != null && !/^[0-9]{1,3}[A-Z]?$/.test(number)) throw `Invalid number: ${number}`;
       const dest = `${r.output}/${number == null ? r.unknown_folder : number}/${photos[i].name}`;
       setPath(i, dest);
+      assigned.set(i, number ?? null);
       return { file, new_path: dest, number: number ?? null };
     },
     undo_run: async ({ run_id }) => {
@@ -338,7 +364,7 @@
       const moved = movedByRun.get(run_id);
       if (!moved) throw `No manifest found for run ${run_id}`;
       if (undone.has(run_id)) throw 'This sorting was already undone';
-      for (const m of moved) setPath(m.i, m.from);
+      for (const m of moved) { setPath(m.i, m.from); assigned.delete(m.i); }
       undone.add(run_id);
       const hEntry = history.find((h) => h.run_id === run_id);
       if (hEntry) hEntry.undone = true;
