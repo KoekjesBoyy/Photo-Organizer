@@ -1,0 +1,16 @@
+# Rust
+/target/
+**/target/
+# Node
+node_modules/
+# Python bench
+bench/.venv/
+__pycache__/
+*.pyc
+# Test photos (large; re-download with test-data/download.py)
+test-data/raw/
+test-data/work/
+bench/out/
+# OS / editor
+.DS_Store
+*.log
