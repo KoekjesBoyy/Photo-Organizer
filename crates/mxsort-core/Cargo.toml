@@ -1,0 +1,25 @@
+[package]
+name = "mxsort-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Core library of MX Sorter: offline PP-OCR (ONNX Runtime, CPU) number-plate reading"
+
+[lib]
+name = "mxsort_core"
+path = "src/lib.rs"
+
+[dependencies]
+# ONNX Runtime 1.28 (prebuilt static binaries downloaded at build time by `download-binaries`).
+ort = "2.0.0-rc.13"
+image = "0.25"
+imageproc = "0.25"
+# Same ndarray major as `ort` uses, so arrays can be handed to `Tensor::from_array` directly.
+ndarray = "0.17"
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+kamadak-exif = "0.6"
+
+[[example]]
+name = "ocr_image"

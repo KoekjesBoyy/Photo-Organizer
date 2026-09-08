@@ -3,6 +3,8 @@
 **/target/
 # Node
 node_modules/
+# Tauri (generated at build time)
+app/src-tauri/gen/schemas/
 # Python bench
 bench/.venv/
 __pycache__/
