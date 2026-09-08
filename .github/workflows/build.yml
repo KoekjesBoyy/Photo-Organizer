@@ -8,13 +8,14 @@ on:
 
 jobs:
   test:
-    name: Test core (Ubuntu)
-    runs-on: ubuntu-latest
+    name: Test (macOS)
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test -p mxsort-core --release
+      - name: Core, CLI and headless Tauri IPC tests
+        run: cargo test --release -p mxsort-core -p mxsort-cli -p mx-sorter
 
   build:
     name: Build ${{ matrix.name }}

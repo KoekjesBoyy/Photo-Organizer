@@ -206,7 +206,7 @@ fn result_from_manifest(m: &Manifest) -> RunResult {
         unknown: m.stats.unknown,
         multi: m.stats.multi,
         per_number,
-        unknown_folder: m.unknown_dir().to_string_lossy().into_owned(),
+        unknown_folder: m.unknown_folder.clone(),
         manifest_path: m.path().to_string_lossy().into_owned(),
         cancelled: m.cancelled,
         file_mode: m.config.file_mode,
@@ -274,9 +274,14 @@ pub async fn assign_photo(state: State<'_, AppState>, run_id: String, file: Stri
         return Err("This run is still in progress; wait for it to finish before reviewing.".to_string());
     }
     let output = state.output_for_run(&run_id)?;
-    tauri::async_runtime::spawn_blocking(move || review::assign_photo(&output, &run_id, Path::new(&file), number.as_deref()).map_err(fmt_err))
+    let cache_key = run_id.clone();
+    let result = tauri::async_runtime::spawn_blocking(move || review::assign_photo(&output, &run_id, Path::new(&file), number.as_deref()).map_err(fmt_err))
         .await
-        .map_err(join_err)?
+        .map_err(join_err)??;
+    // The cached RunResult is now stale (sorted/unknown counts changed): drop it so
+    // get_run_result rebuilds it from the manifest.
+    lock(&state.results).remove(&cache_key);
+    Ok(result)
 }
 
 fn same_folder(a: &Path, b: &Path) -> bool {
@@ -309,6 +314,7 @@ pub async fn undo_run(state: State<'_, AppState>, run_id: String) -> Result<Undo
     .await
     .map_err(join_err)??;
     log::info!("undo {}: {} restored, {} copies removed, {} failed", result.run_id, result.restored, result.removed_copies, result.failed.len());
+    lock(&state.results).remove(&result.run_id);
     Ok(result)
 }
 
@@ -417,7 +423,7 @@ mod tests {
         assert_eq!(r.per_number.len(), 2);
         assert_eq!((r.per_number[0].number.as_str(), r.per_number[0].count), ("18", 2));
         assert_eq!((r.per_number[1].number.as_str(), r.per_number[1].count), ("42", 1));
-        assert_eq!(r.unknown_folder, "/photos/Gesorteerd/Onbekend");
+        assert_eq!(r.unknown_folder, "Onbekend");
         assert!(r.manifest_path.ends_with(".mxsorter/run-20260908-120000-ab12.json"));
         assert_eq!(r.file_mode, FileMode::Copy);
         assert!(!r.cancelled);

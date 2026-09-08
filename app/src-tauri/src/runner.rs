@@ -135,6 +135,9 @@ fn run_thread<R: Runtime>(
                 r.duration_secs
             );
             lock(&state.results).insert(run_id.clone(), r.clone());
+            // Clear the active slot BEFORE telling the UI, so a review/undo issued right
+            // on the finished event is not rejected as "still in progress".
+            clear_active(&state, &run_id);
             if let Err(e) = app.emit(EVENT_FINISHED, &r) {
                 log::warn!("emit {EVENT_FINISHED}: {e}");
             }
@@ -151,6 +154,10 @@ fn run_thread<R: Runtime>(
             }
         }
     }
+    clear_active(&state, &run_id);
+}
+
+fn clear_active(state: &AppState, run_id: &str) {
     let mut active = lock(&state.active);
     if active.as_ref().map(|a| a.run_id == run_id).unwrap_or(false) {
         *active = None;

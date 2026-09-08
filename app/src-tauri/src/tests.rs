@@ -249,8 +249,8 @@ fn count_files(dir: &Path) -> usize {
 
 const UNKNOWN_ITEM_KEYS: [&str; 6] = ["file", "name", "timestamp", "thumb", "candidates", "burst"];
 const PROGRESS_KEYS: [&str; 9] = ["run_id", "phase", "done", "total", "per_sec", "eta_secs", "current_file", "counts", "recent"];
-const RUN_RESULT_KEYS: [&str; 15] = [
-    "run_id", "source", "output", "started_at", "finished_at", "duration_secs", "total", "sorted", "unknown", "multi", "per_number", "unknown_folder",
+const RUN_RESULT_KEYS: [&str; 17] = [
+    "run_id", "source", "output", "started_at", "finished_at", "duration_secs", "total", "sorted", "unknown", "multi", "per_number", "unknown_folder", "failed", "failed_count",
     "manifest_path", "cancelled", "file_mode",
 ];
 const SETTINGS_KEYS: [&str; 17] = [
@@ -476,7 +476,7 @@ fn backend_end_to_end_like_the_frontend() {
     let manifest: Value = serde_json::from_slice(&std::fs::read(&manifest_path).unwrap()).expect("manifest is JSON");
     assert_eq!(manifest["run_id"], run_id);
     assert_eq!(manifest["unknown_folder"], "Onbekend", "the manifest stores the folder name");
-    assert_eq!(manifest["stats"], json!({ "total": total, "sorted": sorted, "unknown": unknown, "multi": multi }));
+    assert_eq!(manifest["stats"], json!({ "total": total, "sorted": sorted, "unknown": unknown, "multi": multi, "failed": 0 }));
     let failed: Vec<&Value> = arr(&manifest["entries"]).iter().filter(|e| e.get("error").is_some()).collect();
     assert!(failed.is_empty(), "every photo must be analysed without error; failed entries: {failed:#?}");
     assert_eq!(arr(&manifest["entries"]).len(), TOTAL_PHOTOS + copies_of_multi(&manifest), "one entry per file operation");
@@ -509,11 +509,9 @@ fn backend_end_to_end_like_the_frontend() {
         );
     }
     let unknown_dir = output.join("Onbekend");
-    // NOTE(frontend mismatch): `RunResult.unknown_folder` is the absolute path of the unknown
-    // folder (core `types.rs`), but screens/results.js does `joinPath(r.output, r.unknown_folder)`
-    // and review.js shows it as a folder name (as the manifest's `unknown_folder` and the
-    // browser mock do). This asserts the backend as it is today.
-    assert_eq!(Path::new(s(&result["unknown_folder"])), unknown_dir);
+    // `RunResult.unknown_folder` is the folder NAME (the UI joins it with `output`).
+    assert_eq!(s(&result["unknown_folder"]), "Onbekend");
+    assert!(unknown_dir.is_dir(), "unknown folder exists at {}", unknown_dir.display());
     assert_eq!(count_files(&unknown_dir), unknown, "unknown folder holds the unknown photos");
     let mut copies = 0usize;
     let per_number = arr(&result["per_number"]);
@@ -538,7 +536,7 @@ fn backend_end_to_end_like_the_frontend() {
     let runs = app.ok("list_runs", json!({ "output": output_str }));
     assert_eq!(arr(&runs).len(), 1);
     let summary = &runs[0];
-    assert_keys(summary, &["run_id", "started_at", "total", "sorted", "unknown", "output", "undone"], "RunSummary");
+    assert_keys(summary, &["run_id", "started_at", "finished_at", "total", "sorted", "unknown", "failed", "output", "undone", "cancelled", "crashed"], "RunSummary");
     assert_eq!(summary["run_id"], run_id);
     assert_eq!(summary["started_at"], result["started_at"]);
     assert_eq!(summary["output"], output_str);

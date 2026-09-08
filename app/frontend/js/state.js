@@ -17,7 +17,7 @@ export const state = {
   startList: [],      // string[]
   config: {           // per-run choices (initialised from settings in setup)
     file_mode: 'move', strictness: 60, burst_grouping: true, burst_gap_secs: 2,
-    allow_letters: true, multi_rider: 'copy_to_each', threads: 0, limit_side: 960,
+    allow_letters: false, multi_rider: 'copy_to_each', threads: 0, limit_side: 960,
     escalate: true, include_subfolders: false, unknown_folder_name: 'Onbekend',
   },
 

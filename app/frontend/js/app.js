@@ -25,7 +25,7 @@ import * as review from './screens/review.js';
 
 const DEFAULT_SETTINGS = {
   language: 'auto', theme: 'auto', file_mode: 'move', strictness: 60, burst_grouping: true, burst_gap_secs: 2.0,
-  allow_letters: true, multi_rider: 'copy_to_each', threads: 0, limit_side: 960, escalate: true,
+  allow_letters: false, multi_rider: 'copy_to_each', threads: 0, limit_side: 960, escalate: true,
   include_subfolders: false, output_subfolder: 'Gesorteerd', unknown_folder_name: 'Onbekend',
   last_source: null, last_output: null, start_lists: [],
 };
