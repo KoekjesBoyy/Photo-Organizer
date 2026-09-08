@@ -13,7 +13,22 @@ src/ocr/imgops.rs  EXIF orientation, cv2-compatible bilinear resize, bicubic per
 src/ocr/geom.rs    convex hull, min-area rect, Clipper round offset, polygon mean, box ordering
 examples/ocr_image.rs   CLI: hits as JSON + timing
 tests/engine.rs         end-to-end test on tests/fixtures/plate_18_42.jpg
+
+src/types.rs       serde types of the UI contract (docs/ARCHITECTURE.md): Settings, RunConfig, Progress, ...
+src/scan.rs        list_photos / scan_folder (skips hidden files, .mxsorter and the output folder)
+src/plate.rs       token normalisation, confusables, start list, scoring and the Sorted/Multi/Unknown decision
+src/burst.rs       EXIF time, burst grouping, propagation of numbers to unknown frames
+src/run.rs         the run: worker pool (one OcrEngine per thread), escalation to 1280 px, manifest, progress
+src/manifest.rs    <output>/.mxsorter/run-<id>.json (atomic save/load, list_runs)
+src/fileops.rs     unique names, move/copy with verification, undo
+src/review.rs      list_unknowns / assign_photo
+src/thumbs.rs      thumbnails, plate crops, thumbnail cache
+src/settings.rs    settings.json load/save
+tests/run_pipeline.rs   run -> review -> undo round trip on temporary copies of the fixture
 ```
+
+The headless CLI in `../mxsort-cli` (`mxsort scan|run|undo|runs|unknowns|assign|analyze|eval`)
+drives the same pipeline.
 
 Pre/post-processing mirrors `rapidocr_onnxruntime` 1.4.4 step by step (see
 `../../models/MODELS.md`); `../../bench/dump_rapidocr_ref.py` + `compare_ref.py`

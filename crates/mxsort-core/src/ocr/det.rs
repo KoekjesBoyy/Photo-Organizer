@@ -135,6 +135,12 @@ impl Detector {
         &self.opts
     }
 
+    /// Change the long-side limit used by the `Max` resize policy without reloading the
+    /// model (MX Sorter re-runs unknown photos at a larger limit with the same session).
+    pub fn set_limit_side_len(&mut self, n: u32) {
+        self.opts.limit_side_len = n.max(32);
+    }
+
     /// Target size for the network input (both sides multiples of 32, rounded to nearest).
     pub fn network_size(&self, w: u32, h: u32) -> (u32, u32) {
         network_input_size(w, h, self.opts.limit_type, self.opts.limit_side_len)

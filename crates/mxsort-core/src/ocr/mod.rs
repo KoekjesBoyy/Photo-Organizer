@@ -24,7 +24,7 @@ use serde::{Deserialize, Serialize};
 
 pub use det::{DetBox, DetOptions, Detector, LimitType};
 pub use geom::Quad;
-pub use imgops::{load_image_oriented, perspective_crop};
+pub use imgops::{load_image_oriented, load_image_oriented_bytes, perspective_crop};
 pub use rec::{ctc_greedy_decode, RecOptions, RecResult, Recognizer};
 
 /// Default model file names inside the `models/` directory.
@@ -141,6 +141,17 @@ impl OcrEngine {
             hits.push(TextHit { text: r.text, conf: r.conf, quad: b.quad, det_score: b.score });
         }
         Ok(hits)
+    }
+
+    /// Like [`recognize`](Self::recognize) but with a different detector long-side limit for
+    /// this call only (the engine's configured limit is restored afterwards). Lets the
+    /// sorter escalate an unknown photo to a larger detection size without a second model.
+    pub fn recognize_with_limit(&mut self, img: &DynamicImage, limit_side_len: u32) -> Result<Vec<TextHit>> {
+        let saved = self.det.options().limit_side_len;
+        self.det.set_limit_side_len(limit_side_len);
+        let result = self.recognize(img);
+        self.det.set_limit_side_len(saved);
+        result
     }
 
     /// Recognise a single crop that is already known to contain one text line

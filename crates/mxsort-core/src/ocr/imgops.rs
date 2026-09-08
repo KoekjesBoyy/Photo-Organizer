@@ -15,12 +15,18 @@ use super::geom::Quad;
 pub fn load_image_oriented(path: impl AsRef<Path>) -> Result<DynamicImage> {
     let path = path.as_ref();
     let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
-    let img = ImageReader::new(Cursor::new(&bytes))
+    load_image_oriented_bytes(&bytes).with_context(|| format!("decoding {}", path.display()))
+}
+
+/// Same as [`load_image_oriented`] for an image file that is already in memory
+/// (the sorter reads each file once and uses the bytes for EXIF time and decoding).
+pub fn load_image_oriented_bytes(bytes: &[u8]) -> Result<DynamicImage> {
+    let img = ImageReader::new(Cursor::new(bytes))
         .with_guessed_format()
-        .with_context(|| format!("detecting the format of {}", path.display()))?
+        .context("detecting the image format")?
         .decode()
-        .with_context(|| format!("decoding {}", path.display()))?;
-    let orientation = exif_orientation(&bytes).unwrap_or(1);
+        .context("decoding the image")?;
+    let orientation = exif_orientation(bytes).unwrap_or(1);
     Ok(apply_exif_orientation(img, orientation))
 }
 
