@@ -17,7 +17,7 @@ function initFromSettings() {
   state.config = {
     file_mode: s.file_mode, strictness: s.strictness, burst_grouping: s.burst_grouping,
     burst_gap_secs: s.burst_gap_secs, allow_letters: s.allow_letters, multi_rider: s.multi_rider,
-    threads: s.threads, limit_side: s.limit_side, escalate: s.escalate,
+    threads: s.threads, limit_side: s.limit_side, escalate: s.escalate, escalate_side: s.escalate_side,
     include_subfolders: s.include_subfolders, unknown_folder_name: s.unknown_folder_name,
   };
   state._setupInit = true;
@@ -299,11 +299,14 @@ function renderAdvanced() {
   const autoN = Math.max(1, cores - 1);
   const threadOpts = [{ value: 0, label: t('setup.adv.threadsAuto', { n: autoN }) }];
   for (const n of [1, 2, 3, 4, 6, 8, 12, 16]) if (n <= cores) threadOpts.push({ value: n, label: String(n) });
+  // Short side of the photo for text detection (the backend scales every photo, up or
+  // down, to this). A value that is not a preset (older settings) is shown as is.
   const sideOpts = [
-    { value: 640, label: `640 · ${t('setup.adv.limitFast')}` }, { value: 800, label: '800' },
-    { value: 960, label: `960 · ${t('common.recommended')}` }, { value: 1280, label: '1280' },
-    { value: 1600, label: `1600 · ${t('setup.adv.limitPrecise')}` },
+    { value: 736, label: `736 · ${t('setup.adv.limitFast')}` },
+    { value: 960, label: `960 · ${t('common.recommended')}` },
+    { value: 1280, label: `1280 · ${t('setup.adv.limitPrecise')}` },
   ];
+  if (!sideOpts.some((o) => o.value === c.limit_side)) sideOpts.push({ value: c.limit_side, label: String(c.limit_side) });
   const unknownInput = h('input', { class: 'input', type: 'text', value: c.unknown_folder_name, maxlength: 40 });
   unknownInput.addEventListener('change', () => { c.unknown_folder_name = unknownInput.value.trim() || state.settings.unknown_folder_name; unknownInput.value = c.unknown_folder_name; });
 
@@ -313,7 +316,7 @@ function renderAdvanced() {
       h('div', { class: 'form-grid' },
         field(t('setup.adv.threads'), selectEl(threadOpts, c.threads, (v) => { c.threads = Number(v); }), t('setup.adv.threadsHint')),
         field(t('setup.adv.limitSide'), selectEl(sideOpts, c.limit_side, (v) => { c.limit_side = Number(v); }), t('setup.adv.limitSideHint'))),
-      switchControl({ label: t('setup.adv.escalate'), hint: t('setup.adv.escalateHint'), checked: c.escalate, onChange: (v) => { c.escalate = v; } }),
+      switchControl({ label: t('setup.adv.escalate'), hint: t('setup.adv.escalateHint', { px: c.escalate_side }), checked: c.escalate, onChange: (v) => { c.escalate = v; } }),
       switchControl({ label: t('setup.adv.subfolders'), hint: t('setup.adv.subfoldersHint'), checked: c.include_subfolders, onChange: (v) => { c.include_subfolders = v; if (state.source) chooseSource(state.source); } }),
       switchControl({ label: t('setup.adv.letters'), hint: t('setup.adv.lettersHint'), checked: c.allow_letters, onChange: (v) => { c.allow_letters = v; } }),
       h('div', { class: 'field' }, h('span', { class: 'field__label' }, t('setup.adv.multi')),
@@ -346,7 +349,8 @@ async function startRun() {
     source: state.source, output: state.output, file_mode: c.file_mode, start_list: [...state.startList],
     strictness: c.strictness, burst_grouping: c.burst_grouping, burst_gap_secs: c.burst_gap_secs,
     allow_letters: c.allow_letters, multi_rider: c.multi_rider, threads: c.threads, limit_side: c.limit_side,
-    escalate: c.escalate, include_subfolders: c.include_subfolders, unknown_folder_name: c.unknown_folder_name,
+    escalate: c.escalate, escalate_side: c.escalate_side, include_subfolders: c.include_subfolders,
+    unknown_folder_name: c.unknown_folder_name,
   };
   try {
     const res = await api.startRun(config);

@@ -20,8 +20,10 @@ use crate::scan::{list_photos, DEFAULT_OUTPUT_SUBFOLDER, MXSORTER_DIR};
 use crate::thumbs::{crop_quad, data_url, make_thumbnail, encode_jpeg, thumbs_dir, path_hash, CROP_SIDE, THUMB_QUALITY, THUMB_SIDE};
 use crate::types::{Counts, FailedFile, FileMode, ItemStatus, MultiRider, NumberCount, Phase, Progress, RecentItem, RunConfig, RunResult};
 
-/// Detection size used for the second pass over unknown photos.
-pub const ESCALATE_LIMIT_SIDE: u32 = 1280;
+/// Default short side of the second detection pass over unknown photos
+/// (`Settings.escalate_side`). 1600 is where the DB detector's plate recall levels off
+/// against the [`MAX_DET_PIXELS`](crate::ocr::MAX_DET_PIXELS) cap (`bench/RESULTS.md`).
+pub const DEFAULT_ESCALATE_SIDE: u32 = 1600;
 /// Minimum interval between two progress callbacks.
 pub const PROGRESS_INTERVAL: Duration = Duration::from_millis(250);
 /// The `.json` manifest is saved after this many entries during the moving phase (the
@@ -110,8 +112,11 @@ pub struct RunOptions {
     pub models_dir: PathBuf,
     /// 0 = auto.
     pub threads: usize,
+    /// Short side of the first detection pass (pixels).
     pub limit_side: u32,
     pub escalate: bool,
+    /// Short side of the second pass over photos still unknown after the first.
+    pub escalate_side: u32,
     /// Analyse and report, but move nothing and write no manifest.
     pub dry_run: bool,
     /// Use this run id (`YYYYMMDD-HHMMSS-xxxx`, see [`validate_run_id`]) instead of
@@ -120,13 +125,14 @@ pub struct RunOptions {
 }
 
 impl RunOptions {
-    /// Take threads / limit_side / escalate from the config.
+    /// Take threads / limit_side / escalate / escalate_side from the config.
     pub fn from_config(config: &RunConfig, models_dir: impl Into<PathBuf>) -> Self {
         Self {
             models_dir: models_dir.into(),
             threads: config.threads,
             limit_side: config.limit_side,
             escalate: config.escalate,
+            escalate_side: config.escalate_side,
             dry_run: false,
             run_id: None,
         }
@@ -150,7 +156,7 @@ pub struct PhotoOutcome {
     pub error: Option<String>,
     /// Wall time spent on this photo in its worker thread.
     pub ms: f64,
-    /// The second (1280 px) pass produced the final analysis.
+    /// The second (`escalate_side`) pass produced the final analysis.
     pub escalated: bool,
     pub width: u32,
     pub height: u32,
@@ -176,8 +182,11 @@ pub struct RecognizeParams<'a> {
     pub models_dir: &'a Path,
     /// 0 = auto.
     pub threads: usize,
+    /// Short side of the first detection pass.
     pub limit_side: u32,
     pub escalate: bool,
+    /// Short side of the second pass (only when `escalate` and larger than `limit_side`).
+    pub escalate_side: u32,
     pub plate: PlateOptions,
     pub start_list: Option<&'a StartList>,
     /// Folder for cached thumbs/crops (`None` = keep nothing on disk).
@@ -241,17 +250,20 @@ fn process_photo_inner(engine: &mut OcrEngine, index: usize, path: &Path, p: &Re
         outcome.height = h;
         let mut hits = engine.recognize(&img)?;
         let mut analysis = analyze(&hits, w, h, &p.plate, p.start_list);
-        if analysis.status == PlateStatus::Unknown
-            && p.escalate
-            && p.limit_side < ESCALATE_LIMIT_SIDE
-            && w.max(h) > p.limit_side
-        {
-            let hits2 = engine.recognize_with_limit(&img, ESCALATE_LIMIT_SIDE)?;
-            let a2 = analyze(&hits2, w, h, &p.plate, p.start_list);
-            if a2.status != PlateStatus::Unknown || a2.top_score() > analysis.top_score() {
-                analysis = a2;
-                hits = hits2;
-                outcome.escalated = true;
+        // Second pass at the larger short side, only when the first left the photo
+        // unknown and the larger side actually gives the detector more pixels (the
+        // upscale and area caps can make both passes identical for tiny or huge photos).
+        if analysis.status == PlateStatus::Unknown && p.escalate && p.escalate_side > p.limit_side {
+            let det = engine.detector();
+            let same_size = det.network_size(w, h) == det.network_size_with_limit(w, h, p.escalate_side);
+            if !same_size {
+                let hits2 = engine.recognize_with_limit(&img, p.escalate_side)?;
+                let a2 = analyze(&hits2, w, h, &p.plate, p.start_list);
+                if a2.status != PlateStatus::Unknown || a2.top_score() > analysis.top_score() {
+                    analysis = a2;
+                    hits = hits2;
+                    outcome.escalated = true;
+                }
             }
         }
         if p.thumbs || p.thumb_cache.is_some() {
@@ -588,6 +600,7 @@ pub fn run(
         threads: opts.threads,
         limit_side: opts.limit_side,
         escalate: opts.escalate,
+        escalate_side: opts.escalate_side,
         plate: plate_opts.clone(),
         start_list,
         thumb_cache: cache_dir.as_deref(),

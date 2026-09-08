@@ -22,7 +22,7 @@ use anyhow::{Context, Result};
 use image::DynamicImage;
 use serde::{Deserialize, Serialize};
 
-pub use det::{DetBox, DetOptions, Detector, LimitType};
+pub use det::{network_input_size, DetBox, DetOptions, Detector, LimitType, MAX_DET_PIXELS, MAX_UPSCALE};
 pub use geom::Quad;
 pub use imgops::{load_image_oriented, load_image_oriented_bytes, perspective_crop};
 pub use rec::{ctc_greedy_decode, RecOptions, RecResult, Recognizer};
@@ -56,8 +56,14 @@ impl OcrOptions {
         self
     }
 
+    /// Set the detector's side limit (see [`LimitType`] for what the side is).
     pub fn with_limit_side_len(mut self, n: u32) -> Self {
         self.det.limit_side_len = n;
+        self
+    }
+
+    pub fn with_limit_type(mut self, t: LimitType) -> Self {
+        self.det.limit_type = t;
         self
     }
 }
@@ -143,7 +149,7 @@ impl OcrEngine {
         Ok(hits)
     }
 
-    /// Like [`recognize`](Self::recognize) but with a different detector long-side limit for
+    /// Like [`recognize`](Self::recognize) but with a different detector side limit for
     /// this call only (the engine's configured limit is restored afterwards). Lets the
     /// sorter escalate an unknown photo to a larger detection size without a second model.
     pub fn recognize_with_limit(&mut self, img: &DynamicImage, limit_side_len: u32) -> Result<Vec<TextHit>> {

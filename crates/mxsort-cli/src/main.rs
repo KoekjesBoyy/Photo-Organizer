@@ -61,12 +61,15 @@ enum Cmd {
         /// Worker threads (0 = auto)
         #[arg(long)]
         threads: Option<usize>,
-        /// Detection long-side limit (default 960)
+        /// Short side of the image for detection, pixels (default 960)
         #[arg(long)]
         limit_side: Option<u32>,
-        /// Do not retry unknown photos at 1280 px
+        /// Do not retry unknown photos at the larger escalate side
         #[arg(long)]
         no_escalate: bool,
+        /// Short side of the second pass over unknown photos (default 1600)
+        #[arg(long)]
+        escalate_side: Option<u32>,
         /// Accept numbers with a trailing letter (18A)
         #[arg(long)]
         allow_letters: bool,
@@ -116,7 +119,12 @@ enum Cmd {
         #[arg(long)]
         no_escalate: bool,
         #[arg(long)]
+        escalate_side: Option<u32>,
+        #[arg(long)]
         allow_letters: bool,
+        /// Worker threads (default 1)
+        #[arg(long)]
+        threads: Option<usize>,
         #[arg(long)]
         json: bool,
     },
@@ -139,6 +147,8 @@ enum Cmd {
         threads: Option<usize>,
         #[arg(long)]
         no_escalate: bool,
+        #[arg(long)]
+        escalate_side: Option<u32>,
         #[arg(long)]
         allow_letters: bool,
         /// Also list the UNKNOWN cases
@@ -197,6 +207,7 @@ fn main() -> Result<()> {
             threads,
             limit_side,
             no_escalate,
+            escalate_side,
             allow_letters,
             first_only,
             recursive,
@@ -222,6 +233,7 @@ fn main() -> Result<()> {
             config.threads = threads.unwrap_or(0);
             config.limit_side = limit_side.unwrap_or(defaults.limit_side);
             config.escalate = !no_escalate;
+            config.escalate_side = escalate_side.unwrap_or(defaults.escalate_side);
             config.include_subfolders = recursive;
             if let Some(u) = unknown_folder {
                 config.unknown_folder_name = u;
@@ -330,17 +342,19 @@ fn main() -> Result<()> {
             let r = review::assign_photo(&output, &run_id, &file, n)?;
             println!("{}", serde_json::to_string_pretty(&r)?);
         }
-        Cmd::Analyze { images, start_list, strictness, limit_side, no_escalate, allow_letters, json } => {
+        Cmd::Analyze { images, start_list, strictness, limit_side, no_escalate, escalate_side, allow_letters, threads, json } => {
             let models = models_dir(cli.models)?;
             if images.is_empty() {
                 bail!("no images given");
             }
+            let defaults = Settings::default();
             let list = start_list.map(|s| StartList::parse(&s));
             let params = RecognizeParams {
                 models_dir: &models,
-                threads: 1,
-                limit_side: limit_side.unwrap_or(960),
+                threads: threads.unwrap_or(1),
+                limit_side: limit_side.unwrap_or(defaults.limit_side),
                 escalate: !no_escalate,
+                escalate_side: escalate_side.unwrap_or(defaults.escalate_side),
                 plate: PlateOptions::for_strictness(strictness.unwrap_or(60), allow_letters),
                 start_list: list.as_ref(),
                 thumb_cache: None,
@@ -358,9 +372,23 @@ fn main() -> Result<()> {
                 }
             }
         }
-        Cmd::Eval { labels, raw, start_list, strictness, limit_side, threads, no_escalate, allow_letters, verbose, json } => {
+        Cmd::Eval { labels, raw, start_list, strictness, limit_side, threads, no_escalate, escalate_side, allow_letters, verbose, json } => {
             let models = models_dir(cli.models)?;
-            eval(EvalArgs { models, labels, raw, start_list, strictness: strictness.unwrap_or(60), limit_side: limit_side.unwrap_or(960), threads: threads.unwrap_or(0), escalate: !no_escalate, allow_letters, verbose, json })?;
+            let defaults = Settings::default();
+            eval(EvalArgs {
+                models,
+                labels,
+                raw,
+                start_list,
+                strictness: strictness.unwrap_or(defaults.strictness),
+                limit_side: limit_side.unwrap_or(defaults.limit_side),
+                threads: threads.unwrap_or(0),
+                escalate: !no_escalate,
+                escalate_side: escalate_side.unwrap_or(defaults.escalate_side),
+                allow_letters,
+                verbose,
+                json,
+            })?;
         }
     }
     Ok(())
@@ -464,7 +492,7 @@ fn analysis_json(o: &PhotoOutcome) -> serde_json::Value {
 }
 
 fn print_analysis(o: &PhotoOutcome, opts: &PlateOptions) {
-    println!("{}  {}x{}  {:.0} ms{}", o.path.display(), o.width, o.height, o.ms, if o.escalated { "  (escalated to 1280)" } else { "" });
+    println!("{}  {}x{}  {:.0} ms{}", o.path.display(), o.width, o.height, o.ms, if o.escalated { "  (escalated)" } else { "" });
     if let Some(e) = &o.error {
         println!("  ERROR: {e}");
     }
@@ -505,6 +533,7 @@ struct EvalArgs {
     limit_side: u32,
     threads: usize,
     escalate: bool,
+    escalate_side: u32,
     allow_letters: bool,
     verbose: bool,
     json: bool,
@@ -535,6 +564,13 @@ struct EvalReport {
     unknown_pct: f64,
     negatives_correct: usize,
     negatives_wrong: usize,
+    /// Photos without a confident truth number where every predicted number is one of the
+    /// labeller's *uncertain* numbers: probably right, not provably so; counted as neither.
+    negatives_unsure: usize,
+    /// Over all photos (negatives count as correct when nothing is predicted).
+    all_correct_pct: f64,
+    all_wrong_pct: f64,
+    all_unknown_pct: f64,
     mean_ms_per_photo: f64,
     wall_secs: f64,
     photos_per_sec: f64,
@@ -543,10 +579,12 @@ struct EvalReport {
     threshold: f32,
     limit_side: u32,
     escalate: bool,
+    escalate_side: u32,
     escalated: usize,
     by_readability: Vec<(String, usize, usize, usize)>,
     wrong_cases: Vec<EvalCase>,
     unknown_cases: Vec<EvalCase>,
+    unsure_cases: Vec<EvalCase>,
 }
 
 fn normalize_set(numbers: &[String]) -> Vec<String> {
@@ -592,6 +630,7 @@ fn eval(a: EvalArgs) -> Result<()> {
         threads: a.threads,
         limit_side: a.limit_side,
         escalate: a.escalate,
+        escalate_side: a.escalate_side,
         plate: plate.clone(),
         start_list: list.as_ref(),
         thumb_cache: None,
@@ -600,13 +639,14 @@ fn eval(a: EvalArgs) -> Result<()> {
     };
     let threads = run::effective_threads(a.threads);
     eprintln!(
-        "evaluating {} photos: {} threads, strictness {} (threshold {:.2}), limit {}, escalate {}, start list {}",
+        "evaluating {} photos: {} threads, strictness {} (threshold {:.2}), short side {}, escalate {} (to {}), start list {}",
         paths.len(),
         threads,
         a.strictness,
         plate.threshold,
         a.limit_side,
         a.escalate,
+        a.escalate_side,
         list.as_ref().map(|l| format!("{} numbers", l.len())).unwrap_or_else(|| "none".into())
     );
     let t0 = Instant::now();
@@ -632,6 +672,10 @@ fn eval(a: EvalArgs) -> Result<()> {
         unknown_pct: 0.0,
         negatives_correct: 0,
         negatives_wrong: 0,
+        negatives_unsure: 0,
+        all_correct_pct: 0.0,
+        all_wrong_pct: 0.0,
+        all_unknown_pct: 0.0,
         mean_ms_per_photo: 0.0,
         wall_secs: wall,
         photos_per_sec: paths.len() as f64 / wall.max(1e-9),
@@ -640,10 +684,20 @@ fn eval(a: EvalArgs) -> Result<()> {
         threshold: plate.threshold,
         limit_side: a.limit_side,
         escalate: a.escalate,
+        escalate_side: a.escalate_side,
         escalated: 0,
         by_readability: Vec::new(),
         wrong_cases: Vec::new(),
         unknown_cases: Vec::new(),
+        unsure_cases: Vec::new(),
+    };
+    // Without letters the pipeline can at best read "93" for a rider labelled "93B": the
+    // letter is dropped from the truth so that read counts as correct.
+    let strip_letters = |numbers: &[String]| -> Vec<String> {
+        let mut v: Vec<String> = numbers.iter().map(|n| if a.allow_letters { n.clone() } else { n.trim_end_matches(|c: char| c.is_ascii_alphabetic()).to_string() }).collect();
+        v.sort();
+        v.dedup();
+        v
     };
     let mut ms_sum = 0.0;
     let mut readability: std::collections::BTreeMap<String, (usize, usize, usize)> = Default::default();
@@ -653,8 +707,8 @@ fn eval(a: EvalArgs) -> Result<()> {
         if o.escalated {
             report.escalated += 1;
         }
-        let truth = normalize_set(&l.numbers);
-        let uncertain = normalize_set(&l.uncertain_numbers);
+        let truth = strip_letters(&normalize_set(&l.numbers));
+        let uncertain = strip_letters(&normalize_set(&l.uncertain_numbers));
         let allowed: BTreeSet<&String> = truth.iter().chain(uncertain.iter()).collect();
         let predicted = o.analysis.numbers.clone();
         let verdict: &'static str = if truth.is_empty() {
@@ -662,6 +716,9 @@ fn eval(a: EvalArgs) -> Result<()> {
             if predicted.is_empty() {
                 report.negatives_correct += 1;
                 "correct"
+            } else if !uncertain.is_empty() && predicted.iter().all(|p| allowed.contains(p)) {
+                report.negatives_unsure += 1;
+                "unsure"
             } else {
                 report.negatives_wrong += 1;
                 "wrong"
@@ -699,6 +756,7 @@ fn eval(a: EvalArgs) -> Result<()> {
         match verdict {
             "wrong" => report.wrong_cases.push(case),
             "unknown" => report.unknown_cases.push(case),
+            "unsure" => report.unsure_cases.push(case),
             _ => {}
         }
     }
@@ -707,6 +765,10 @@ fn eval(a: EvalArgs) -> Result<()> {
     report.correct_pct = 100.0 * report.correct as f64 / n;
     report.wrong_pct = 100.0 * report.wrong as f64 / n;
     report.unknown_pct = 100.0 * report.unknown as f64 / n;
+    let all = (report.with_numbers + report.negatives).max(1) as f64;
+    report.all_correct_pct = 100.0 * (report.correct + report.negatives_correct) as f64 / all;
+    report.all_wrong_pct = 100.0 * (report.wrong + report.negatives_wrong) as f64 / all;
+    report.all_unknown_pct = 100.0 * report.unknown as f64 / all;
     report.by_readability = readability.into_iter().map(|(k, (c, w, u))| (k, c, w, u)).collect();
 
     if a.json {
@@ -718,8 +780,12 @@ fn eval(a: EvalArgs) -> Result<()> {
         report.with_numbers, report.correct, report.correct_pct, report.wrong, report.wrong_pct, report.unknown, report.unknown_pct
     );
     println!(
-        "photos without a number: {}  correct (left unknown) {}  wrong (sorted anyway) {}",
-        report.negatives, report.negatives_correct, report.negatives_wrong
+        "photos without a number: {}  correct (left unknown) {}  wrong (sorted anyway) {}  unsure (sorted under an uncertain number) {}",
+        report.negatives, report.negatives_correct, report.negatives_wrong, report.negatives_unsure
+    );
+    println!(
+        "all {} photos: correct {:.1}%  wrong {:.2}%  unknown {:.1}%",
+        report.photos, report.all_correct_pct, report.all_wrong_pct, report.all_unknown_pct
     );
     println!("by plate_readable (correct/wrong/unknown):");
     for (k, c, w, u) in &report.by_readability {

@@ -38,7 +38,8 @@ export async function runDemo(params) {
   const config = {
     source, output: state.output, file_mode: c.file_mode, start_list: state.startList, strictness: c.strictness,
     burst_grouping: c.burst_grouping, burst_gap_secs: c.burst_gap_secs, allow_letters: c.allow_letters, multi_rider: c.multi_rider,
-    threads: c.threads, limit_side: c.limit_side, escalate: c.escalate, include_subfolders: c.include_subfolders, unknown_folder_name: c.unknown_folder_name,
+    threads: c.threads, limit_side: c.limit_side, escalate: c.escalate, escalate_side: c.escalate_side, include_subfolders: c.include_subfolders,
+    unknown_folder_name: c.unknown_folder_name,
   };
   const finished = new Promise((resolve) => { const off = on('finished', () => { off(); resolve(); }); });
   const res = await api.startRun(config);

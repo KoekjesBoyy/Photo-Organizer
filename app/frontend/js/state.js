@@ -18,7 +18,7 @@ export const state = {
   config: {           // per-run choices (initialised from settings in setup)
     file_mode: 'move', strictness: 60, burst_grouping: true, burst_gap_secs: 2,
     allow_letters: false, multi_rider: 'copy_to_each', threads: 0, limit_side: 960,
-    escalate: true, include_subfolders: false, unknown_folder_name: 'Onbekend',
+    escalate: true, escalate_side: 1600, include_subfolders: false, unknown_folder_name: 'Onbekend',
   },
 
   // step 2/3

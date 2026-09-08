@@ -20,18 +20,34 @@ use super::geom::{
 use super::imgops::{resize_bilinear_cv, to_nchw_bgr};
 use super::session::build_session;
 
-/// How the image is scaled before detection (rapidocr `limit_type`).
+/// How the image is scaled before detection (rapidocr `limit_type`, plus MX Sorter's own
+/// `Short` policy). Whatever the policy, the network input is capped by
+/// [`MAX_UPSCALE`] and [`MAX_DET_PIXELS`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LimitType {
-    /// Downscale only: if the long side exceeds `limit_side_len`, shrink so it fits.
-    /// This is what MX Sorter uses (camera JPEGs are several thousand pixels wide).
+    /// Downscale only: if the long side exceeds `limit_side_len`, shrink so it fits
+    /// (rapidocr `max`).
     Max,
-    /// Upscale only: if the short side is below `limit_side_len`, enlarge (rapidocr's default 736).
+    /// Upscale only: if the short side is below `limit_side_len`, enlarge (rapidocr's
+    /// default `min` / 736).
     Min,
+    /// Scale so that the **short side equals** `limit_side_len`, up or down. This is what
+    /// MX Sorter uses: number-plate digits are a fixed fraction of the frame, so a fixed
+    /// short side gives the detector the same digit height (~25-50 px at 960) whether the
+    /// photo is a 6000x4000 camera JPEG (downscaled) or a 1024 px web export (upscaled).
+    Short,
 }
 
+/// Never enlarge an image more than this for detection (a tiny thumbnail gains nothing
+/// from a 4x blow-up and would cost as much as a real photo).
+pub const MAX_UPSCALE: f64 = 2.5;
+/// Cap on the detector input area (pixels): the DB net's memory and time grow linearly
+/// with it (~1 GB of activations per 4 MP with 6 workers). 4 MP is 2448x1632, i.e. a
+/// short side of ~1630 for a 3:2 photo.
+pub const MAX_DET_PIXELS: f64 = 4.0e6;
+
 /// Detector configuration. Defaults are rapidocr's `config.yaml` values except
-/// for the resize policy (`Max` / 960 instead of `Min` / 736).
+/// for the resize policy (`Short` / 960 instead of `Min` / 736).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DetOptions {
     pub limit_type: LimitType,
@@ -58,7 +74,7 @@ pub struct DetOptions {
 impl Default for DetOptions {
     fn default() -> Self {
         Self {
-            limit_type: LimitType::Max,
+            limit_type: LimitType::Short,
             limit_side_len: 960,
             thresh: 0.3,
             box_thresh: 0.5,
@@ -82,12 +98,11 @@ impl DetOptions {
     }
 }
 
-/// rapidocr `DetPreProcess.resize` size rule: scale by the limit policy, truncate,
-/// then round each side to the nearest multiple of 32 (Python `round`, ties to even).
-pub fn network_input_size(w: u32, h: u32, limit_type: LimitType, limit_side_len: u32) -> (u32, u32) {
-    let limit = limit_side_len as f64;
+/// Scale factor of the resize policy before the guards.
+fn policy_ratio(w: u32, h: u32, limit_type: LimitType, limit_side_len: u32) -> f64 {
+    let limit = limit_side_len.max(32) as f64;
     let (wf, hf) = (w as f64, h as f64);
-    let ratio = match limit_type {
+    match limit_type {
         LimitType::Max => {
             if wf.max(hf) > limit {
                 limit / wf.max(hf)
@@ -102,7 +117,21 @@ pub fn network_input_size(w: u32, h: u32, limit_type: LimitType, limit_side_len:
                 1.0
             }
         }
-    };
+        LimitType::Short => limit / wf.min(hf),
+    }
+}
+
+/// rapidocr `DetPreProcess.resize` size rule: scale by the limit policy, truncate,
+/// then round each side to the nearest multiple of 32 (Python `round`, ties to even).
+/// The scale is capped at [`MAX_UPSCALE`] and reduced so the area stays within
+/// [`MAX_DET_PIXELS`] (both guards apply to every policy).
+pub fn network_input_size(w: u32, h: u32, limit_type: LimitType, limit_side_len: u32) -> (u32, u32) {
+    let (wf, hf) = (w as f64, h as f64);
+    let mut ratio = policy_ratio(w, h, limit_type, limit_side_len).min(MAX_UPSCALE);
+    let area = wf * hf * ratio * ratio;
+    if area > MAX_DET_PIXELS {
+        ratio *= (MAX_DET_PIXELS / area).sqrt();
+    }
     let round32 = |v: f64| ((v.trunc() / 32.0).round_ties_even() * 32.0).max(32.0) as u32;
     (round32(wf * ratio), round32(hf * ratio))
 }
@@ -135,8 +164,8 @@ impl Detector {
         &self.opts
     }
 
-    /// Change the long-side limit used by the `Max` resize policy without reloading the
-    /// model (MX Sorter re-runs unknown photos at a larger limit with the same session).
+    /// Change the side limit of the resize policy without reloading the model (MX Sorter
+    /// re-runs unknown photos at a larger limit with the same session).
     pub fn set_limit_side_len(&mut self, n: u32) {
         self.opts.limit_side_len = n.max(32);
     }
@@ -144,6 +173,11 @@ impl Detector {
     /// Target size for the network input (both sides multiples of 32, rounded to nearest).
     pub fn network_size(&self, w: u32, h: u32) -> (u32, u32) {
         network_input_size(w, h, self.opts.limit_type, self.opts.limit_side_len)
+    }
+
+    /// [`network_size`](Self::network_size) for another side limit under the same policy.
+    pub fn network_size_with_limit(&self, w: u32, h: u32, limit_side_len: u32) -> (u32, u32) {
+        network_input_size(w, h, self.opts.limit_type, limit_side_len)
     }
 
     /// Run the detector; returns boxes in reading order (top-to-bottom, left-to-right)
@@ -273,5 +307,30 @@ mod tests {
         assert_eq!(network_input_size(1000, 1000, LimitType::Min, 736), (992, 992));
         // 4000x3000 -> ratio 0.24 -> 960x720
         assert_eq!(network_input_size(4000, 3000, LimitType::Max, 960), (960, 704));
+        // Short side: down for a camera JPEG, up for a web export, same digit height.
+        assert_eq!(network_input_size(6000, 4000, LimitType::Short, 960), (1440, 960));
+        assert_eq!(network_input_size(1024, 683, LimitType::Short, 960), (1440, 960));
+        assert_eq!(network_input_size(683, 1024, LimitType::Short, 960), (960, 1440));
+        assert_eq!(network_input_size(6000, 4000, LimitType::Short, 1600), (2400, 1600));
+    }
+
+    #[test]
+    fn network_size_guards() {
+        // Upscale cap: a 320x213 thumbnail at 960 would be x4.5; it stops at x2.5.
+        let (w, h) = network_input_size(320, 213, LimitType::Short, 960);
+        assert!(w <= 800 && h <= 544, "{w}x{h}");
+        // Area cap: 6000x4000 at 2400 would be 3600x2400 = 8.6 MP; it stays under 4 MP.
+        let (w, h) = network_input_size(6000, 4000, LimitType::Short, 2400);
+        assert!((w as f64) * (h as f64) <= MAX_DET_PIXELS + 32.0 * 2448.0, "{w}x{h}");
+        assert!(h >= 1600, "{w}x{h}");
+        // ... also for rapidocr's upscale-only policy on a huge native image.
+        let (w, h) = network_input_size(8000, 6000, LimitType::Min, 736);
+        assert!((w as f64) * (h as f64) <= MAX_DET_PIXELS + 32.0 * 2400.0, "{w}x{h}");
+        // Both sides stay multiples of 32.
+        for (w, h) in [(6000, 4000), (1024, 683), (333, 777), (5, 5)] {
+            let (nw, nh) = network_input_size(w, h, LimitType::Short, 960);
+            assert_eq!(nw % 32, 0);
+            assert_eq!(nh % 32, 0);
+        }
     }
 }

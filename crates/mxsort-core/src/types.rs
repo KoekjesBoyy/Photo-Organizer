@@ -68,10 +68,13 @@ pub struct Settings {
     pub multi_rider: MultiRider,
     /// 0 = auto (cores - 1, clamped to 1..=6).
     pub threads: usize,
-    /// Long-side limit for text detection (pixels).
+    /// Short side of the image for text detection (pixels): the photo is scaled, up or
+    /// down, so its short side is this long (a 6000x4000 camera JPEG becomes 1440x960).
     pub limit_side: u32,
-    /// Re-run unknown photos at a larger detection size (1280).
+    /// Re-run photos that are still unknown at the larger `escalate_side`.
     pub escalate: bool,
+    /// Short side of that second pass (pixels).
+    pub escalate_side: u32,
     pub include_subfolders: bool,
     /// Default output folder name, created inside the source folder.
     pub output_subfolder: String,
@@ -95,6 +98,7 @@ impl Default for Settings {
             threads: 0,
             limit_side: 960,
             escalate: true,
+            escalate_side: 1600,
             include_subfolders: false,
             output_subfolder: "Gesorteerd".to_string(),
             unknown_folder_name: "Onbekend".to_string(),
@@ -121,6 +125,7 @@ pub struct RunConfig {
     pub threads: usize,
     pub limit_side: u32,
     pub escalate: bool,
+    pub escalate_side: u32,
     pub include_subfolders: bool,
     pub unknown_folder_name: String,
 }
@@ -147,6 +152,7 @@ impl RunConfig {
             threads: s.threads,
             limit_side: s.limit_side,
             escalate: s.escalate,
+            escalate_side: s.escalate_side,
             include_subfolders: s.include_subfolders,
             unknown_folder_name: s.unknown_folder_name.clone(),
         }
@@ -395,13 +401,14 @@ mod tests {
         assert_eq!(v["threads"], 0);
         assert_eq!(v["limit_side"], 960);
         assert_eq!(v["escalate"], true);
+        assert_eq!(v["escalate_side"], 1600);
         assert_eq!(v["include_subfolders"], false);
         assert_eq!(v["output_subfolder"], "Gesorteerd");
         assert_eq!(v["unknown_folder_name"], "Onbekend");
         assert_eq!(v["last_source"], serde_json::Value::Null);
         assert_eq!(v["last_output"], serde_json::Value::Null);
         assert_eq!(v["start_lists"], serde_json::json!([]));
-        assert_eq!(v.as_object().unwrap().len(), 17);
+        assert_eq!(v.as_object().unwrap().len(), 18);
     }
 
     #[test]
@@ -412,6 +419,7 @@ mod tests {
         assert_eq!(s.unknown_folder_name, "Onbekend");
         let c: RunConfig = serde_json::from_str(r#"{"source": "/a", "output": "/b"}"#).unwrap();
         assert_eq!(c.limit_side, 960);
+        assert_eq!(c.escalate_side, 1600, "a pre-escalate_side config gets the default");
         assert_eq!(c.multi_rider, MultiRider::CopyToEach);
     }
 

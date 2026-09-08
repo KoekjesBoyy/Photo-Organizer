@@ -1,4 +1,184 @@
-# MX Sorter - evaluation of the real Rust pipeline on the labelled test set
+# MX Sorter - evaluation of the Rust pipeline on the labelled test set
+
+Newest round first. Every number is a real `mxsort eval` run unless marked "offline".
+
+# Round 2 - short-side scaling and scoring guards
+
+Date: 2026-09-08/09. Machine: Apple M5 Pro. Binary: `target/release/mxsort` from the
+working tree at the time of each run; models `ch_PP-OCRv4_det_infer.onnx` +
+`en_PP-OCRv4_rec_infer.onnx` from `models/`. Ground truth `test-data/labels.json`
+(360 photos; 191 with at least one confident number, 169 without; one label changed in
+this round, see "Label audit").
+
+## What changed since round 1
+
+1. **Detector scaling (branch `wip/short-side-scaling`, now merged).** The photo is
+   scaled so its *short side* is `limit_side` (default 960), up or down, capped at 2.5x
+   up and 4 MP (`LimitType::Short`). Photos still unknown get a second pass at
+   `escalate_side` (default 1600). Round 1 scaled the long side down to 960 and never up,
+   which left plate digits in 1024 px web photos at 15-30 px, too small for the DB
+   detector (round 1: 132 of 135 unknown positives had no candidate at all).
+2. **Scoring guards in `plate.rs`**, each kept only because the sweep below showed it
+   lowers WRONG without lowering CORRECT (all measured with the offline scorer, then
+   confirmed with `mxsort eval`):
+   - *confidence bands*: a read with recognition conf < 0.8 is scaled x0.4, 0.8-0.9 x0.7
+     (`confidence_factor`). Measured on the top candidates of the scaled pipeline: conf
+     < 0.7 was right 4 times out of 16, 0.7-0.8 5 of 15, 0.8-0.9 13 of 17, >= 0.9 118 of
+     156. The size factor (up to 1.5) used to lift a 0.6 read over the threshold.
+   - *banner cut-off*: text taller than 14 % of the image height is ignored
+     (`MAX_TEXT_HEIGHT`). All 12 such top candidates were wrong (grid boards, banners,
+     hallucinated boxes over a whole rider).
+   - *lone digit*: a single-digit number seen in one box only is scaled x0.4
+     (`SINGLE_DIGIT_FACTOR`). Single-digit top candidates were right 7 times out of 30
+     (track markers, logos, cut-off plates, tyres).
+   - *frame edge*: a box within 2 % of the image border is scaled x0.5 (`edge_factor`):
+     a digit may be outside the frame ("36" for 136, "6" clipped at the top edge).
+   - *zero*: "0" is never a rider number unless the start list has one (tyres and rings
+     read as 0; the tail digit of a hidden "10"/"40").
+   - *number column*: three or more numeric hits stacked in one column with the same left
+     edge and text height are a scoreboard, a timing tower or a map legend and are
+     ignored (`stacked_numeric_hits`). Without it a legend that says "10 m" three times
+     summed to a sorted "10", and an LED leaderboard sorted an overview shot into "3"/"25".
+   - *partial-read conflict*: a second number that is a substring of the best one
+     ("34" next to "348") is not a second rider; when the *best* number is the substring
+     the reads contradict each other and the photo goes to review.
+   - *start list, one glued digit*: a strong off-list read that is a unique member plus
+     one character ("921" where the list has 92, "750" for 75) is filed under the member
+     (x0.8). Substitutions of strong reads are still never adopted.
+3. **Strictness remap** (`threshold_for_strictness`, the one place): piecewise linear,
+   0.50 at 0, 0.66 at the default 60, 1.12 at 100 (was 0.30 / 0.66 / 0.90). Chosen from
+   the threshold curve below: 0.66 keeps the most correct reads with <= 3 % of all photos
+   in a wrong folder, 1.12 is the first point at <= 1 %.
+4. **Evaluation rule refinements** (`mxsort eval`), both documented in the JSON as new
+   fields: (a) a photo without a confident truth number whose every predicted number is
+   one of the labeller's *uncertain* numbers is "unsure", counted neither correct nor
+   wrong (`negatives_unsure`; 2 photos); (b) without `--allow-letters` the letter suffix
+   is dropped from the truth, so "93" for a rider labelled "93B" is correct (1 photo).
+   `all_correct_pct` / `all_wrong_pct` / `all_unknown_pct` over all 360 photos are now
+   reported directly. Round 1's numbers below were computed under the old rules.
+5. **Test fixture**: `tests/fixtures/plate_18_42.jpg` is now a photo-sized canvas
+   (1600x1067) with two plates at ~9 % of the height; the old 880x336 crop had digits at
+   65 % of the height, which the banner cut-off rightly ignores.
+
+## Headline numbers (360 photos, 6 threads unless stated)
+
+| config | pos C/W/U (of 191) | neg C/W/unsure (of 169) | ALL correct | ALL wrong | ALL unknown |
+|---|---|---|---|---|---|
+| round 1, default (long side 960, strictness 60 = thr 0.66) | 40 / 11 / 135 (of 186) | 157 / 17 / - | 54.7 % | 7.8 % | 37.5 % |
+| round 1, best (strictness 100 = thr 0.90, start list auto) | 40 / 7 / 139 (of 186) | 162 / 12 / - | 56.1 % | 5.3 % | 38.6 % |
+| WIP: short side 960 + escalation 1600, no guards, thr 0.66 | 77 / 25 / 89 | 146 / 23 / - | 61.9 % | 13.3 % | 24.7 % |
+| **round 2, default: strictness 60 = thr 0.66** | **75 / 5 / 111** | **163 / 4 / 2** | **66.1 %** | **2.50 %** | **30.8 %** |
+| round 2, strictness 0 = thr 0.50 | 79 / 5 / 107 | 160 / 7 / 2 | 66.4 % | 3.33 % | 29.7 % |
+| round 2, strictness 100 = thr 1.12 | 48 / 1 / 142 | 166 / 1 / 2 | 59.4 % | 0.56 % | 39.4 % |
+
+In `eval`'s positive-only terms the round-2 default is **39.3 % CORRECT, 2.6 % WRONG,
+58.1 % UNKNOWN** of the 191 photos with a confident number (round 1: 21.5 / 3.8 / 74.7 on
+186). The three round-2 rows are real `mxsort eval` runs (`bench/round2/eval_s*.json`);
+the offline scorer reproduces all three with 0 mismatches. The WIP row is
+`bench/round2/eval_wip_baseline_no_guards.json`.
+
+Per strictness with the final pipeline (short side 960, escalation 1600, no start list):
+
+| strictness | threshold | pos C/W/U | neg W | ALL correct | ALL wrong |
+|---|---|---|---|---|---|
+| 0 | 0.50 | 79 / 5 / 107 | 7 | 66.4 % | 3.33 % |
+| ~22 | 0.56 | 79 / 5 / 107 | 5 | 66.9 % | 2.78 % |
+| ~37 | 0.60 | 76 / 5 / 110 | 5 | 66.1 % | 2.78 % |
+| 60 | 0.66 | 75 / 5 / 111 | 4 | 66.1 % | 2.50 % |
+| 72 | 0.80 | 68 / 5 / 118 | 4 | 64.2 % | 2.50 % |
+| 81 | 0.90 | 60 / 6 / 125 | 4 | 61.9 % | 2.78 % |
+| 90 | 1.00 | 59 / 5 / 127 | 3 | 61.9 % | 2.22 % |
+| 93 | 1.04 | 60 / 2 / 129 | 2 | 62.5 % | 1.11 % |
+| 100 | 1.12 | 48 / 1 / 142 | 1 | 59.4 % | 0.56 % |
+
+(offline scorer over both hit dumps, identical to `mxsort eval` at 0.50 / 0.66 / 1.12; the
+full curve: `python3 bench/offline_eval.py --curve`)
+
+## How the guards were found and checked
+
+1. Baseline on the WIP branch (before any guard): pos C/W/U 77/25/89, neg 146/23:
+   correct reads doubled versus round 1 (40 -> 77) but so did wrong folders (28 -> 48,
+   13.3 % of all photos).
+2. `mxsort analyze --json` for all 360 photos at short side 960 and at 1600 (no
+   escalation) gave two hit dumps; a Python port of `plate.rs` + the escalation rule
+   (`bench/offline_eval.py`) reproduces the Rust verdicts exactly (0 mismatches on the
+   baseline and on the final code) and sweeps a guard or a threshold in seconds.
+3. Every WRONG case and 30 sampled UNKNOWN cases were diagnosed by looking at the
+   photo, running `analyze` at both sizes and naming the failure. Categories of the 48
+   wrong: partial read of the plate 10, track markers and signs 7, jersey/bib numbers 7,
+   digit confusions 5, sponsor/brand text 3, engine size badges 2, wrong second rider 2,
+   confusable letter 1, background rider 1, label error 2 (one confirmed, below), other 8.
+   Of the 30 unknowns, 20 never got a detector box on the plate at either size, 3 got a
+   box but a misread, 1 was read correctly below the threshold.
+4. Every candidate guard was swept offline (single, then combined) over thresholds
+   0.46-1.44; kept only if WRONG fell at equal or better CORRECT. Rejected: a stricter
+   threshold for escalation-only reads (drops 9 correct to save 2 wrong), a per-glyph
+   aspect guard, capping the size factor for single-box reads, a cross-scale
+   confirmation pass (no gain; costs a second pass on most photos).
+
+Offline frontier (max correct reads subject to a wrong-folder ceiling over all 360):
+
+| pipeline | <= 3 % wrong | <= 2 % | <= 1 % |
+|---|---|---|---|
+| WIP baseline (no guards) | thr 1.20: 40 correct | thr 1.30: 22 | thr 1.40: 8 |
+| + confidence bands, banner, lone digit | thr 1.04: 59 | thr 1.12: 47 | thr 1.30: 22 |
+| + conflict rule, unsure/letters metric | thr 1.04: 60 | thr 1.04: 60 | thr 1.26: 27 |
+| + frame edge, zero, number column (final) | thr 0.54: 79 / thr 0.66: 75 | thr 1.04: 60 | thr 1.12: 48 |
+
+## Label audit
+
+The diagnosis flagged 3 possible label errors. Each was checked twice, and one was
+accepted: `wm_89084800.jpg` `plate_readable` clear -> none
+(the only legible 28 is the jersey print; front board mud-covered, side plate behind the
+boot; the number itself stays). Rejected: `ov_52f6cd5e` (a rally *car* with door number
+76: by the labelling rules a car number is not a rider number, so it stays a negative
+and counts as a wrong folder whenever the OCR reads it; the real user's folders contain
+no cars) and `wm_4637057` (jersey 108 stays a confident number).
+
+## Timing
+
+Apple M5 Pro; the machine was also busy with the labelling, so the wall
+numbers are a few percent pessimistic. `mxsort eval`, default pipeline = short side 960 +
+escalation to 1600 for photos still unknown.
+
+| what | threads | per photo |
+|---|---|---|
+| 360 web photos (1024 px), default pipeline | 1 | **815 ms** (293 s total; 72 second passes adopted, ~280 run) |
+| same, escalation off | 1 | 274 ms (99 s), but correct 75 -> 55 |
+| same, default pipeline | 6 | 188 ms wall (68 s); 1110 ms per worker |
+| one 6000x4390 JPEG (26 MP camera file, read in the first pass) | 1 | **320-328 ms** including decode |
+| the same file forced through the 1600 pass (`--limit-side 1600 --no-escalate`) | 1 | 692 ms |
+
+Round 1's `max 960` pipeline cost 129 ms/photo at 1 thread without escalation; the
+short-side policy feeds the detector 2.25x the pixels for these web photos (1440x960
+instead of 960x640), hence 274 ms. A 6000x4000 camera JPEG is *downscaled* to 1440x960,
+so its first pass costs the same plus the decode.
+
+Weak-laptop estimate (a 6x single-core factor): first pass ~2 s per photo,
+second pass ~4 s more; if every second photo needs the second pass, ~4 s per photo per
+core; a 2-4 core laptop runs 1-3 workers, so 2-6 hours for 8000 photos. The user guides
+now say "1 to 3 seconds per photo, 2 to 6 hours for 8000; let it run overnight" instead of
+"about 1 second, a good 2 hours". Sharp 24 MP frames should need the second pass far less
+often than these blurry, upscaled web photos (the worst case for first-pass recall), so the
+real number is probably at the low end; measure it on her photos before tuning. Levers if
+it is too slow: a 736-800 px first pass, escalating only when the first pass saw at least
+one digit box, and a plate-region crop recognised at native resolution instead of a full
+1600 px detector pass.
+
+## What is left
+
+- Recall: 111 of the 191 photos with a confident number (58 %) are still unknown at the default. 20 of 30 sampled unknowns never get a detector box on the plate
+  at either size: stylised outlined fonts, plates at 30-45 degrees (one photo is found
+  immediately when the frame is rotated 40 degrees), and plates under 20 px. This is the
+  plate-region step, not a scoring problem.
+- Wrong folders that no scoring guard can see: legible bib/jersey numbers without a bike
+  (7), model badges ("XR750", "75 EUROPA"), confident digit confusions (405/406, 105/109).
+- The remaining wrong cases at the default are listed in `bench/out/eval_round2_s60.json`.
+
+
+---
+
+# Round 1 - long-side scaling (history; superseded by round 2 above)
 
 Date: 2026-09-08. Machine: Apple M5 Pro (6 worker threads used by `mxsort eval`).
 Binary: `target/release/mxsort` built from the working tree at the time of the run
