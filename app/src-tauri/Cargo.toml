@@ -31,3 +31,11 @@ chrono = { version = "0.4", default-features = false, features = ["std"] }
 
 [dev-dependencies]
 tempfile = "3"
+# `test` enables tauri::test (MockRuntime, mock_builder, get_ipc_response) for the
+# headless end-to-end test in src/tests.rs.
+tauri = { version = "2", features = ["test"] }
+# Already in the dependency graph through mxsort-core; used by the tests to make
+# text-free photos, decode thumbnails, and hash files.
+image = "0.25"
+base64 = "0.22"
+sha2 = "0.10"
