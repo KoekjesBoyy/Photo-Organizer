@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="nl" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MX Sorter</title>
+  <link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // Apply the language and theme from the previous session immediately
+    // (mirrored in localStorage by js/app.js) so the window never flashes.
+    (function () {
+      try {
+        var lang = localStorage.getItem('mxsorter.lang');
+        if (!lang || lang === 'auto') {
+          lang = String(navigator.language || 'en').toLowerCase().indexOf('nl') === 0 ? 'nl' : 'en';
+        }
+        document.documentElement.lang = lang;
+        var theme = localStorage.getItem('mxsorter.theme');
+        if (theme === 'light' || theme === 'dark' || theme === 'auto') {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch (e) { /* storage unavailable: keep defaults */ }
+    })();
+  </script>
+</head>
+<body>
+  <div id="app" class="app" aria-busy="true">
+    <aside class="sidebar" id="sidebar" aria-label="Navigation"></aside>
+    <main class="main" id="main" tabindex="-1"></main>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toasts" aria-live="polite" aria-relevant="additions"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

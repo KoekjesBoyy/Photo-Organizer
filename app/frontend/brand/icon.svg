@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F07A35"/>
+      <stop offset="1" stop-color="#C94F12"/>
+    </linearGradient>
+  </defs>
+  <!-- rounded-square background in the accent colour -->
+  <rect width="1024" height="1024" rx="226" fill="url(#bg)"/>
+  <!-- subtle dirt-track curve for depth -->
+  <path d="M0 700 C260 640 420 760 700 690 S960 600 1024 640 V1024 H0Z" fill="#000" opacity="0.10"/>
+  <!-- number plate: shadow + plate -->
+  <rect x="132" y="308" width="760" height="440" rx="74" fill="#000" opacity="0.22"/>
+  <rect x="132" y="290" width="760" height="440" rx="74" fill="#FBF8F1"/>
+  <rect x="132" y="290" width="760" height="440" rx="74" fill="none" stroke="#1D1B18" stroke-width="22"/>
+  <!-- mounting bolts -->
+  <circle cx="200" cy="356" r="14" fill="#1D1B18" opacity="0.25"/>
+  <circle cx="824" cy="356" r="14" fill="#1D1B18" opacity="0.25"/>
+  <!-- "MX" drawn as polygons so no font is needed -->
+  <g fill="#1D1B18">
+    <polygon transform="translate(265 380)" points="0,260 0,0 66,0 115,118 164,0 230,0 230,260 170,260 170,110 133,200 97,200 60,110 60,260"/>
+    <polygon transform="translate(539 380)" points="0,0 66,0 110,74 154,0 220,0 143,130 220,260 154,260 110,186 66,260 0,260 77,130"/>
+  </g>
+</svg>
