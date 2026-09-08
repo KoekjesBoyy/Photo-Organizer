@@ -1,4 +1,16 @@
 // Bootstrap: bridge init, settings, language/theme, event wiring, first screen.
+
+// Forward JS errors to the Rust log (command `frontend_log`) so problems inside the
+// WebView are visible in the app's stderr/log file. No-op in the browser mock.
+function reportToBackend(level, message) {
+  try {
+    if (window.__TAURI__ && window.__TAURI__.core && !window.__TAURI__.__mock) {
+      window.__TAURI__.core.invoke('frontend_log', { level, message: String(message).slice(0, 4000) }).catch(() => {});
+    }
+  } catch (e) { /* ignore */ }
+}
+window.addEventListener('error', (e) => reportToBackend('error', `${e.message} @ ${e.filename}:${e.lineno}:${e.colno}`));
+window.addEventListener('unhandledrejection', (e) => reportToBackend('error', `unhandled rejection: ${e.reason && (e.reason.stack || e.reason.message || e.reason)}`));
 import { api } from './api.js';
 import { state, emit, resetRun } from './state.js';
 import { t } from './i18n.js';
@@ -90,6 +102,7 @@ async function boot() {
     go('setup');
   }
   document.getElementById('app').setAttribute('aria-busy', 'false');
+  reportToBackend('info', `ui ready (${document.documentElement.lang}, ${document.body.innerHTML.length} chars)`);
 }
 
 function mockOpenPathToast() {
@@ -98,4 +111,4 @@ function mockOpenPathToast() {
 }
 
 window.addEventListener('unhandledrejection', (e) => { console.error('unhandled', e.reason); });
-boot().catch((e) => { console.error(e); showError(e); document.getElementById('app').setAttribute('aria-busy', 'false'); });
+boot().catch((e) => { console.error(e); reportToBackend('error', `boot failed: ${e && (e.stack || e.message || e)}`); showError(e); document.getElementById('app').setAttribute('aria-busy', 'false'); });

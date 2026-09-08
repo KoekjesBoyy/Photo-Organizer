@@ -6,7 +6,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 
-use mxsort_core::manifest::{manifest_path, validate_run_id};
+use mxsort_core::manifest::{journal_path, manifest_path, validate_run_id};
 use mxsort_core::run;
 use mxsort_core::scan::DEFAULT_OUTPUT_SUBFOLDER;
 use mxsort_core::settings;
@@ -121,7 +121,8 @@ impl AppState {
             candidates.push(Path::new(src).join(self.default_output_subfolder()));
         }
         for c in candidates {
-            if manifest_path(&c, run_id).is_file() {
+            // A crashed run may only have its journal.
+            if manifest_path(&c, run_id).is_file() || journal_path(&c, run_id).is_file() {
                 self.remember_run(run_id, &c);
                 return Ok(c);
             }

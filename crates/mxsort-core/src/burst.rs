@@ -8,6 +8,12 @@ use chrono::{DateTime, Local, NaiveDateTime};
 
 use crate::plate::{PlateAnalysis, PlateStatus, Reason};
 
+/// An unknown frame whose top candidate is another number with at least this score
+/// contradicts the burst and keeps its own (unknown) status. A fixed value: it must not
+/// grow with the strictness threshold, or a higher strictness would let *more* frames
+/// inherit (0.33 = half the default threshold, so the default behaviour is unchanged).
+pub const BURST_CONTRADICTION_SCORE: f32 = 0.33;
+
 /// Time information of one photo.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PhotoMeta {
@@ -127,20 +133,32 @@ pub fn time_order(metas: &[PhotoMeta]) -> Vec<usize> {
 }
 
 /// Group photos into bursts: after sorting by (timestamp, file name), consecutive photos
-/// whose capture times are at most `gap_secs` apart share a group. Photos without a
-/// timestamp form single-photo groups. Returns groups of indices into `metas`.
+/// whose EXIF capture times are at most `gap_secs` apart share a group. Photos without a
+/// timestamp, and photos whose time is only the file's modified time (no EXIF: exports,
+/// messenger downloads, bulk copies — written seconds apart without being a burst, and
+/// with 2 s granularity on FAT cards), form single-photo groups. Returns groups of
+/// indices into `metas`.
 pub fn group_by_time(metas: &[PhotoMeta], gap_secs: f64) -> Vec<Vec<usize>> {
     let order = time_order(metas);
     let gap_ms = (gap_secs.max(0.0) * 1000.0).round() as i64;
     let mut groups: Vec<Vec<usize>> = Vec::new();
-    let mut prev: Option<i64> = None;
+    // The open burst: (index into `groups`, time of its latest frame). Frames without an
+    // EXIF time get a group of their own and leave the open burst untouched.
+    let mut current: Option<(usize, i64)> = None;
     for i in order {
-        let t = metas[i].millis();
-        match (t, prev) {
-            (Some(t), Some(p)) if t - p <= gap_ms => groups.last_mut().expect("group exists").push(i),
-            _ => groups.push(vec![i]),
+        match metas[i].millis().filter(|_| metas[i].from_exif) {
+            Some(t) => match current {
+                Some((g, p)) if t - p <= gap_ms => {
+                    groups[g].push(i);
+                    current = Some((g, t));
+                }
+                _ => {
+                    groups.push(vec![i]);
+                    current = Some((groups.len() - 1, t));
+                }
+            },
+            None => groups.push(vec![i]),
         }
-        prev = t;
     }
     groups
 }
@@ -148,11 +166,18 @@ pub fn group_by_time(metas: &[PhotoMeta], gap_secs: f64) -> Vec<Vec<usize>> {
 /// Let unknown frames inherit the number set of their burst.
 ///
 /// A group qualifies when it has at least one confident (`Sorted`/`Multi`) frame and all
-/// confident frames carry the identical number set. An unknown frame inherits when its own
-/// top candidate is absent, equal to one of those numbers, or scores below
-/// `0.5 * threshold`. Inherited frames get `reason = Burst` and
-/// `confidence = 0.9 * min(confidence of the confident frames)`. Returns how many frames changed.
-pub fn propagate(groups: &[Vec<usize>], analyses: &mut [PlateAnalysis], threshold: f32) -> usize {
+/// confident frames carry the identical number set. An unknown frame inherits when
+///
+/// * a confident frame lies within `gap_secs` of it (a burst may chain over a long
+///   stream of frames — a train of riders, continuous fire at the gate — but a number
+///   only travels as far as the gap that defines a burst), and
+/// * its own top candidate is absent, equal to one of those numbers, or scores below
+///   [`BURST_CONTRADICTION_SCORE`].
+///
+/// Inherited frames get `reason = Burst` and `confidence = 0.9 * min(confidence of the
+/// confident frames)`. Returns how many frames changed.
+pub fn propagate(groups: &[Vec<usize>], metas: &[PhotoMeta], analyses: &mut [PlateAnalysis], gap_secs: f64) -> usize {
+    let gap_ms = (gap_secs.max(0.0) * 1000.0).round() as i64;
     let mut changed = 0;
     for group in groups {
         if group.len() < 2 {
@@ -161,6 +186,7 @@ pub fn propagate(groups: &[Vec<usize>], analyses: &mut [PlateAnalysis], threshol
         let mut numbers: Option<Vec<String>> = None;
         let mut min_conf = f32::MAX;
         let mut agree = true;
+        let mut confident_times: Vec<i64> = Vec::new();
         for &i in group {
             let a = &analyses[i];
             if a.status == PlateStatus::Unknown {
@@ -177,6 +203,9 @@ pub fn propagate(groups: &[Vec<usize>], analyses: &mut [PlateAnalysis], threshol
                 _ => {}
             }
             min_conf = min_conf.min(a.confidence);
+            if let Some(t) = metas.get(i).and_then(PhotoMeta::millis) {
+                confident_times.push(t);
+            }
         }
         let Some(numbers) = numbers else { continue };
         if !agree || numbers.is_empty() {
@@ -187,9 +216,16 @@ pub fn propagate(groups: &[Vec<usize>], analyses: &mut [PlateAnalysis], threshol
             if a.status != PlateStatus::Unknown {
                 continue;
             }
+            let near_confident = match metas.get(i).and_then(PhotoMeta::millis) {
+                Some(t) => confident_times.iter().any(|c| (t - c).abs() <= gap_ms),
+                None => false,
+            };
+            if !near_confident {
+                continue;
+            }
             let compatible = match a.candidates.first() {
                 None => true,
-                Some(c) => numbers.contains(&c.number) || c.score < 0.5 * threshold,
+                Some(c) => numbers.contains(&c.number) || c.score < BURST_CONTRADICTION_SCORE,
             };
             if !compatible {
                 continue;
@@ -263,8 +299,23 @@ mod tests {
     }
 
     #[test]
+    fn file_time_fallback_never_forms_a_burst() {
+        // Four exports written within a second of each other, no EXIF: not a burst.
+        let mut metas: Vec<PhotoMeta> = (0..4).map(|i| meta(&format!("e{i}.jpg"), Some(i as f64 * 0.3))).collect();
+        for m in &mut metas {
+            m.from_exif = false;
+        }
+        // ... and two real camera frames around them.
+        metas.push(meta("cam1.jpg", Some(0.1)));
+        metas.push(meta("cam2.jpg", Some(0.6)));
+        let g = group_by_time(&metas, 2.0);
+        let camera_group = g.iter().find(|g| g.contains(&4)).unwrap();
+        assert_eq!(camera_group, &vec![4, 5], "only the EXIF-timed frames group");
+        assert!(g.iter().filter(|g| g.len() == 1).count() == 4, "every export is its own group");
+    }
+
+    #[test]
     fn propagation_rules() {
-        let threshold = 0.66;
         // group 0: two sorted "18" + unknown with no candidate -> inherits
         // group 1: sorted 18 and sorted 42 disagree -> nothing
         // group 2: sorted 18 + unknown whose top is a strong "42" -> stays unknown
@@ -287,6 +338,8 @@ mod tests {
             unknown(None),
             unknown(None),
         ];
+        // every frame 0.5 s after the previous one of its group
+        let metas: Vec<PhotoMeta> = (0..analyses.len()).map(|i| meta(&format!("{i}.jpg"), Some(i as f64 * 0.5))).collect();
         let groups = vec![
             vec![0, 1, 2],
             vec![3, 4, 5],
@@ -295,7 +348,7 @@ mod tests {
             vec![10, 11],
             vec![12, 13],
         ];
-        let n = propagate(&groups, &mut analyses, threshold);
+        let n = propagate(&groups, &metas, &mut analyses, 2.0);
         assert_eq!(n, 3);
         assert_eq!(analyses[2].status, PlateStatus::Sorted);
         assert_eq!(analyses[2].numbers, vec!["18"]);
@@ -309,6 +362,41 @@ mod tests {
         assert_eq!(analyses[12].status, PlateStatus::Unknown);
         // the confident frames are untouched
         assert_eq!(analyses[0].reason, Reason::Ocr);
+    }
+
+    #[test]
+    fn a_number_travels_no_further_than_the_gap() {
+        // A 10 s stream at 1 fps: one confident frame at t=0, everything else unknown.
+        let metas: Vec<PhotoMeta> = (0..11).map(|i| meta(&format!("{i}.jpg"), Some(i as f64))).collect();
+        let mut analyses: Vec<PlateAnalysis> = (0..11).map(|i| if i == 0 { sorted(&["18"], 0.9) } else { unknown(None) }).collect();
+        let groups = group_by_time(&metas, 2.0);
+        assert_eq!(groups.len(), 1, "consecutive gaps of 1 s chain into one group");
+        let n = propagate(&groups, &metas, &mut analyses, 2.0);
+        assert_eq!(n, 2, "only the frames within 2 s of the confident one inherit");
+        assert_eq!(analyses[1].status, PlateStatus::Sorted);
+        assert_eq!(analyses[2].status, PlateStatus::Sorted);
+        assert_eq!(analyses[3].status, PlateStatus::Unknown);
+        assert_eq!(analyses[10].status, PlateStatus::Unknown);
+
+        // A second confident frame later in the stream extends the reach around itself.
+        let mut analyses: Vec<PlateAnalysis> = (0..11).map(|i| if i == 0 || i == 6 { sorted(&["18"], 0.9) } else { unknown(None) }).collect();
+        let n = propagate(&groups, &metas, &mut analyses, 2.0);
+        assert_eq!(n, 6);
+        assert_eq!(analyses[4].status, PlateStatus::Sorted);
+        assert_eq!(analyses[9].status, PlateStatus::Unknown);
+    }
+
+    #[test]
+    fn contradiction_tolerance_does_not_depend_on_strictness() {
+        // top candidate 0.4 for another number: a contradiction at every strictness
+        // (with the old 0.5 * threshold rule it inherited at strictness 100).
+        let metas: Vec<PhotoMeta> = (0..2).map(|i| meta(&format!("{i}.jpg"), Some(i as f64 * 0.2))).collect();
+        let groups = vec![vec![0, 1]];
+        let mut analyses = vec![sorted(&["18"], 0.9), unknown(Some(("42", 0.4)))];
+        assert_eq!(propagate(&groups, &metas, &mut analyses, 2.0), 0);
+        assert_eq!(analyses[1].status, PlateStatus::Unknown);
+        let mut analyses = vec![sorted(&["18"], 0.9), unknown(Some(("42", BURST_CONTRADICTION_SCORE - 0.01)))];
+        assert_eq!(propagate(&groups, &metas, &mut analyses, 2.0), 1);
     }
 
     #[test]

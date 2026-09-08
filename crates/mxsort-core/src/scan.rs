@@ -29,8 +29,10 @@ pub fn is_photo(path: &Path) -> bool {
 }
 
 /// Hidden entries (`.DS_Store`, `.mxsorter`, `._foo.jpg` AppleDouble files, ...).
+/// Decided on the raw bytes, so a name that is not valid UTF-8 is not silently treated
+/// as hidden (such photos are listed; the file operations refuse them with a message).
 pub fn is_hidden_name(name: &OsStr) -> bool {
-    name.to_str().map(|s| s.starts_with('.')).unwrap_or(true)
+    name.as_encoded_bytes().first() == Some(&b'.')
 }
 
 /// A normalised form of a path for exclusion checks: canonical when the path exists,

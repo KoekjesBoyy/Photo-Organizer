@@ -229,6 +229,16 @@ pub struct NumberCount {
     pub count: usize,
 }
 
+/// A photo (or one of its multi-rider copies) that could not be moved/copied. The
+/// photo itself is untouched: it is still where it was.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FailedFile {
+    /// Absolute path of the source photo.
+    pub file: String,
+    /// Human-readable reason.
+    pub message: String,
+}
+
 /// Final report of a run (`run://finished`, `get_run_result`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RunResult {
@@ -238,6 +248,7 @@ pub struct RunResult {
     pub started_at: String,
     pub finished_at: String,
     pub duration_secs: f64,
+    /// Photos whose primary operation succeeded (`sorted + unknown + multi`).
     pub total: usize,
     pub sorted: usize,
     pub unknown: usize,
@@ -250,6 +261,11 @@ pub struct RunResult {
     pub manifest_path: String,
     pub cancelled: bool,
     pub file_mode: FileMode,
+    /// Photos that could not be moved/copied (left in place, not counted above).
+    #[serde(default)]
+    pub failed: Vec<FailedFile>,
+    #[serde(default)]
+    pub failed_count: usize,
 }
 
 /// One manifest found in `<output>/.mxsorter`.
@@ -257,11 +273,25 @@ pub struct RunResult {
 pub struct RunSummary {
     pub run_id: String,
     pub started_at: String,
+    /// `null` when the run did not finish: still running, or interrupted by a crash /
+    /// force-quit (`crashed`). Its journal still lists every file that was moved.
+    #[serde(default)]
+    pub finished_at: Option<String>,
     pub total: usize,
     pub sorted: usize,
     pub unknown: usize,
+    /// Photos that could not be moved/copied (see `RunResult.failed`).
+    #[serde(default)]
+    pub failed: usize,
     pub output: String,
     pub undone: bool,
+    /// Stopped by the user during the moving phase (the manifest is complete).
+    #[serde(default)]
+    pub cancelled: bool,
+    /// `finished_at` is `null` and the run was not cancelled: it was interrupted (or is
+    /// still running). Undo and review work from the journal.
+    #[serde(default)]
+    pub crashed: bool,
 }
 
 /// A number the OCR considered, with its aggregated score.

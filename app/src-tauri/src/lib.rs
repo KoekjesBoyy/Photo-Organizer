@@ -51,6 +51,7 @@ pub fn run() {
             commands::assign_photo,
             commands::undo_run,
             commands::open_path,
+            commands::frontend_log,
         ])
         .run(tauri::generate_context!())
         .expect("error while running MX Sorter");

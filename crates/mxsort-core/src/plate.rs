@@ -22,10 +22,22 @@ pub const CONFUSABLE_FACTOR: f32 = 0.85;
 pub const START_LIST_EXACT: f32 = 1.3;
 pub const START_LIST_NEAR: f32 = 0.8;
 pub const START_LIST_MISS: f32 = 0.2;
+/// A direct (non-confusable) read with at least this recognition confidence is trusted
+/// as read: the start list does not rewrite it into a neighbouring member (an off-list
+/// number then gets the miss factor and goes to review instead of a wrong folder).
+pub const START_LIST_ADOPT_MAX_CONF: f32 = 0.9;
 /// Cap for the per-number score sum.
 pub const SCORE_CAP: f32 = 1.5;
 /// Text height (fraction of the image height) that gives `size_factor = 1`.
 pub const REFERENCE_TEXT_HEIGHT: f32 = 0.03;
+/// A recognised line with this many tokens or more (a phone number, a date, a sponsor
+/// banner, "MX2 250 SX-F") is not a number plate: its tokens are scored with
+/// [`LONG_LINE_FACTOR`].
+pub const LONG_LINE_TOKENS: usize = 3;
+pub const LONG_LINE_FACTOR: f32 = 0.5;
+/// A box this much taller than wide holding two or more characters is rotated text: its
+/// text height is the horizontal side (the recognizer rotates such crops by 90 degrees).
+pub const ROTATED_BOX_ASPECT: f32 = 1.5;
 
 /// The single place where the user's strictness (0..=100) becomes an acceptance
 /// threshold: linear, 0.30 at 0 up to 0.90 at 100 (0.66 at the default 60).
@@ -191,10 +203,28 @@ pub fn normalize_token(token: &str, allow_letters: bool) -> Option<(String, f32)
     normalize_token_opts(token, allow_letters, true)
 }
 
+/// Digit groups glued to punctuation are prices, times, phone numbers, dates or
+/// fractions (`$2.00`, `6:00`, `(309)`, `452-9380`, `12,5`, `1/2`), never plates.
+fn punctuation_bound(token: &str) -> bool {
+    if token.chars().any(|c| matches!(c, ':' | '$' | '€' | '£' | '%' | '(' | ')')) {
+        return true;
+    }
+    let chars: Vec<char> = token.chars().collect();
+    (1..chars.len().saturating_sub(1)).any(|i| {
+        matches!(chars[i], '.' | ',' | '-' | '/') && chars[i - 1].is_ascii_alphanumeric() && chars[i + 1].is_ascii_alphanumeric()
+    })
+}
+
 /// [`normalize_token`] with the `digits_only_confusables` switch: when `false` (and
 /// letters are allowed) a trailing letter survives the confusable mapping
 /// (`I8B` -> `18B`); when `true` every letter is mapped (`I8B` -> `188`).
+///
+/// The confusable path needs at least one genuine digit: a token made of letters only
+/// (`OTO`, `DID`, `SL`, `TO`, `GO`, `OIL`) is a word, not a misread plate.
 pub fn normalize_token_opts(token: &str, allow_letters: bool, digits_only_confusables: bool) -> Option<(String, f32)> {
+    if punctuation_bound(token) {
+        return None;
+    }
     let cleaned: String =
         token.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '|').map(|c| c.to_ascii_uppercase()).collect();
     if cleaned.is_empty() || cleaned.len() > 4 {
@@ -204,8 +234,9 @@ pub fn normalize_token_opts(token: &str, allow_letters: bool, digits_only_confus
     if is_plate_pattern(&cleaned) && (!has_letter || allow_letters) {
         return Some((strip_leading_zeros(&cleaned), 1.0));
     }
-    // A lone letter is far more often noise (a logo, "b", "I") than a misread digit.
-    if cleaned.len() == 1 && has_letter {
+    // A lone letter is far more often noise (a logo, "b", "I") than a misread digit,
+    // and so is a token without a single real digit.
+    if !cleaned.chars().any(|c| c.is_ascii_digit()) {
         return None;
     }
     let (head, tail) = if !digits_only_confusables && allow_letters {
@@ -323,14 +354,26 @@ impl PlateAnalysis {
     }
 }
 
-/// Text height of a box (its shorter side, so rotated boxes behave) and its centre.
-fn box_geometry(q: &Quad) -> (f32, [f32; 2]) {
+/// Text height of a box and its centre. The height is the vertical side (top-left to
+/// bottom-left): a single digit's box is taller than wide, and taking the shorter side
+/// would underrate riders 1-9 by ~40 %. Only a box with two or more characters that is
+/// [`ROTATED_BOX_ASPECT`] times taller than wide is rotated text, whose text height is
+/// the horizontal side.
+pub fn text_height(q: &Quad, chars: usize) -> f32 {
     let d = |a: [f32; 2], b: [f32; 2]| ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2)).sqrt();
     let vertical = (d(q[0], q[3]) + d(q[1], q[2])) / 2.0;
     let horizontal = (d(q[0], q[1]) + d(q[3], q[2])) / 2.0;
+    if chars >= 2 && vertical >= ROTATED_BOX_ASPECT * horizontal {
+        horizontal
+    } else {
+        vertical
+    }
+}
+
+fn box_geometry(q: &Quad, chars: usize) -> (f32, [f32; 2]) {
     let cx = q.iter().map(|p| p[0]).sum::<f32>() / 4.0;
     let cy = q.iter().map(|p| p[1]).sum::<f32>() / 4.0;
-    (vertical.min(horizontal), [cx, cy])
+    (text_height(q, chars), [cx, cy])
 }
 
 /// `clamp(height / img_h / 0.03, 0.2, 1.5)`: text that is 3 % of the image height counts fully.
@@ -355,16 +398,21 @@ pub fn position_factor(center: [f32; 2], img_w: u32, img_h: u32) -> f32 {
 }
 
 /// Apply the start list to a normalised number: exact member x1.3; single-edit
-/// distance to a unique member -> that member x0.8; otherwise x0.2.
-fn apply_start_list(number: String, list: Option<&StartList>) -> (String, f32) {
+/// distance to a unique member -> that member x0.8, unless the read is `strong` (a
+/// direct, high-confidence read is what it says: a late entry or wildcard rider must not
+/// be filed under the neighbouring number); otherwise x0.2.
+fn apply_start_list(number: String, list: Option<&StartList>, strong: bool) -> (String, f32) {
     match list {
         None => (number, 1.0),
         Some(l) if l.is_empty() => (number, 1.0),
         Some(l) => {
             if l.contains(&number) {
                 (number, START_LIST_EXACT)
-            } else if let Some(m) = l.unique_neighbor(&number) {
-                (m.to_string(), START_LIST_NEAR)
+            } else if !strong {
+                match l.unique_neighbor(&number) {
+                    Some(m) => (m.to_string(), START_LIST_NEAR),
+                    None => (number, START_LIST_MISS),
+                }
             } else {
                 (number, START_LIST_MISS)
             }
@@ -384,28 +432,33 @@ pub fn analyze(
         sum: f32,
         best_score: f32,
         best_hit: usize,
-        hits: Vec<usize>,
+        /// `(hit index, score of this number in that hit)`.
+        hit_scores: Vec<(usize, f32)>,
     }
     let mut agg: BTreeMap<String, Agg> = BTreeMap::new();
 
     for (i, hit) in hits.iter().enumerate() {
-        let (height, center) = box_geometry(&hit.quad);
+        let chars = hit.text.chars().filter(|c| c.is_ascii_alphanumeric()).count();
+        let (height, center) = box_geometry(&hit.quad, chars);
         let geom = size_factor(height, img_h) * position_factor(center, img_w, img_h);
+        let tokens: Vec<&str> = split_tokens(&hit.text).collect();
+        let line_factor = if tokens.len() >= LONG_LINE_TOKENS { LONG_LINE_FACTOR } else { 1.0 };
         // The same number twice in one line counts once (best score).
         let mut in_hit: HashMap<String, f32> = HashMap::new();
-        for tok in split_tokens(&hit.text) {
+        for tok in tokens {
             let Some((number, factor)) = normalize_token_opts(tok, opts.allow_letters, opts.digits_only_confusables)
             else {
                 continue;
             };
-            let (number, list_factor) = apply_start_list(number, start_list);
-            let score = hit.conf * factor * geom * list_factor;
+            let strong = factor >= 1.0 && hit.conf >= START_LIST_ADOPT_MAX_CONF;
+            let (number, list_factor) = apply_start_list(number, start_list, strong);
+            let score = hit.conf * factor * geom * line_factor * list_factor;
             in_hit.entry(number).and_modify(|s| *s = s.max(score)).or_insert(score);
         }
         for (number, score) in in_hit {
-            let a = agg.entry(number).or_insert(Agg { sum: 0.0, best_score: -1.0, best_hit: i, hits: Vec::new() });
+            let a = agg.entry(number).or_insert(Agg { sum: 0.0, best_score: -1.0, best_hit: i, hit_scores: Vec::new() });
             a.sum += score;
-            a.hits.push(i);
+            a.hit_scores.push((i, score));
             if score > a.best_score {
                 a.best_score = score;
                 a.best_hit = i;
@@ -413,15 +466,19 @@ pub fn analyze(
         }
     }
 
+    let mut hit_scores: HashMap<String, Vec<(usize, f32)>> = HashMap::new();
     let mut candidates: Vec<ScoredCandidate> = agg
         .into_iter()
-        .map(|(number, a)| ScoredCandidate {
-            number,
-            score: a.sum.min(SCORE_CAP),
-            quad: hits[a.best_hit].quad,
-            source_text: hits[a.best_hit].text.clone(),
-            conf: hits[a.best_hit].conf,
-            hits: a.hits,
+        .map(|(number, a)| {
+            hit_scores.insert(number.clone(), a.hit_scores.clone());
+            ScoredCandidate {
+                number,
+                score: a.sum.min(SCORE_CAP),
+                quad: hits[a.best_hit].quad,
+                source_text: hits[a.best_hit].text.clone(),
+                conf: hits[a.best_hit].conf,
+                hits: a.hit_scores.iter().map(|(h, _)| *h).collect(),
+            }
         })
         .collect();
     candidates.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap_or(std::cmp::Ordering::Equal).then_with(|| a.number.cmp(&b.number)));
@@ -440,10 +497,16 @@ pub fn analyze(
         if c.score < opts.multi_threshold {
             break;
         }
-        let separate_box = c.hits.iter().all(|h| !best_hits.contains(h));
-        if separate_box {
+        // A second rider needs evidence of its own: the boxes it does not share with
+        // the best number must reach the multi threshold by themselves (a shared box
+        // such as "18 42" from two plates in one detection counts for neither).
+        let exclusive: f32 = hit_scores
+            .get(&c.number)
+            .map(|hs| hs.iter().filter(|(h, _)| !best_hits.contains(h)).map(|(_, s)| *s).sum::<f32>().min(SCORE_CAP))
+            .unwrap_or(0.0);
+        if exclusive >= opts.multi_threshold {
             numbers.push(c.number.clone());
-            confidence = confidence.min(c.score);
+            confidence = confidence.min(exclusive);
         }
     }
     analysis.status = if numbers.len() > 1 { PlateStatus::Multi } else { PlateStatus::Sorted };
@@ -489,10 +552,128 @@ mod tests {
         assert_eq!(normalize_token("4S", false), Some(("45".into(), CONFUSABLE_FACTOR)));
         assert_eq!(normalize_token("SEA", false), None);
         assert_eq!(normalize_token("b", false), None, "lone letters are noise");
-        assert_eq!(normalize_token("TB", false), Some(("78".into(), CONFUSABLE_FACTOR)));
+        // all-letter tokens are words (sponsor fragments), never plates
+        assert_eq!(normalize_token("TB", false), None);
+        assert_eq!(normalize_token("OTO", false), None, "MOTO fragment");
+        assert_eq!(normalize_token("DID", false), None, "chain brand");
+        assert_eq!(normalize_token("SL", false), None);
+        assert_eq!(normalize_token("OIL", false), None);
+        assert_eq!(normalize_token("GO", false), None);
+        assert_eq!(normalize_token("I8", false), Some(("18".into(), CONFUSABLE_FACTOR)), "one real digit is enough");
         // digits_only_confusables = false keeps a trailing letter
         assert_eq!(normalize_token_opts("I8B", true, false), Some(("18B".into(), CONFUSABLE_FACTOR)));
         assert_eq!(normalize_token_opts("I8B", true, true), Some(("188".into(), CONFUSABLE_FACTOR)));
+        // digit groups bound to punctuation are prices, times, phone numbers, dates
+        assert_eq!(normalize_token("$2.00", false), None);
+        assert_eq!(normalize_token("6:00", false), None);
+        assert_eq!(normalize_token("(309)", false), None);
+        assert_eq!(normalize_token("(309", false), None);
+        assert_eq!(normalize_token("452-9380", false), None);
+        assert_eq!(normalize_token("12,5", false), None);
+        assert_eq!(normalize_token("1/2", false), None);
+        assert_eq!(normalize_token("50%", false), None);
+        assert_eq!(normalize_token("12,", false), Some(("12".into(), 1.0)), "trailing punctuation is fine");
+        assert_eq!(normalize_token("-18-", false), Some(("18".into(), 1.0)));
+    }
+
+    #[test]
+    fn text_height_of_boxes() {
+        let quad = |w: f32, h: f32| -> Quad { [[0.0, 0.0], [w, 0.0], [w, h], [0.0, h]] };
+        // an upright single digit is taller than wide: the height is the vertical side
+        assert!((text_height(&quad(126.0, 196.0), 1) - 196.0).abs() < 1e-6);
+        // a two-digit plate in a condensed font (w/h 0.83) is still upright
+        assert!((text_height(&quad(83.0, 100.0), 2) - 100.0).abs() < 1e-6);
+        // ordinary landscape boxes
+        assert!((text_height(&quad(200.0, 100.0), 2) - 100.0).abs() < 1e-6);
+        assert!((text_height(&quad(300.0, 100.0), 3) - 100.0).abs() < 1e-6);
+        // a narrow tall box with several characters is rotated text
+        assert!((text_height(&quad(100.0, 300.0), 2) - 100.0).abs() < 1e-6);
+        // ... but not with a single character
+        assert!((text_height(&quad(100.0, 300.0), 1) - 300.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn single_digit_plates_are_not_underrated() {
+        let opts = PlateOptions::for_strictness(60, false);
+        // A 4000 px tall photo; a single "3" in a 63 x 98 px box (2.5 % of the height) at the centre:
+        // 0.82 with the vertical side, 0.52 (unknown) with the shorter side.
+        let hits = vec![hit("3", 1.0, 2969.0, 1951.0, 63.0, 98.0)];
+        let a = analyze(&hits, 6000, 4000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Sorted, "score {}", a.candidates[0].score);
+        assert!((a.candidates[0].score - 98.0 / 4000.0 / REFERENCE_TEXT_HEIGHT).abs() < 1e-3);
+        // A narrow box of the same height read as "18" (two digits) is rotated text.
+        let hits = vec![hit("18", 1.0, 2980.0, 1951.0, 40.0, 98.0)];
+        let a = analyze(&hits, 6000, 4000, &opts, None);
+        assert!(a.candidates[0].score < 0.5, "{}", a.candidates[0].score);
+    }
+
+    #[test]
+    fn long_lines_and_signs_are_not_plates() {
+        let opts = PlateOptions::for_strictness(60, false);
+        // A poster line: big, centred, high confidence — but a phone number.
+        let hits = vec![hit("Phone (309) 452-9380", 0.98, 200.0, 470.0, 600.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Unknown);
+        assert!(a.candidates.is_empty(), "{:?}", a.candidates);
+        let hits = vec![hit("ADULTS $2.00", 0.98, 300.0, 470.0, 400.0, 60.0), hit("Practice 6:00 pm", 0.98, 300.0, 540.0, 400.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert!(a.candidates.is_empty(), "{:?}", a.candidates);
+        // A date: "12" survives normalisation but sits in a 3-token line -> halved.
+        let hits = vec![hit("May 12, 1973", 0.98, 300.0, 470.0, 400.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert_eq!(a.candidates.len(), 1);
+        assert!((a.candidates[0].score - 0.98 * 1.5 * LONG_LINE_FACTOR).abs() < 1e-5);
+        // A plate with a short sponsor word in the same box keeps its full score.
+        let hits = vec![hit("18 KTM", 0.95, 400.0, 470.0, 200.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Sorted);
+        assert!((a.candidates[0].score - 0.95 * 1.5).abs() < 1e-5);
+    }
+
+    #[test]
+    fn start_list_does_not_rewrite_a_strong_read() {
+        let opts = PlateOptions::for_strictness(100, false);
+        let list = StartList::parse("86 42");
+        // A clean 0.98 read of "85" (a late entry): kept as 85 and sent to review.
+        let hits = vec![hit("85", 0.98, 470.0, 470.0, 60.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, Some(&list));
+        assert_eq!(a.status, PlateStatus::Unknown);
+        assert_eq!(a.candidates[0].number, "85");
+        assert!((a.candidates[0].score - 0.98 * 1.5 * START_LIST_MISS).abs() < 1e-5);
+        // A weaker read of "85" may be the misread member 86.
+        let hits = vec![hit("85", 0.8, 470.0, 470.0, 60.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &PlateOptions::for_strictness(60, false), Some(&list));
+        assert_eq!(a.numbers, vec!["86"]);
+        // A confusable read is never strong.
+        let hits = vec![hit("8S", 0.99, 470.0, 470.0, 60.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &PlateOptions::for_strictness(60, false), Some(&list));
+        assert_eq!(a.numbers, vec!["86"]);
+    }
+
+    #[test]
+    fn multi_rider_second_number_needs_its_own_evidence() {
+        let opts = PlateOptions::for_strictness(60, false);
+        // A: "18" (front plate), B: "18 42" (two plates merged into one box), C: "42" (own box).
+        let hits = vec![
+            hit("18", 0.95, 300.0, 470.0, 60.0, 60.0),
+            hit("18 42", 0.9, 400.0, 470.0, 200.0, 60.0),
+            hit("42", 0.9, 700.0, 470.0, 60.0, 60.0),
+        ];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Multi);
+        assert_eq!(a.numbers, vec!["18", "42"]);
+        // Without C, the shared box alone does not make 42 a second rider.
+        let a = analyze(&hits[..2], 1000, 1000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Sorted);
+        assert_eq!(a.numbers, vec!["18"]);
+        // C too small to reach the multi threshold on its own: not multi either.
+        let hits = vec![
+            hit("18", 0.95, 300.0, 470.0, 60.0, 60.0),
+            hit("18 42", 0.9, 400.0, 470.0, 200.0, 60.0),
+            hit("42", 0.9, 700.0, 470.0, 12.0, 12.0),
+        ];
+        let a = analyze(&hits, 1000, 1000, &opts, None);
+        assert_eq!(a.status, PlateStatus::Sorted);
     }
 
     #[test]
@@ -574,11 +755,11 @@ mod tests {
         let a = analyze(&hits, 1000, 1000, &opts, Some(&list));
         assert_eq!(a.numbers, vec!["18"]);
         assert!((a.candidates[0].score - 0.9 * 0.85 * 1.5 * 1.3).abs() < 1e-5);
-        // "19" is one edit from the unique member 18 -> adopted with x0.8
-        let hits = vec![hit("19", 0.9, 470.0, 470.0, 60.0, 60.0)];
+        // a weak "19" is one edit from the unique member 18 -> adopted with x0.8
+        let hits = vec![hit("19", 0.8, 470.0, 470.0, 60.0, 60.0)];
         let a = analyze(&hits, 1000, 1000, &opts, Some(&list));
         assert_eq!(a.numbers, vec!["18"]);
-        assert!((a.candidates[0].score - 0.9 * 1.5 * 0.8).abs() < 1e-5);
+        assert!((a.candidates[0].score - 0.8 * 1.5 * 0.8).abs() < 1e-5);
         // "77" is nowhere near -> x0.2 -> unknown
         let hits = vec![hit("77", 0.9, 470.0, 470.0, 60.0, 60.0)];
         let a = analyze(&hits, 1000, 1000, &opts, Some(&list));

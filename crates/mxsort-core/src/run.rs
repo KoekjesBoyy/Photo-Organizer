@@ -3,33 +3,61 @@
 //! by the CLI `eval` command.
 
 use std::collections::{BTreeMap, VecDeque};
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use anyhow::{bail, Context, Result};
 
 use crate::burst::{group_by_time, propagate, PhotoMeta};
 use crate::fileops::{copy_file, move_file, safe_folder_name};
-use crate::manifest::{new_run_id, now_rfc3339, validate_run_id, Entry, Manifest, Op, Stats};
+use crate::manifest::{new_run_id, now_rfc3339, validate_run_id, Entry, Journal, Manifest, Op, Stats};
 use crate::ocr::{load_image_oriented_bytes, OcrEngine, OcrOptions, TextHit, DEFAULT_DET_MODEL, DEFAULT_REC_DICT, DEFAULT_REC_MODEL};
 use crate::plate::{analyze, PlateAnalysis, PlateOptions, PlateStatus, Reason, StartList};
-use crate::scan::{list_photos, DEFAULT_OUTPUT_SUBFOLDER};
+use crate::scan::{list_photos, DEFAULT_OUTPUT_SUBFOLDER, MXSORTER_DIR};
 use crate::thumbs::{crop_quad, data_url, make_thumbnail, encode_jpeg, thumbs_dir, path_hash, CROP_SIDE, THUMB_QUALITY, THUMB_SIDE};
-use crate::types::{Counts, FileMode, ItemStatus, MultiRider, NumberCount, Phase, Progress, RecentItem, RunConfig, RunResult};
+use crate::types::{Counts, FailedFile, FileMode, ItemStatus, MultiRider, NumberCount, Phase, Progress, RecentItem, RunConfig, RunResult};
 
 /// Detection size used for the second pass over unknown photos.
 pub const ESCALATE_LIMIT_SIDE: u32 = 1280;
 /// Minimum interval between two progress callbacks.
 pub const PROGRESS_INTERVAL: Duration = Duration::from_millis(250);
-/// The manifest is saved after this many entries during the moving phase.
+/// The `.json` manifest is saved after this many entries during the moving phase (the
+/// journal records every entry immediately; this only limits how much a later load has
+/// to merge).
 pub const MANIFEST_SAVE_EVERY: usize = 200;
+/// ... and at least this often.
+pub const MANIFEST_SAVE_INTERVAL: Duration = Duration::from_secs(5);
+/// Attempts for the final manifest save (transient sharing violations, disk full after
+/// freeing the thumbnail cache).
+pub const MANIFEST_SAVE_ATTEMPTS: u32 = 3;
 pub const MAX_RECENT: usize = 12;
 /// Candidate crops saved per unknown/multi photo.
 pub const MAX_CROPS: usize = 3;
 /// Upper bound for automatic thread selection.
 pub const MAX_AUTO_THREADS: usize = 6;
+/// Hard upper bound for an explicitly requested thread count: every worker holds its
+/// own OCR sessions and a decoded photo (~0.5 GB with 24 MP files).
+pub const MAX_THREADS: usize = 16;
+
+/// Lock a mutex, recovering from poisoning (a panic in one worker must not take the
+/// others down with it).
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// Text of a panic payload.
+fn panic_message(payload: Box<dyn std::any::Any + Send>) -> String {
+    if let Some(s) = payload.downcast_ref::<&str>() {
+        (*s).to_string()
+    } else if let Some(s) = payload.downcast_ref::<String>() {
+        s.clone()
+    } else {
+        "unknown panic".to_string()
+    }
+}
 
 /// `true` when the default detector, recognizer and dictionary are present.
 pub fn models_ok(models_dir: &Path) -> bool {
@@ -67,12 +95,12 @@ pub fn auto_threads() -> usize {
     cores.saturating_sub(1).clamp(1, MAX_AUTO_THREADS)
 }
 
-/// `requested`, or [`auto_threads`] when it is 0.
+/// `requested` (clamped to [`MAX_THREADS`]), or [`auto_threads`] when it is 0.
 pub fn effective_threads(requested: usize) -> usize {
     if requested == 0 {
         auto_threads()
     } else {
-        requested
+        requested.min(MAX_THREADS)
     }
 }
 
@@ -165,10 +193,8 @@ pub fn cache_file(cache_dir: &Path, src: &Path, kind: &str) -> PathBuf {
     cache_dir.join(format!("{}-{kind}.jpg", path_hash(src)))
 }
 
-/// Analyse one photo with an engine; errors are returned to be recorded, never propagated.
-fn process_photo(engine: &mut OcrEngine, index: usize, path: &Path, p: &RecognizeParams) -> PhotoOutcome {
-    let t0 = Instant::now();
-    let mut outcome = PhotoOutcome {
+fn empty_outcome(index: usize, path: &Path) -> PhotoOutcome {
+    PhotoOutcome {
         index,
         path: path.to_path_buf(),
         meta: PhotoMeta { path: path.to_path_buf(), timestamp: None, subsec: None, from_exif: false },
@@ -181,7 +207,30 @@ fn process_photo(engine: &mut OcrEngine, index: usize, path: &Path, p: &Recogniz
         escalated: false,
         width: 0,
         height: 0,
-    };
+    }
+}
+
+/// Analyse one photo with an engine; errors are returned to be recorded, never
+/// propagated. A panic inside the decoder or the OCR engine (malformed file, library
+/// assertion) is caught and recorded the same way, so one photo cannot abort the run.
+fn process_photo(engine: &mut OcrEngine, index: usize, path: &Path, p: &RecognizeParams) -> PhotoOutcome {
+    let t0 = Instant::now();
+    match catch_unwind(AssertUnwindSafe(|| process_photo_inner(engine, index, path, p))) {
+        Ok(outcome) => outcome,
+        Err(payload) => {
+            let msg = panic_message(payload);
+            log::error!("{}: internal error: {msg}", path.display());
+            let mut outcome = empty_outcome(index, path);
+            outcome.error = Some(format!("internal error: {msg}"));
+            outcome.ms = t0.elapsed().as_secs_f64() * 1e3;
+            outcome
+        }
+    }
+}
+
+fn process_photo_inner(engine: &mut OcrEngine, index: usize, path: &Path, p: &RecognizeParams) -> PhotoOutcome {
+    let t0 = Instant::now();
+    let mut outcome = empty_outcome(index, path);
     let result: Result<()> = (|| {
         let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
         outcome.meta = PhotoMeta::from_bytes(path, &bytes);
@@ -266,38 +315,56 @@ pub fn recognize_photos(
     let failure: Mutex<Option<anyhow::Error>> = Mutex::new(None);
     let abort = AtomicBool::new(false);
 
-    std::thread::scope(|scope| {
-        for _ in 0..threads {
-            scope.spawn(|| {
-                let opts = OcrOptions::default().with_threads(1).with_limit_side_len(params.limit_side);
-                let mut engine = match OcrEngine::from_models_dir(params.models_dir, opts) {
-                    Ok(e) => e,
-                    Err(e) => {
-                        *failure.lock().unwrap() = Some(e.context("loading the OCR models"));
-                        abort.store(true, Ordering::SeqCst);
-                        return;
-                    }
-                };
-                loop {
-                    if cancel.load(Ordering::Relaxed) || abort.load(Ordering::Relaxed) {
-                        break;
-                    }
-                    let i = next.fetch_add(1, Ordering::SeqCst);
-                    if i >= n {
-                        break;
-                    }
-                    let outcome = process_photo(&mut engine, i, &paths[i], params);
-                    on_photo(&outcome);
-                    results.lock().unwrap()[i] = Some(outcome);
-                }
-            });
+    let fail = |e: anyhow::Error| {
+        let mut f = lock(&failure);
+        if f.is_none() {
+            *f = Some(e);
         }
-    });
+        abort.store(true, Ordering::SeqCst);
+    };
 
-    if let Some(e) = failure.into_inner().unwrap() {
+    // A panic that still escapes (worker set-up, the scope itself) becomes an error
+    // instead of unwinding through the caller with no result and no cleanup.
+    let scope_result = catch_unwind(AssertUnwindSafe(|| {
+        std::thread::scope(|scope| {
+            for _ in 0..threads {
+                scope.spawn(|| {
+                    let opts = OcrOptions::default().with_threads(1).with_limit_side_len(params.limit_side);
+                    let mut engine = match OcrEngine::from_models_dir(params.models_dir, opts) {
+                        Ok(e) => e,
+                        Err(e) => {
+                            fail(e.context("loading the OCR models"));
+                            return;
+                        }
+                    };
+                    loop {
+                        if cancel.load(Ordering::Relaxed) || abort.load(Ordering::Relaxed) {
+                            break;
+                        }
+                        let i = next.fetch_add(1, Ordering::SeqCst);
+                        if i >= n {
+                            break;
+                        }
+                        let outcome = process_photo(&mut engine, i, &paths[i], params);
+                        if let Err(payload) = catch_unwind(AssertUnwindSafe(|| on_photo(&outcome))) {
+                            fail(anyhow::anyhow!("internal error in the progress callback: {}", panic_message(payload)));
+                            lock(&results)[i] = Some(outcome);
+                            break;
+                        }
+                        lock(&results)[i] = Some(outcome);
+                    }
+                });
+            }
+        });
+    }));
+    if let Err(payload) = scope_result {
+        fail(anyhow::anyhow!("internal error in a worker thread: {}", panic_message(payload)));
+    }
+
+    if let Some(e) = lock(&failure).take() {
         return Err(e);
     }
-    Ok(results.into_inner().unwrap())
+    Ok(results.into_inner().unwrap_or_else(PoisonError::into_inner))
 }
 
 struct ReporterState {
@@ -368,7 +435,7 @@ impl<'a> Reporter<'a> {
     }
 
     fn set_phase(&self, phase: Phase, total: usize, counts: Option<Counts>) {
-        let mut s = self.state.lock().unwrap();
+        let mut s = lock(&self.state);
         s.phase = phase;
         s.total = total;
         s.done = 0;
@@ -381,7 +448,7 @@ impl<'a> Reporter<'a> {
     }
 
     fn photo_done(&self, o: &PhotoOutcome) {
-        let mut s = self.state.lock().unwrap();
+        let mut s = lock(&self.state);
         s.done += 1;
         match o.analysis.status {
             PlateStatus::Sorted => s.counts.sorted += 1,
@@ -400,14 +467,14 @@ impl<'a> Reporter<'a> {
     }
 
     fn step(&self, done: usize, file: &Path) {
-        let mut s = self.state.lock().unwrap();
+        let mut s = lock(&self.state);
         s.done = done;
         s.current_file = Some(file.to_string_lossy().into_owned());
         self.emit_locked(&mut s, false);
     }
 
     fn finish(&self, phase: Phase) {
-        let mut s = self.state.lock().unwrap();
+        let mut s = lock(&self.state);
         s.phase = phase;
         s.current_file = None;
         self.emit_locked(&mut s, true);
@@ -477,6 +544,11 @@ pub fn run(
     let start_list = StartList::from(&config.start_list);
     let start_list = if start_list.is_empty() { None } else { Some(&start_list) };
 
+    // Remembered so that a run that moves nothing (cancelled, failed) can leave the
+    // output folder exactly as it found it — including a user-created empty folder.
+    let output_preexisted = output.is_dir();
+    let mxsorter_preexisted = output.join(MXSORTER_DIR).is_dir();
+
     let cancelled_result = |total: usize, reporter: &Reporter| -> RunResult {
         reporter.finish(Phase::Cancelled);
         RunResult {
@@ -495,6 +567,8 @@ pub fn run(
             manifest_path: String::new(),
             cancelled: true,
             file_mode: config.file_mode,
+            failed: Vec::new(),
+            failed_count: 0,
         }
     };
 
@@ -508,6 +582,7 @@ pub fn run(
     // 2. recognizing
     reporter.set_phase(Phase::Recognizing, photos.len(), None);
     let cache_dir = if opts.dry_run { None } else { Some(thumbs_dir(&output, &run_id)) };
+    let cleanup = || cleanup_untouched_output(&output, cache_dir.as_deref(), output_preexisted, mxsorter_preexisted);
     let params = RecognizeParams {
         models_dir: &opts.models_dir,
         threads: opts.threads,
@@ -522,19 +597,16 @@ pub fn run(
     let outcomes = match recognize_photos(&photos, &params, &cancel, &|o| reporter.photo_done(o)) {
         Ok(o) => o,
         Err(e) => {
+            // Nothing was moved: the run must not leave a ghost `.mxsorter` behind that
+            // would make the folder look "already sorted".
+            cleanup();
             reporter.finish(Phase::Error);
             return Err(e);
         }
     };
     if cancel.load(Ordering::Relaxed) {
         let analysed = outcomes.iter().filter(|o| o.is_some()).count();
-        // Nothing was moved: leave no trace in the output folder (best-effort).
-        if let Some(cache) = &cache_dir {
-            let _ = std::fs::remove_dir_all(cache);
-            for d in [cache.parent(), cache.parent().and_then(Path::parent), Some(output.as_path())].into_iter().flatten() {
-                let _ = std::fs::remove_dir(d);
-            }
-        }
+        cleanup();
         return Ok(cancelled_result(analysed, &reporter));
     }
     let mut outcomes: Vec<PhotoOutcome> = outcomes.into_iter().map(|o| o.expect("all photos analysed")).collect();
@@ -542,10 +614,10 @@ pub fn run(
     // 3. grouping
     reporter.set_phase(Phase::Grouping, photos.len(), None);
     if config.burst_grouping && photos.len() > 1 {
-        let metas: Vec<PhotoMeta> = outcomes.iter().map(|o| o.meta.clone()).collect();
+        let metas = burst_metas(&outcomes);
         let groups = group_by_time(&metas, config.burst_gap_secs);
         let mut analyses: Vec<PlateAnalysis> = outcomes.iter().map(|o| o.analysis.clone()).collect();
-        let changed = propagate(&groups, &mut analyses, plate_opts.threshold);
+        let changed = propagate(&groups, &metas, &mut analyses, config.burst_gap_secs);
         log::info!("burst grouping: {} groups, {changed} photos inherited a number", groups.len());
         for (o, a) in outcomes.iter_mut().zip(analyses) {
             o.analysis = a;
@@ -564,88 +636,176 @@ pub fn run(
     reporter.set_phase(Phase::Moving, photos.len(), Some(counts));
     let mut manifest = Manifest::new(&run_id, &config, &config.unknown_folder_name);
     manifest.started_at = started_at.clone();
+    let mut journal: Option<Journal> = None;
     if !opts.dry_run {
-        std::fs::create_dir_all(&output).with_context(|| format!("creating {}", output.display()))?;
-        manifest.save()?;
+        // The journal is the durable record of every operation; the .json manifest is a
+        // convenience copy that may lag behind (see `Manifest::load`). Neither being
+        // writable before anything moved is a reason to stop while it is still safe.
+        let started = std::fs::create_dir_all(&output)
+            .with_context(|| format!("creating {}", output.display()))
+            .and_then(|()| Journal::create(&manifest).context("starting the run journal"));
+        match started {
+            Ok(j) => journal = Some(j),
+            Err(e) => {
+                cleanup();
+                reporter.finish(Phase::Error);
+                return Err(e);
+            }
+        }
+        if let Err(e) = manifest.save() {
+            log::warn!("the manifest could not be saved yet: {e:#}");
+        }
     }
     let mut stats = Stats::default();
     let mut per_number: BTreeMap<String, usize> = BTreeMap::new();
     let mut since_save = 0usize;
+    let mut last_save = Instant::now();
     let mut was_cancelled = false;
-    for (i, o) in outcomes.iter().enumerate() {
-        if cancel.load(Ordering::Relaxed) {
-            was_cancelled = true;
-            break;
-        }
-        let a = &o.analysis;
-        stats.total += 1;
-        match a.status {
-            PlateStatus::Sorted => stats.sorted += 1,
-            PlateStatus::Multi => stats.multi += 1,
-            PlateStatus::Unknown => stats.unknown += 1,
-        }
-        let ops = plan_ops(a, &config);
-        for (number, op) in ops {
-            let dir = match &number {
-                Some(n) => output.join(safe_folder_name(n)),
-                None => unknown_dir.clone(),
-            };
-            if let Some(n) = &number {
-                *per_number.entry(n.clone()).or_insert(0) += 1;
+
+    // A panic in the moving loop (it should not happen, but the photos are on the line)
+    // ends the run like a cancel: the manifest below is still written and consistent.
+    let loop_result = catch_unwind(AssertUnwindSafe(|| {
+        for (i, o) in outcomes.iter().enumerate() {
+            if cancel.load(Ordering::Relaxed) {
+                was_cancelled = true;
+                break;
             }
-            if opts.dry_run {
-                continue;
-            }
-            // Copies of a multi-rider photo are made from the source in copy mode, and from
-            // the already moved primary file in move mode.
-            let src_now: PathBuf = if op == Op::Copy && config.file_mode == FileMode::Move {
-                manifest.entries.iter().rev().find(|e| e.src == o.path.to_string_lossy()).map(|e| PathBuf::from(&e.dst)).unwrap_or_else(|| o.path.clone())
-            } else {
-                o.path.clone()
-            };
-            let done = match op {
-                Op::Move => move_file(&src_now, &dir),
-                Op::Copy => copy_file(&src_now, &dir),
-            };
-            match done {
-                Ok(dst) => {
-                    let reason = if a.status == PlateStatus::Unknown { Reason::Unknown } else { a.reason };
-                    manifest.entries.push(Entry {
-                        src: o.path.to_string_lossy().into_owned(),
-                        dst: dst.to_string_lossy().into_owned(),
-                        op,
-                        number,
-                        confidence: a.confidence,
-                        reason,
-                        candidates: a.to_candidates(MAX_CROPS),
-                        timestamp: o.meta.timestamp_string(),
-                        crop_paths: o.crop_paths.clone(),
-                        resolved: false,
-                        error: o.error.clone(),
-                    });
-                    since_save += 1;
+            let a = &o.analysis;
+            let ops = plan_ops(a, &config);
+            let mut primary_ok = false;
+            for (k, (number, op)) in ops.into_iter().enumerate() {
+                let dir = match &number {
+                    Some(n) => output.join(safe_folder_name(n)),
+                    None => unknown_dir.clone(),
+                };
+                if opts.dry_run {
+                    if let Some(n) = &number {
+                        *per_number.entry(n.clone()).or_insert(0) += 1;
+                    }
+                    primary_ok = true;
+                    continue;
                 }
-                Err(e) => {
-                    // The file stays where it is; nothing is lost.
-                    log::error!("{}: {e:#} (left in place)", o.path.display());
+                // Copies of a multi-rider photo are made from the source in copy mode, and from
+                // the already moved primary file in move mode.
+                let src_now: PathBuf = if op == Op::Copy && config.file_mode == FileMode::Move {
+                    manifest.entries.iter().rev().find(|e| e.src == o.path.to_string_lossy()).map(|e| PathBuf::from(&e.dst)).unwrap_or_else(|| o.path.clone())
+                } else {
+                    o.path.clone()
+                };
+                let done = match op {
+                    Op::Move => move_file(&src_now, &dir),
+                    Op::Copy => copy_file(&src_now, &dir),
+                };
+                match done {
+                    Ok(dst) => {
+                        let reason = if a.status == PlateStatus::Unknown { Reason::Unknown } else { a.reason };
+                        let entry = Entry {
+                            src: o.path.to_string_lossy().into_owned(),
+                            dst: dst.to_string_lossy().into_owned(),
+                            op,
+                            number: number.clone(),
+                            confidence: a.confidence,
+                            reason,
+                            candidates: a.to_candidates(MAX_CROPS),
+                            timestamp: o.meta.timestamp_string(),
+                            crop_paths: o.crop_paths.clone(),
+                            resolved: false,
+                            error: o.error.clone(),
+                            size: None,
+                            mtime_ms: None,
+                        }
+                        .with_identity_of(&dst);
+                        // Durable first, then in memory.
+                        if let Some(j) = journal.as_mut() {
+                            if let Err(e) = j.entry(&entry) {
+                                log::error!("journal: {e:#}");
+                            }
+                        }
+                        manifest.entries.push(entry);
+                        since_save += 1;
+                        if k == 0 {
+                            primary_ok = true;
+                        }
+                        if let Some(n) = &number {
+                            *per_number.entry(n.clone()).or_insert(0) += 1;
+                        }
+                    }
+                    Err(e) => {
+                        // The file stays where it is; nothing is lost — but say so.
+                        let message = if k == 0 {
+                            format!("{e:#} (left in place)")
+                        } else {
+                            format!("copy for {} failed: {e:#}", number.as_deref().unwrap_or("?"))
+                        };
+                        log::error!("{}: {message}", o.path.display());
+                        let f = FailedFile { file: o.path.to_string_lossy().into_owned(), message };
+                        if let Some(j) = journal.as_mut() {
+                            if let Err(e) = j.failed(&f) {
+                                log::error!("journal: {e:#}");
+                            }
+                        }
+                        manifest.failed.push(f);
+                        if k == 0 {
+                            break; // without the primary there is nothing to copy from
+                        }
+                    }
                 }
             }
+            if primary_ok {
+                stats.total += 1;
+                match a.status {
+                    PlateStatus::Sorted => stats.sorted += 1,
+                    PlateStatus::Multi => stats.multi += 1,
+                    PlateStatus::Unknown => stats.unknown += 1,
+                }
+            }
+            stats.failed = manifest.failed.len();
+            if !opts.dry_run && (since_save >= MANIFEST_SAVE_EVERY || last_save.elapsed() >= MANIFEST_SAVE_INTERVAL) {
+                manifest.stats = stats;
+                if let Err(e) = manifest.save() {
+                    // Not fatal: every entry is in the journal; the save is retried at the end.
+                    log::warn!("the manifest could not be saved: {e:#}");
+                }
+                since_save = 0;
+                last_save = Instant::now();
+            }
+            reporter.step(i + 1, &o.path);
         }
-        if since_save >= MANIFEST_SAVE_EVERY {
-            manifest.stats = stats;
-            manifest.save()?;
-            since_save = 0;
-        }
-        reporter.step(i + 1, &o.path);
+    }));
+    let internal_error = loop_result.err().map(panic_message);
+    if let Some(msg) = &internal_error {
+        log::error!("internal error in the moving phase: {msg}; stopping after {} entries", manifest.entries.len());
+        was_cancelled = true;
     }
+
+    stats.failed = manifest.failed.len();
     manifest.stats = stats;
     manifest.cancelled = was_cancelled;
     manifest.finished_at = Some(now_rfc3339());
     let manifest_path = if opts.dry_run {
         String::new()
     } else {
-        manifest.save()?.to_string_lossy().into_owned()
+        if let Some(j) = journal.as_mut() {
+            if let Err(e) = j.finish(&manifest) {
+                log::warn!("journal: {e:#}");
+            }
+        }
+        match save_with_retries(&manifest, cache_dir.as_deref()) {
+            Ok(p) => p.to_string_lossy().into_owned(),
+            Err(e) => {
+                reporter.finish(Phase::Error);
+                return Err(e);
+            }
+        }
     };
+    if let Some(msg) = internal_error {
+        reporter.finish(Phase::Error);
+        bail!(
+            "internal error while moving photos: {msg}. The run stopped after {} file operations; they are all in the manifest {} and can be undone",
+            manifest.entries.len(),
+            manifest_path
+        );
+    }
     reporter.finish(if was_cancelled { Phase::Cancelled } else { Phase::Done });
 
     let mut per_number: Vec<NumberCount> = per_number.into_iter().map(|(number, count)| NumberCount { number, count }).collect();
@@ -666,6 +826,75 @@ pub fn run(
         manifest_path,
         cancelled: was_cancelled,
         file_mode: config.file_mode,
+        failed_count: manifest.failed.len(),
+        failed: manifest.failed,
+    })
+}
+
+/// Time metadata for burst grouping. Photos that could not be analysed (unreadable or
+/// corrupt file) get no timestamp: they never join a burst and never inherit a number,
+/// so a damaged file always lands in the unknown folder where the review flow shows it.
+fn burst_metas(outcomes: &[PhotoOutcome]) -> Vec<PhotoMeta> {
+    outcomes
+        .iter()
+        .map(|o| {
+            let mut m = o.meta.clone();
+            if o.error.is_some() {
+                m.timestamp = None;
+            }
+            m
+        })
+        .collect()
+}
+
+/// Leave no trace in the output folder when nothing was moved: this run's thumbnail
+/// cache, then — only when empty, and only if this run created them — the `thumbs`,
+/// `.mxsorter` and output folders. A pre-existing (user-chosen) output folder and the
+/// caches/manifests of other runs are never touched.
+fn cleanup_untouched_output(output: &Path, cache_dir: Option<&Path>, output_preexisted: bool, mxsorter_preexisted: bool) {
+    let Some(cache) = cache_dir else { return };
+    let _ = std::fs::remove_dir_all(cache);
+    if let Some(thumbs) = cache.parent() {
+        let _ = std::fs::remove_dir(thumbs);
+    }
+    if !mxsorter_preexisted {
+        let _ = std::fs::remove_dir(output.join(MXSORTER_DIR));
+    }
+    if !output_preexisted {
+        let _ = std::fs::remove_dir(output);
+    }
+}
+
+fn is_disk_full(e: &anyhow::Error) -> bool {
+    e.chain().any(|c| c.downcast_ref::<std::io::Error>().map(|io| io.kind() == std::io::ErrorKind::StorageFull).unwrap_or(false))
+}
+
+/// Save the final manifest, retrying transient failures; when the disk is full, this
+/// run's thumbnail cache (optional: thumbnails are regenerated on demand) is deleted to
+/// make room. The journal already holds every operation, so a persistent failure is
+/// reported with that in the message.
+fn save_with_retries(manifest: &Manifest, cache_dir: Option<&Path>) -> Result<PathBuf> {
+    let mut last = None;
+    for attempt in 0..MANIFEST_SAVE_ATTEMPTS {
+        match manifest.save() {
+            Ok(p) => return Ok(p),
+            Err(e) => {
+                log::warn!("saving the manifest (attempt {}): {e:#}", attempt + 1);
+                if let (true, Some(cache)) = (is_disk_full(&e), cache_dir) {
+                    log::warn!("disk full: removing the thumbnail cache {}", cache.display());
+                    let _ = std::fs::remove_dir_all(cache);
+                }
+                last = Some(e);
+                std::thread::sleep(Duration::from_millis(200 * (attempt as u64 + 1)));
+            }
+        }
+    }
+    Err(last.expect("at least one attempt")).with_context(|| {
+        format!(
+            "the photos were moved and every operation is recorded in the journal {}, but the manifest {} could not be written",
+            manifest.journal_path().display(),
+            manifest.path().display()
+        )
     })
 }
 
@@ -685,6 +914,65 @@ mod tests {
         assert!(auto_threads() >= 1 && auto_threads() <= MAX_AUTO_THREADS);
         assert_eq!(effective_threads(3), 3);
         assert_eq!(effective_threads(0), auto_threads());
+        assert_eq!(effective_threads(64), MAX_THREADS, "an explicit count is clamped");
+    }
+
+    #[test]
+    fn errored_photos_never_join_a_burst() {
+        let ts = chrono::NaiveDate::from_ymd_opt(2026, 9, 8).unwrap().and_hms_opt(12, 0, 0).unwrap();
+        let mut ok = empty_outcome(0, Path::new("/a.jpg"));
+        ok.meta.timestamp = Some(ts);
+        ok.meta.from_exif = true;
+        let mut broken = empty_outcome(1, Path::new("/b.jpg"));
+        broken.meta.timestamp = Some(ts);
+        broken.meta.from_exif = true;
+        broken.error = Some("decoding /b.jpg: truncated".into());
+        let metas = burst_metas(&[ok, broken]);
+        assert!(metas[0].timestamp.is_some());
+        assert!(metas[1].timestamp.is_none(), "an unreadable file gets no time and forms its own group");
+        assert_eq!(group_by_time(&metas, 2.0).len(), 2);
+    }
+
+    #[test]
+    fn cleanup_keeps_preexisting_folders() {
+        let tmp = tempfile::tempdir().unwrap();
+        // Output folder created by the user, empty: must survive a cancelled run.
+        let output = tmp.path().join("Race 3 sorted");
+        std::fs::create_dir_all(&output).unwrap();
+        let cache = thumbs_dir(&output, "20260908-120000-0001");
+        std::fs::create_dir_all(&cache).unwrap();
+        std::fs::write(cache.join("x-t160.jpg"), b"x").unwrap();
+        cleanup_untouched_output(&output, Some(&cache), true, false);
+        assert!(!cache.exists());
+        assert!(!output.join(MXSORTER_DIR).exists());
+        assert!(output.exists(), "the user's folder stays");
+
+        // Output folder created by the run, .mxsorter with another run's cache: only ours goes.
+        let output = tmp.path().join("Gesorteerd");
+        let other = thumbs_dir(&output, "20260907-120000-0000");
+        std::fs::create_dir_all(&other).unwrap();
+        std::fs::write(other.join("y-t160.jpg"), b"y").unwrap();
+        let cache = thumbs_dir(&output, "20260908-120000-0002");
+        std::fs::create_dir_all(&cache).unwrap();
+        cleanup_untouched_output(&output, Some(&cache), false, true);
+        assert!(!cache.exists());
+        assert!(other.join("y-t160.jpg").exists(), "another run's cache is untouched");
+        assert!(output.exists());
+
+        // Everything created by this run: all gone.
+        let output = tmp.path().join("Fresh");
+        let cache = thumbs_dir(&output, "20260908-120000-0003");
+        std::fs::create_dir_all(&cache).unwrap();
+        cleanup_untouched_output(&output, Some(&cache), false, false);
+        assert!(!output.exists());
+    }
+
+    #[test]
+    fn panic_messages() {
+        let r = std::panic::catch_unwind(|| panic!("boom {}", 1));
+        assert_eq!(panic_message(r.unwrap_err()), "boom 1");
+        let r = std::panic::catch_unwind(|| panic!("static"));
+        assert_eq!(panic_message(r.unwrap_err()), "static");
     }
 
     #[test]

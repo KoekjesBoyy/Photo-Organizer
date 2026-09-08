@@ -1,0 +1,4232 @@
+[
+  {
+    "file": "ov_095cd27e-49dd-4f61-b868-5379fbba9848.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "KTM indoor night race; white side plate shows only rider name BROWN and sponsor logos, no number; front plate shows apex motorsports text only, no number",
+    "verified": false
+  },
+  {
+    "file": "ov_11b48b1b-c33b-49ee-9a96-be1741a6f05e.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "cyclocross bicycle race with crowd, no motorcycle plate",
+    "verified": false
+  },
+  {
+    "file": "ov_174e5533-6b14-47ab-a0af-2935828f4776.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "black and white supercross, rider small and mid-air with heavy motion blur; side plate visible but digits unreadable | VERIFIER: Changed plate_readable partial -> none. Heavily motion-blurred B&W supercross shot; the bike's side panel is a white blob with no legible digits on either the bike plates or the rider's jersey at any zoom level. Nothing an OCR pass could be expected to read.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_1774c7dc-1ad4-4416-98ec-c6d1d17e3af6.jpg",
+    "numbers": [
+      "85"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "green side plate white digits 85; front plate seen edge-on",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_1b40a190-7f72-4439-873a-e641ca9777b2.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "9"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "white plates black digits; side plate reads 9 followed by a second digit hidden by rider's boot (possibly 93); front plate shows 9 with skull graphic",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_1c027a26-0f49-43db-b590-f79cc4c3fdce.jpg",
+    "numbers": [
+      "7"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Kawasaki, white front plate black 7; second bike only a wheel at right edge",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_22aa511d-e506-47ca-bfb3-deafe7baf7f7.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "backlit dusty road, enduro bike with headlights in silhouette, no plate visible",
+    "verified": false
+  },
+  {
+    "file": "ov_25c0bb6f-aecb-40db-83f2-20619f5860f1.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": true,
+    "notes": "supercross starting gate from high above, many bikes, plates far too small to read",
+    "verified": false
+  },
+  {
+    "file": "ov_281a58bd-39e7-4337-addc-7ca6496f5af9.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": true,
+    "notes": "arena overview with many distant riders; scoreboard digits 3/25/48 are not plates",
+    "verified": false
+  },
+  {
+    "file": "ov_2887e2f9-d0c6-4e6d-8bb6-827fd9030c74.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": true,
+    "notes": "black and white photo of two state troopers on road motorcycles, no race plates",
+    "verified": false
+  },
+  {
+    "file": "ov_33b9eb14-0266-4aa0-83c8-6ca42a804246.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "mountain bike at skate park, no motorcycle plate",
+    "verified": false
+  },
+  {
+    "file": "ov_33c1d993-6c66-42c6-8b41-80385743b206.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "25"
+    ],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "rider seen from behind in mud; bike plates not visible; muddy jersey back number appears to read 25",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_3ce46024-2156-4302-9fb8-2d53b6c8100b.jpg",
+    "numbers": [
+      "85"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "green side plate, white digits 85; red Honda mid-air; the 17 on a fence marker in the background is not a plate | VERIFIER: agree. Side plate '85' (green plate, white digits) crisp; single rider airborne.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_3cf3ea85-e21c-4cdd-88b3-a095e0545d6c.jpg",
+    "numbers": [
+      "229",
+      "962",
+      "141",
+      "34",
+      "6"
+    ],
+    "uncertain_numbers": [
+      "36",
+      "2"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "race start, 7 riders, low-res 1022x336; 229 black plate white digits, 962 yellow plate, 141 white plate, 34 orange KTM front plate, 6 green plate; green bike behind the KTM shows partial 36; red Honda front plate shows only a 2 (rest hidden) | VERIFIER: agree. Six-rider start: 229, 962, 34 (KTM), 141, 6 (red plate on green Kawasaki) all readable at zoom. Red Honda second from left has a yellow plate that looks like a single '2' but rider is only ~110 px wide, so kept uncertain; green Kawasaki hidden behind #34 shows a partially occluded '36'-ish plate, kept uncertain.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_3d975693-43dc-4065-b2e5-368ad411d4fc.jpg",
+    "numbers": [
+      "99"
+    ],
+    "uncertain_numbers": [
+      "11"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "muddy white front plate black digits 99 on orange KTM (Lucas Oil sponsor text); rear blue Yamaha side plate blurred, looks like 11 | VERIFIER: agree. KTM front plate '99' under 'Lucas Oil' sponsor strip (ignored) is clear even with mud; background blue Yamaha front plate is out of focus and only suggests '11'.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_3ea287ae-16b0-4564-a7b0-e4980cb473ef.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "66",
+      "166"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "black-and-white, motion blur; white digits on dark side plate partly hidden by boot; jersey back reads 66; photographer watermark bottom right | VERIFIER: agree. B/W, motion-blurred; side plate shows two '6'-like glyphs with a possible third glyph hidden by the boot, jersey back looks like '66' but is too blurred to be certain.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_3ed4dbbf-fa7a-4a94-a5c3-64940bba0738.jpg",
+    "numbers": [
+      "24"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white front plate and side plate, black digits 24, red Honda; SCOTT banner is sponsor text | VERIFIER: agree. '24' on both front plate and side plate; 'SCOTT' banner ignored.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_4370baa6-5fd4-4fe2-90bd-f33c75cd46bc.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "kid on green Kawasaki pit bike, blank white front plate, no number",
+    "verified": false
+  },
+  {
+    "file": "ov_4ee2cd3e-b1eb-4284-a2c2-3ee15977ef86.jpg",
+    "numbers": [
+      "310"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "rider seen from behind mid-air on green Kawasaki; side plate mostly hidden by boot, only partial digits visible; jersey back reads SCHMID 310 | VERIFIER: changed. Jersey back number reads '310' crisply (name 'SCHMID' above, 'UFO' brand below, both ignored); side plate on the green Kawasaki is partially hidden by the boot and the visible white digits are consistent with 310 but not fully legible on their own, hence plate_readable stays partial. Rider number is certain, so 310 promoted from uncertain to numbers. If ground truth must be plate-only, revert to uncertain_numbers=['310'].",
+    "verified": true,
+    "changed_by_verifier": true
+  },
+  {
+    "file": "ov_52f6cd5e-79de-41fa-9903-170ad71e4e51.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "not a motorcycle: red Toyota rally car with door number 76; no bike plate",
+    "verified": false
+  },
+  {
+    "file": "ov_544ba904-36de-40f9-a6f3-fe5ec4d92dc8.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "promo models holding a Monster Energy pit board showing 30; no bike in frame",
+    "verified": false
+  },
+  {
+    "file": "ov_54801dc9-3613-4aa1-9f5d-b6ee922b55f8.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "promo models with partly cropped Monster Energy pit board showing 30; no bike in frame",
+    "verified": false
+  },
+  {
+    "file": "ov_54ac493f-9323-480c-a774-135319c5ba86.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "parked green Kawasaki against fence, no rider; blank white plates (front plate has a US flag sticker)",
+    "verified": false
+  },
+  {
+    "file": "ov_55250ae5-fc25-48ae-bbb5-693193778c37.jpg",
+    "numbers": [
+      "5"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "yellow Suzuki mid-air; white side plate black digit 5, same number on front plate | VERIFIER: agree. Suzuki: '5' on side plate (white on black) is clear and the angled front plate also shows a '5'.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_5681ba35-d105-4fe5-ab83-2c8f20bef054.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": true,
+    "notes": "wide supercross stadium overview; 3-4 riders tiny in frame, no plates readable",
+    "verified": false
+  },
+  {
+    "file": "ov_5ea4fb0a-a1d1-4bb3-ac31-a182ec913872.jpg",
+    "numbers": [
+      "457"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "front plate, white with black digits, KTM",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_619fd9de-d855-43b6-bebf-fd2db970121e.jpg",
+    "numbers": [
+      "47"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "side plate, white with black digits, panning blur; dark mark left of the 4 is the plate edge shadow, not a digit | VERIFIER: agreed. Side plate reads 47; the left part of the plate is behind the rider's boot and shows a thin crease/scratch mark left of the 4, but it is far thinner than the bold digit strokes, so not a hidden leading digit.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_65de53ed-02aa-4c13-81fd-a2575b09ed21.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "40"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "Suzuki seen from behind mid-jump; left side plate at extreme angle, white plate black digits, reads 40 (possibly 04) | VERIFIER: agreed. Left side plate seen from rear-below at an extreme angle, rotated ~90 deg; digits are a 4 (front end of plate, nearest rider's leg) and a 0, so reading order gives 40, but the foreshortening keeps it uncertain.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_662e49e6-42ec-44d0-b608-9ed0a54104e7.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "9",
+      "0"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "black-and-white panned shot, heavy motion blur; single digit on front plate looks like 9 or 0; second blurred bike at far left",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_66c3a280-1478-4243-98be-5f1e3a449d6b.jpg",
+    "numbers": [
+      "13"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "crashed Kawasaki, side plate 13 white with black digits; rider jersey also 13; orange-tinted low-light shot",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_6bcd4583-f50a-4746-8fe4-11dfca1ce274.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "police motorcycles at a street event, no race plates",
+    "verified": false
+  },
+  {
+    "file": "ov_7aeea9ca-479e-4e93-96c0-8d0a24e27d58.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "trail/enduro touring bike in mud, no number plate; a '00069' sticker on the fork guard only, not a plate",
+    "verified": false
+  },
+  {
+    "file": "ov_7bed055d-8a09-4f6a-a579-c743284dafda.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "grid girls holding a pit board reading 30; no rider on a bike (quad in background)",
+    "verified": false
+  },
+  {
+    "file": "ov_839a8f44-b9e2-445a-9c44-45dabf290f1b.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "casual trail rider without gear, no plate on bike",
+    "verified": false
+  },
+  {
+    "file": "ov_89ab5535-dc3e-4f2e-8bf2-1f70af9b4fcc.jpg",
+    "numbers": [
+      "83",
+      "85"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "vintage Honda mid-jump; front plate reads 83 and side plate reads 85 (white digits on green), plates disagree on the same bike",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_8b47e840-506f-47cb-8429-f3b0d533369b.jpg",
+    "numbers": [
+      "572"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "side plate 572 white with black digits, KTM; several small background riders with unreadable plates",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_8ca6f636-62c3-4e15-8ba9-7e7872b7f395.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "black-and-white cyclocross photo, rider carrying a bicycle; no motorcycle, no number plate",
+    "verified": false
+  },
+  {
+    "file": "ov_8f9fa4f2-5065-447c-90de-17c22a3c51ec.jpg",
+    "numbers": [
+      "108"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "green Kawasaki on grass hill; white side plate black digits 108, front plate also 108 (partly hidden by fork) | VERIFIER: agree. Side plate 108 unambiguous; front plate (rotated) also 108.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_9a4cca84-2c78-4270-859b-1c72f51491dc.jpg",
+    "numbers": [
+      "204"
+    ],
+    "uncertain_numbers": [
+      "610",
+      "60"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "three riders from behind in flying mud; bike plates not visible, numbers read from jersey backs only: right rider 204 (KINNAIRD) clear; middle rider shows 6_0 with middle digit hidden by neck brace; left rider no number visible | VERIFIER: agree. Rear view, no bike plates visible; 204 read clearly from right rider's jersey back. Middle rider's jersey number partly hidden by chest protector (6?0), 610 most likely; left rider shows no number.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_9d4e2a82-0070-455e-aa7b-cd019255d386.jpg",
+    "numbers": [
+      "40"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "wheelie, yellow/blue bike; white side plate black digits 40, plate rotated ~90 degrees; 'big' sticker on swingarm is not a plate | VERIFIER: agree. Side plate 40 (bike pitched forward, text rotated). Swingarm decal reads 'big', not a number.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_a1d7c5ab-f4b7-4f5e-beec-efe986f46bd2.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "kids and mountain bikes in a pickup truck bed; no motocross, no plates",
+    "verified": false
+  },
+  {
+    "file": "ov_a2fd880b-db53-4177-b21f-306cd8a5c623.jpg",
+    "numbers": [
+      "5",
+      "8",
+      "22",
+      "34"
+    ],
+    "uncertain_numbers": [
+      "69",
+      "29"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "start/gate scene under Nylogrip Zapper banner; 5 red front plate white digit, 8 orange front plate white digit, 22 blue front plate (rider jumping), 34 green plate (right); background blue bike reads 69 on front and side plates but dusty/blurred; far-left rider jersey 29 partly occluded; bike plate of far-left rider not visible | VERIFIER: agree. Front plates 5, 8, 22 (TVS plate), 34 all clear. Background blue bike plate reads 6? (69 plausible, could be 68/60); background red bib reads 2? (29/20). Jumping rider's bib is distorted by folds but plate 22 is unambiguous.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_a9aa2722-cbc6-43ac-9abd-2df042aaa6d9.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "backlit silhouette rider in dust cloud on sand road; plate not readable",
+    "verified": false
+  },
+  {
+    "file": "ov_ab4f62d0-aa15-41c6-82e8-5d1eacd89878.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": true,
+    "notes": "cyclocross bicycle start line, many cyclists; no motorcycles, no number plates",
+    "verified": false
+  },
+  {
+    "file": "ov_ad686d1a-8ab9-4f63-8e5e-f284fe9c10eb.jpg",
+    "numbers": [
+      "1265"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "mountain bike (not motocross); white handlebar race plate black digits 1265, 'Over the Hump' MTB series | VERIFIER: agree. Mountain bike (not motocross) but number board 1265 is clear.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_ad9b46fa-ecae-43c1-b6ea-9277b2d0939c.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "49"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "black-and-white supercross stadium; silhouetted spectators in foreground, tiny distant rider mid-air, front plate possibly 49 but too small/blurred to confirm | VERIFIER: agree. Rider is tiny and blurred (B/W stadium shot); front plate looks like 49 at 14x zoom but not certain.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_adc94e72-b1a2-45a8-8264-51145ccc0caa.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": true,
+    "notes": "plates fully mud-covered, no digits visible; second rider mid-air top right, plate not visible",
+    "verified": false
+  },
+  {
+    "file": "ov_b5ff012e-c1ee-4503-bb24-e15050251d36.jpg",
+    "numbers": [
+      "108"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "green Kawasaki mid-air against cloudy sky; white side plate black digits 108 | VERIFIER: agree. Side plate 108 clear on the airborne Kawasaki (same rider as ov_8f9fa4f2).",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_b77b37e0-890a-409d-bb6e-36da5fa93dd9.jpg",
+    "numbers": [
+      "69"
+    ],
+    "uncertain_numbers": [
+      "52",
+      "57"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Blue TVS bike, white side plate with '69' (also 69 on red MRF jersey). Parked bikes in background carry small MRF plates reading approx 52 and 57, partly obscured by spectators.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_b9066e7a-ce19-40fc-a321-7035f6c90269.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "Stadium grandstand at dusk with crowd and floodlights; no motorcycles.",
+    "verified": false
+  },
+  {
+    "file": "ov_b9144a31-d9ba-449f-86ad-f2e5015f47b9.jpg",
+    "numbers": [
+      "85"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "1990s red Honda CR, green side plate with white '85'; front plate not visible (side view).",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_b979c0a9-b170-4399-850b-47bf91cb1014.jpg",
+    "numbers": [
+      "85"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Same rider jumping; green side plate '85' clear, green front plate partly hidden behind fork.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_bab820bc-020b-4036-b0a0-5f0b3556ecef.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "285"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "Near rider on yellow Suzuki seen from behind, side plate mostly hidden by leg. Distant approaching rider is blurred; '285' appears on the rider's chest/jersey, not clearly on a plate; front plate unreadable.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_bacb58b1-1154-4506-9778-f0152698d290.jpg",
+    "numbers": [
+      "15",
+      "49",
+      "63",
+      "22",
+      "75",
+      "23",
+      "1"
+    ],
+    "uncertain_numbers": [
+      "11B"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "B&W vintage AMA dirt-track (flat track) start, 8 riders with white front plates black digits. Rightmost plate reads 11 with a small suffix letter (11B?). Caption text 'AMA Vintage Dirt Track Races - Ashland, Ohio' is not a plate. | VERIFIER: agree. Plate 22 has a tiny mark after the digits (possible small suffix letter), too small to read; kept as 22. Last plate reads 11 plus a smaller B/8 character, so 11B stays uncertain.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_bc59778a-c78a-4a90-9a38-0b4ee528fbb0.jpg",
+    "numbers": [
+      "214"
+    ],
+    "uncertain_numbers": [
+      "85"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "Foreground rider on white bike: white side plate '214' clear, front plate also 214 but motion-blurred. Jumping red Honda has black front plate with white '8?' (second digit partly hidden, likely 85/84). Several distant riders unreadable.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_bdebb131-2857-4c2b-bcda-891d782b4cd9.jpg",
+    "numbers": [
+      "861"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Night flash shot, yellow Suzuki, black side plate white digits. Bike is leaned ~50-60 degrees so text is strongly rotated; reads 861 with bike-up orientation (would read 198 if inverted).",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_bf5f6ba6-02ca-4b48-a23a-e39328bf7605.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "Mud-pit obstacle race with crowd and sponsor banners; no motorcycles.",
+    "verified": false
+  },
+  {
+    "file": "ov_cc76f52f-ebe1-4d15-8c79-e64236cab074.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "Rider and bike completely caked in mud, front and side plates hidden under mud. Two distant riders too small to read.",
+    "verified": false
+  },
+  {
+    "file": "ov_d5a01452-6202-409b-bdeb-712589a720dd.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "Grid girls holding a Monster Energy pit board showing '30' (not a bike plate); no motorcycles in frame.",
+    "verified": false
+  },
+  {
+    "file": "ov_d981cbd3-a63e-4bc2-b8b4-0246f2c1bc42.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "Grid girls holding a Monster Energy pit board showing '5' (not a bike plate); no motorcycles in frame.",
+    "verified": false
+  },
+  {
+    "file": "ov_de418067-55be-4784-a2da-59edb77f5cf5.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "parked Suzuki DR650 dual-sport on grass, no race plate, no rider; '650' on side panel is model badge",
+    "verified": false
+  },
+  {
+    "file": "ov_dfb7a03d-09d3-4cc7-9b39-fb990cbbe9ec.jpg",
+    "numbers": [
+      "85"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "green side plate white digits 85; red Honda, 1990s film shot, plate sharp",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_e03d38b3-b01a-4d7f-b382-9b2cda6bcac2.jpg",
+    "numbers": [
+      "33"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white side plate black digits 33 with sponsor text above; red Honda CRF, panned shot, plate sharp; front plate not visible",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_e12280e8-73f4-45ce-87bf-70e6b91c5fd6.jpg",
+    "numbers": [
+      "75"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "parked Harley XR750 flat-tracker on stand, no rider; number 75 printed on orange tail/side section behind seat; 'XR 750' on tank is model badge, not a race number | VERIFIER: agree. Race number 75 is on the tail section (no rider, bike on a stand). The '750' on the tank is the XR750 model designation, not a plate number; expect it as an OCR distractor.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "ov_e2d02966-4285-4bb8-a0cc-78a01fc281a1.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "unreadable file (1023x685 JPEG); needs relabel",
+    "verified": false
+  },
+  {
+    "file": "ov_e600c2f3-6541-46f4-8a87-497b52434559.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "unreadable file (1024x768 JPEG); needs relabel",
+    "verified": false
+  },
+  {
+    "file": "ov_e6b9aaf2-9a2b-4855-955c-3879bba36275.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "unreadable file (1023x644 JPEG); needs relabel",
+    "verified": false
+  },
+  {
+    "file": "ov_e8b15fee-4abc-4477-8f38-a8cb9218755a.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "unreadable file (1024x683 JPEG); needs relabel",
+    "verified": false
+  },
+  {
+    "file": "ov_ec210e10-889d-4f3f-8de7-f5f0bea5f009.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "unreadable file (1023x680 JPEG); needs relabel",
+    "verified": false
+  },
+  {
+    "file": "ov_fd06e46f-e940-4195-b59f-11b7732c94ab.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "unreadable file (1023x680 JPEG); needs relabel",
+    "verified": false
+  },
+  {
+    "file": "wm_10301103.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "unreadable file (1920x1591 JPEG); needs relabel",
+    "verified": false
+  },
+  {
+    "file": "wm_10301109.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "unreadable file (1920x1493 JPEG); needs relabel",
+    "verified": false
+  },
+  {
+    "file": "wm_10301118.jpg",
+    "numbers": [
+      "88"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white side plate black digits 88; muddy front plate partially shows the same number",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_10301128.jpg",
+    "numbers": [
+      "24"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "green plates white 24 on front and side, Yamaha",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_10301239.jpg",
+    "numbers": [
+      "21"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white side plate black 21 with rider name KUUSISTO; front plate shows sponsor logo TS, no number",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_10301256.jpg",
+    "numbers": [
+      "57"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "black side plate white 57, Suzuki; muddy front plate partly shows 57",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_103479259.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "826"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "enduro; dirty low-contrast white front plate reads approx 826; three blurred riders in background",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_10432504.jpg",
+    "numbers": [
+      "8"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white plates black 8 on front and side, Yamaha",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_104528648.jpg",
+    "numbers": [
+      "91",
+      "96"
+    ],
+    "uncertain_numbers": [
+      "141"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "four riders jumping; Suzuki side plates 91 and 96 white digits; Honda side plate blurred approx 141; Kawasaki plate not visible",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_10579311.jpg",
+    "numbers": [
+      "921"
+    ],
+    "uncertain_numbers": [
+      "8"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "supercross; white front plate black 921 on Kawasaki; background rider heavily blurred, front plate possibly 8",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_110231711.jpg",
+    "numbers": [
+      "243"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white front plate black 243, rear side plate also 243, Honda MXGP",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_11558565.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "white side plate almost fully covered in mud, digits obscured; front plate hidden",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_12003561.jpg",
+    "numbers": [
+      "39"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white front plate black 39, Honda",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_120163259.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "person standing in MX gear, no motorcycle in frame",
+    "verified": false
+  },
+  {
+    "file": "wm_12074542.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "1"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "BMX bicycle (not motorcycle) on printed halftone page; round plate with large 1, possible extra character to the left | VERIFIER: agree. Low-quality B&W magazine reproduction; the round front plate shows a legible '1' with a possible second digit to its left that cannot be resolved even in an enhanced crop.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_12074652.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "BMX bicycle jumping on printed page; no plate visible",
+    "verified": false
+  },
+  {
+    "file": "wm_124362818.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "portrait of rider in jersey, no bike",
+    "verified": false
+  },
+  {
+    "file": "wm_1265558.jpg",
+    "numbers": [
+      "14"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Suzuki, white front plate black digits",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_1265560.jpg",
+    "numbers": [
+      "39",
+      "75"
+    ],
+    "uncertain_numbers": [
+      "68"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "three riders; 39 white plate on KTM (ADAC), 75 white plate; right rider plate 6x partly obscured by cable, likely 68 (alt 60/69) | VERIFIER: agree. 39 and 75 confirmed in crops. Right rider's plate: '6' is clear, the second digit is crossed by a cable and dirt; it most resembles '8' but is not fully certain.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_1265563.jpg",
+    "numbers": [
+      "14"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Suzuki, white front plate; side plate partially hidden by boot | VERIFIER: agree. Front plate 14 clear; side plate shows '1' with the second digit hidden by the boot.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_12723687.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "8"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "two distant riders; bottom rider white front plate shows stylized 8, right side hidden by fork (could be 8x); airborne rider unreadable | VERIFIER: agree. Lower rider's plate is small and blurry; the visible digit shape (two enclosed counters) is consistent with '8' but resolution is too low to be certain. Airborne rider's plate is unreadable.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_128560336.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "aerial crowd/venue shot (Enduropale du Touquet), no racing riders",
+    "verified": false
+  },
+  {
+    "file": "wm_128735924.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "fire alarm control panel, not a race photo",
+    "verified": false
+  },
+  {
+    "file": "wm_1305739.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "museum vintage Harley-Davidson Baja, no number plate",
+    "verified": false
+  },
+  {
+    "file": "wm_131902924.jpg",
+    "numbers": [
+      "61"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM in the air, white front plate black digits; small image | VERIFIER: agree. Front plate 61 clear; side plate partially covered by the boot.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_132038049.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "portrait of man in suit, no bike",
+    "verified": false
+  },
+  {
+    "file": "wm_134177388.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "49"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "two riders jumping, small and far away under dark sky; left rider's jersey back reads 49(?), yellow bike's side plate too small to read; right KTM side plate shows only an 'RJ' logo | VERIFIER: agree. Riders are tiny in a 1280px frame; left rider's jersey back looks like 49 but is too blurry to confirm, right rider's side plate is hidden by the boot.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_13500083.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "snowboarder in a city, not motocross; no motorcycle or plate",
+    "verified": false
+  },
+  {
+    "file": "wm_137520430.jpg",
+    "numbers": [
+      "32"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Honda parked in paddock; front plate white digits on black 32, blue side plate 32; rider name A. Tonkov on shroud",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_137520432.jpg",
+    "numbers": [
+      "16",
+      "5"
+    ],
+    "uncertain_numbers": [
+      "89"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "paddock, parked bikes, no riders; Kawasaki side plate 16 (also 16 on the stand); left bike front plate 5 white digit on black plus side plate 5; far-right bike side plate 8x partly hidden behind frame, poster says Van Horebeek 89 | VERIFIER: agree. 16 on side plate and stand, 5 on left bike's front and side plates; background bike's side plate shows 8 plus a partly hidden digit (89 on the poster is a banner).",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_137520437.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "portrait of rider in France jersey talking, no bike in focus; poster with 21 in background is not a plate",
+    "verified": false
+  },
+  {
+    "file": "wm_137520441.jpg",
+    "numbers": [
+      "112",
+      "121"
+    ],
+    "uncertain_numbers": [
+      "83",
+      "81"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "bike wash area, bikes on stands/ground, no riders; fallen KTM side plate 112 white with black digits; right KTM side plate 121 blue/yellow (front plate 12x partly hidden by hose); Brazil Yamaha side plate 9x hidden; small background bikes show 83 and 81(?) | VERIFIER: agree. 112 on the fallen KTM's side plate, 121 on the right KTM's side plate (front plate shows 12 plus a partial digit); background Yamaha plates too small to confirm.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_137520593.jpg",
+    "numbers": [
+      "7",
+      "13"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM paddock, no riders; main KTM front plate 7 on USA-flag plate, side plate 7 (Dungey); left KTM side plate 13 white with black digits; right-edge bike USA-flag plate 7 mostly cut off",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_138614981.jpg",
+    "numbers": [
+      "61"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM rider in mud; front plate 61 white with black digits, muddy but readable; side plate hidden by leg",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_138616295.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "84"
+    ],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "rider mid-air seen from behind; 84 only on jersey back, no number plate visible | VERIFIER: agree. Rear view with no plate visible; the jersey back clearly reads 84 but it is not a number plate, so it stays in uncertain_numbers.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_1386172.jpg",
+    "numbers": [
+      "37"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "yellow Suzuki jumping; white front plate black digits 37",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_138664009.jpg",
+    "numbers": [
+      "243"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Honda cornering; front plate 243 white with black digits (angled), side plate 243 very clear (Gajser)",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_139700491.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "podium ceremony, no bikes; podium step numbers 1/2/3 are not plates",
+    "verified": false
+  },
+  {
+    "file": "wm_139701816.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "podium shot, person standing in tent, no bike; 'Sieg 7' on t-shirt is jersey text, not a plate",
+    "verified": false
+  },
+  {
+    "file": "wm_139701858.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "podium shot, person in polo shirt and jeans, no bike",
+    "verified": false
+  },
+  {
+    "file": "wm_139701908.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "podium shot, person in team shirt, no bike",
+    "verified": false
+  },
+  {
+    "file": "wm_139701995.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "podium shot, rider in gear holding trophy and wreath, no bike",
+    "verified": false
+  },
+  {
+    "file": "wm_139933531.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": true,
+    "notes": "enduro riders in mud/water; headlight mask completely covered in mud, no number visible; second rider at right and others behind",
+    "verified": false
+  },
+  {
+    "file": "wm_139934192.jpg",
+    "numbers": [
+      "334"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white front plate, dark blue digits, enduro Husqvarna, slight mud, spectators in background | VERIFIER: agree. Front plate 334 (blue digits on white) clearly legible; side plates not visible; single rider, spectators only in background.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_141423204.jpg",
+    "numbers": [
+      "108"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "108 on white side plate black digits (green Kawasaki, right); left KTM rider's plate not visible | VERIFIER: agree. Kawasaki rider's white side plate reads 108 clearly. Second (KTM) rider at left is prominent enough for multi_rider=true, but his orange front plate is partly covered and blurred (only a single dark digit fragment visible) and the side plate is cut off by the tape/log, so no confident or usable uncertain reading for him.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_142099799.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "camera operator portrait wearing vest with 34, no bike; 34 is vest text not a plate",
+    "verified": false
+  },
+  {
+    "file": "wm_14635752.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "rider portrait in pits/autograph session, no bike visible",
+    "verified": false
+  },
+  {
+    "file": "wm_14642659.jpg",
+    "numbers": [
+      "18"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white side plate black digits 18, supercross stadium, motion blur; front plate only partly visible (8) | VERIFIER: agree. Rear side plate reads 18 clearly; front plate only shows the trailing 8 (leading 1 hidden behind the fork). A second bike in the background is heavily motion-blurred and not prominent, so multi_rider stays false.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_146446303.jpg",
+    "numbers": [
+      "15"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white front plate black digits 15, enduro Husqvarna, bike leaning in turn | VERIFIER: agree. Front headlight plate reads 15 clearly (white digits on black); single rider.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_14697131.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "close-up of MZ ISDT commemorative medal/coin, no bike; years 1963-1969 are not plate numbers",
+    "verified": false
+  },
+  {
+    "file": "wm_152714030.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "parked Yamaha supermoto on a street, no race plate ('600' on side panel is a model badge)",
+    "verified": false
+  },
+  {
+    "file": "wm_15296767.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "rider portrait in jersey next to a van, no bike",
+    "verified": false
+  },
+  {
+    "file": "wm_15341077.jpg",
+    "numbers": [
+      "291"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM in paddock, no rider; white front plate black digits 291, side plate also 291",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15341234.jpg",
+    "numbers": [
+      "111"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM being pressure-washed, no rider; white side plate black digits 111; front plate hidden by hose",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15341402.jpg",
+    "numbers": [
+      "75"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Kawasaki in paddock with mechanic; white front plate black digits 75",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15354629.jpg",
+    "numbers": [
+      "222"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "teal/white front plate dark digits, mud-splattered; single rider on track",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15355124.jpg",
+    "numbers": [
+      "254",
+      "4"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "front rider Honda white plate black digits 254; second rider KTM white plate black digit 4; muddy",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_154770601.jpg",
+    "numbers": [
+      "109",
+      "69"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "green plates white digits: Yamaha 109 (right), KTM 69 (left); distant background riders unreadable",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_154770665.jpg",
+    "numbers": [
+      "321"
+    ],
+    "uncertain_numbers": [
+      "184"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "KTM yellow plate black digits 321 (left); Yamaha red plate white digits reads 18?, cable crosses last digit, likely 184 (right)",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_157286487.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "rider portrait with sunglasses, no bike",
+    "verified": false
+  },
+  {
+    "file": "wm_15847731.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "618",
+      "488",
+      "54",
+      "948",
+      "361"
+    ],
+    "plate_readable": "none",
+    "multi_rider": true,
+    "notes": "beach-race mass start seen from behind; no bike plates visible; listed numbers are rider back bibs (618, 488, 54, 948, 361), not bike plates",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15847801.jpg",
+    "numbers": [
+      "116"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Honda in sand; white front plate black digits 116 with AMV/KENNY text",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15856372.jpg",
+    "numbers": [
+      "222"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "side plate under seat, black digits on white; blue Yamaha Red Bull rider",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15856374.jpg",
+    "numbers": [
+      "222"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "side plate black digits on white, panned shot, slight motion blur",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15856378.jpg",
+    "numbers": [
+      "222"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "front plate white digits on blue, seen from a steep low angle, partly behind fork guard; side plate not visible",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15856387.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "KTM front plate fully covered in mud, no digits visible; side plate hidden",
+    "verified": false
+  },
+  {
+    "file": "wm_15856396.jpg",
+    "numbers": [
+      "25"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "side plate black digits on white, 2 partly behind rider's boot; Honda, front plate hidden | VERIFIER: agree. Only the side plate is visible; the '2' is partly covered by the rider's boot but both digits read as 25. Front plate hidden.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15856442.jpg",
+    "numbers": [
+      "19"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "front plate white italic digits on red, 1 has a large flag; Yamaha",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15863339.jpg",
+    "numbers": [
+      "48",
+      "49",
+      "35",
+      "12",
+      "6"
+    ],
+    "uncertain_numbers": [
+      "191",
+      "19",
+      "56",
+      "29",
+      "66"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "race start, ~12 riders in dust; white plates black digits; 191 and 56 partly hidden/blurred, 29 behind cable, 66 blurred on yellow bike far right; circular '15'-looking sticker is a sponsor logo not a number | VERIFIER: confirmed 48, 49, 35 (side plate; front plate also 3x), 12, 6. Added '19' as an alternate reading for the yellow Suzuki front plate: it reads '19' with a narrow third stroke that may be a '1' or the handguard, so 19 vs 191 is ambiguous. 56 (black rider's Honda, partly behind a helmet), 29 (yellow rider's KTM, second digit partly hidden by a hand) and 66 (yellow Suzuki front-right, second digit unclear) stay uncertain. The circled '15' on two KTM side plates is a class sticker, not a race number. The orange rider's white KTM front plate shows '1?' and is unreadable.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15863478.jpg",
+    "numbers": [
+      "25"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM; front plate black digits on white with mud, side plate black 25 on yellow/orange",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15863549.jpg",
+    "numbers": [
+      "6"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Yamaha; side plate white with black 6 (FRANCE), front plate 6 partly visible",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15863589.jpg",
+    "numbers": [
+      "122"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "front and side plates white with black 122; red Honda, cornering",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15865445.jpg",
+    "numbers": [
+      "12",
+      "3",
+      "17",
+      "9",
+      "62"
+    ],
+    "uncertain_numbers": [
+      "25"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "race start, ~9 riders; white plates black digits; 62 on front and side plate of far-right Kawasaki; 25 partly hidden behind the 3 bike",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15865458.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "136"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "starting gate from above/behind, riders seen from the rear; only one white side plate (136) partly visible at left image edge",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15865470.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "KTM mid-air, side view; side plate shows only sponsor text 'TAL', no race number; front plate edge-on and blank",
+    "verified": false
+  },
+  {
+    "file": "wm_15865475.jpg",
+    "numbers": [
+      "12"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Kawasaki; white front plate and white side plate, black digits 12, both readable | VERIFIER: agree. Front plate and rear side plate both read 12 clearly.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15865488.jpg",
+    "numbers": [
+      "4"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "Kawasaki (France); side plate white with black 4 clear, front plate edge-on unreadable; second rider in background heavily motion-blurred, no number | VERIFIER: agree. Side plate 4 clear (also on helmet); front plate is edge-on and unreadable. Background second rider is motion-blurred, plate illegible, but large enough in frame to count as multi_rider.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15865495.jpg",
+    "numbers": [
+      "23",
+      "83",
+      "47",
+      "29",
+      "71"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "Start-corner pack at Donington; front plates: 23 (white plate, left red/white rider), 83 (blue rider behind), 47 (black plate white digits, yellow/green rider), 29 (black plate white digits, CANADA), 71 (dark plate white digits, right rider); white-suited rider's plate hidden | VERIFIER: agree. Zoomed crops confirm 23 (left red/white KTM rider), 83, 47, 29, 71. The white-gear rider behind 47 has no visible plate.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15865505.jpg",
+    "numbers": [
+      "46"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Honda (Brazil colours); front plate 46 partly covered by lever/mud, side plate 46 clear, white plate black digits | VERIFIER: agree. 46 on both front and side plate.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15870205.jpg",
+    "numbers": [
+      "13"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Great Britain rider, white front plate black 13 with GB flag; mud spots on plate | VERIFIER: agree. Side plate 13 (Great Britain) clear.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15870227.jpg",
+    "numbers": [
+      "35"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM, South Africa rider; white front plate black 35; riders on background banner are printed graphics | VERIFIER: agree. Front plate 35 clear.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15870341.jpg",
+    "numbers": [
+      "14"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM, Great Britain rider; front plate mud-covered/blurred and unreadable, white side plate reads 14 (some motion blur) | VERIFIER: agree on 14. Front plate is heavily mud-covered (14 discernible); rear side plate reads 14 at a steep angle and confirms it. OCR may find this one harder than 'clear' suggests.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15870425.jpg",
+    "numbers": [
+      "33"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Honda, Team Estonia; white front plate black 33, mid-air in front of Red Bull banner | VERIFIER: agree. Front plate 33 clear; side plate partially visible.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15870534.jpg",
+    "numbers": [
+      "26"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM, Team Deutschland; dark front plate white 26, some mud | VERIFIER: agree. Front plate 26 clear.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15870570.jpg",
+    "numbers": [
+      "113"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Yamaha, New Zealand; white front plate black 113 (first digit partly mud-covered), blue side plate also reads 113 | VERIFIER: agree. Front plate 113 clear; side plate shows 113 with the leading digit partly cut off by the rider's leg.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_15870609.jpg",
+    "numbers": [
+      "15"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM, Great Britain rider; white front plate black 15 with mud | VERIFIER: agree. Front plate 15 clear (muddy but legible).",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_16055008.jpg",
+    "numbers": [
+      "11"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "yellow Suzuki side plate, black digits 11; front plate not visible (side view) | VERIFIER: agree. Side plate 11 is clearly legible.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_16055030.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "11"
+    ],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "rear view, no number plate visible; jersey back reads 11 (Steve Ramon, same rider as wm_16055008) | VERIFIER: agree. Rear view; 11 appears only on the jersey back (Steve Ramon), no number plate visible.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_16055108.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "12",
+      "127"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "blue TM side plate, white stylized digits 12, slight motion blur; jersey back also shows 12 | VERIFIER: downgraded from confident 12. On the blue TM side plate the white digits read '12' followed by a third slanted glyph that looks like a '7' (or possibly a stylised outline/shadow); the jersey back also shows a possible third digit at its right edge. Motion blur and angle prevent a confident read, so candidates 12 / 127 go to uncertain.",
+    "verified": true,
+    "changed_by_verifier": true
+  },
+  {
+    "file": "wm_16055167.jpg",
+    "numbers": [
+      "25"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white Honda side plate, black 25; red front plate seen edge-on, unreadable; panning motion blur | VERIFIER: agree. Side plate 25 clear; front plate unreadable.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_16057096.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "wide track/crowd shot, single distant KTM rider, plate too small to read",
+    "verified": false
+  },
+  {
+    "file": "wm_16057187.jpg",
+    "numbers": [
+      "123",
+      "940",
+      "453",
+      "38",
+      "128",
+      "417"
+    ],
+    "uncertain_numbers": [
+      "198",
+      "12",
+      "64",
+      "54",
+      "130"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "supercross start, ~12 riders, white plates black digits; 198 last digit partly hidden; 12 partly hidden (may have 3rd digit); 64 motion-blurred; 34 (or 54) partly hidden behind rider; 130 = 13x with last digit hidden | VERIFIER: confident set confirmed (123 front+side, 940, 453, 38, 128, 417 front+side). Changed uncertain '34' to '54': the partially occluded front plate of the blue rider behind #198 shows a flat-topped digit with a left vertical stroke, consistent with 5 rather than 3. 198 (last digit occluded by brake line/glove), 12 (plate cut off on right), 64 (motion blur) and 130 (third digit partly hidden) remain uncertain.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_16057203.jpg",
+    "numbers": [
+      "611"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "black side plate and front plate with white/pink 611, night indoor, flash | VERIFIER: agree. 611 on both side plate and front plate.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_163236624.jpg",
+    "numbers": [
+      "2",
+      "4"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "team celebration photo; two parked muddy Sherco bikes with plates 2 (front and side) and 4 (front); no riders on the bikes; night flash | VERIFIER: agree. Team photo, two Sherco bikes with front plates 2 and 4 (left bike also has side plate 2); nobody riding.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_164301828.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "adventure touring bike parked on rocks with road license plate only, no race plate; two hikers in background",
+    "verified": false
+  },
+  {
+    "file": "wm_168444563.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "26"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "distant Husqvarna rider, white side plate visible but too small to read; likely same #26 rider as wm_168444664 | VERIFIER: agree. Distant rider, side plate digits blurred; same bike/rider/track as wm_168444664 (#26), so 26 is a reasonable uncertain candidate.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_168444664.jpg",
+    "numbers": [
+      "26"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white Husqvarna side plate, black 26; front plate 26 partly visible; low-res upscaled image | VERIFIER: agree. Side plate 26 clear; front plate partially shows 2/6.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_168444971.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "distant rider on red bike jumping, front plate visible but too small/blurred to read (2-3 digits, first possibly 7) | VERIFIER: agree. Distant red bike, front plate shows 2-3 digits but they are not decipherable even after enhancement.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_16968654.jpg",
+    "numbers": [
+      "21",
+      "26"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "night supercross; 21 black digits on white side plate (front plate only partly visible); background green bike side plate 26 in white digits, motion blur | VERIFIER: Agree. Yamaha side plate '21' clear; front plate shows '2' with second digit hidden by the fork. '26' is the side plate of the Kawasaki behind; at 10x zoom the shape after '26' is a reflection highlight, not a third digit.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_16968656.jpg",
+    "numbers": [
+      "72"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "72 on front plate (white on dark) and side plate (black on white); background yellow Suzuki rider blurred, plate unreadable | VERIFIER: Agree. '72' on front and side plates of the Yamaha; the yellow Suzuki rider behind is motion-blurred with no legible plate.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_16968897.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "T74"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "static vintage display bike (Cheney BSA); yellow oval plates blank; paper exhibit card 'T74' (Cavalcade 2010) taped over front plate - exhibit number, not a race number | VERIFIER: Agree with keeping 'T74' uncertain. The text is fully legible but it is a 'Cavalcade 2010' show-exhibit card hung on a static display bike (no rider); the bike's actual yellow number plates are blank, so it is not a race plate number.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_17162360.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "1973 race flyer taped to a door; no real rider (printed poster photo shows a bike number, excluded)",
+    "verified": false
+  },
+  {
+    "file": "wm_176280965.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": true,
+    "notes": "wide track shot with 4 small riders; nearest white bike has a front plate but far too small to read | VERIFIER: Changed plate_readable partial -> none. Four riders are visible but each is only ~60 px tall at 1280x960; even at 6x zoom with contrast enhancement no digit is legible on any front plate (white plate on the leading rider is a blank blob). Nothing for OCR to read.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_17809666.jpg",
+    "numbers": [
+      "112"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "road/rally-style bike seen from behind; '112' is a number card on the rider's back, not a bike plate; registration plate 5854 excluded | VERIFIER: Moved '112' from uncertain to numbers and set plate_readable clear. At zoom the number panel on the rider's back reads '112' unambiguously (rally-style back number, not a bike-mounted plate; flag if the pipeline only targets bike plates). The bike's rear plate '5854' is a road registration plate and must be ignored.",
+    "verified": true,
+    "changed_by_verifier": true
+  },
+  {
+    "file": "wm_182331538.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "1"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "B&W enduro in mud; muddy side plate shows a single dark digit that looks like 1 (possibly 4); small background rider plate unreadable | VERIFIER: Agree. Mud-covered side plate shows one dark glyph that reads most plausibly as '1' (flag at top, straight stem); more digits may be hidden under mud to its left. Front plate and the background rider's plate are unreadable.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_184873213.jpg",
+    "numbers": [
+      "4"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "B&W vintage scramble; dark 4 on light round front plate, matches rider bib 4; right rider bib partial '3' with plate hidden; third rider cut off at left edge | VERIFIER: Agree. '4' on both the rider's bib and the round front plate. The rider cut off at the right edge shows only a fragment of a bib digit that cannot be read.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_18698634.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "sunset silhouette of jumping rider; plate not visible",
+    "verified": false
+  },
+  {
+    "file": "wm_187693768.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "portrait of rider in jersey at podium/backdrop, no bike",
+    "verified": false
+  },
+  {
+    "file": "wm_193558127.jpg",
+    "numbers": [
+      "228"
+    ],
+    "uncertain_numbers": [
+      "233",
+      "236",
+      "220",
+      "232"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "enduro start; lead KTM 228 white digits on dark front plate, also on side plate; background plates small and dusty: blue bike ~233, red bike ~236, far-right bike ~220, Husqvarna plate unreadable | VERIFIER: Added '232' to uncertain: the yellow-helmet KTM rider's front plate (left of the pack) reads as '232' or possibly '212' at 10x. '228' confirmed on front plate and side plate of the leading rider; '233' (blue plate) and '236' (red/yellow plate) are plausible but blurred; far-right rider reads '22?' consistent with '220'.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_198553674.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "parked red road motorcycle in a garden, no number plate",
+    "verified": false
+  },
+  {
+    "file": "wm_2186609.jpg",
+    "numbers": [
+      "7"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white front plate, black 7 (Kawasaki); side plate partly hidden by boot; only a wheel of a second bike at right edge | VERIFIER: agree. Front plate reads 7 clearly; side plate partially visible, consistent with 7. Only a tire fragment of another bike at the far right edge, not prominent.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_2186643.jpg",
+    "numbers": [
+      "4"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white plate, red 4 on both front and side plate (Suzuki) | VERIFIER: agree. Both front plate and red side plate read 4.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_22027999.jpg",
+    "numbers": [
+      "77"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "black front plate, white 77, muddy with a cable across it; confirmed on rotated zoom crop (Husqvarna) | VERIFIER: agree. Front plate reads 77; second 7 slightly crossed by handlebar/cable but unambiguous.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_22028106.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "front plate completely caked in mud, digits unreadable; a second bike is cropped at the far left edge | VERIFIER: agree. Front plate fully visible but caked in mud; only faint digit strokes visible, nothing legible even with contrast enhancement.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_22028674.jpg",
+    "numbers": [
+      "51",
+      "37",
+      "17"
+    ],
+    "uncertain_numbers": [
+      "105",
+      "92"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "5 riders: 51 yellow plate black digits (mid-air), 37 black plate white digits, 17 white plate black digits (bottom right, plate partly cut by frame); two distant airborne riders read as 10x (maybe 105) and 92x, too small/blurry to confirm | VERIFIER: agree. 51 (yellow bike, front and side), 37 (right), 17 (bottom right) all clear. Top-left airborne rider reads 10 plus an obscured third digit (looks like 5); second airborne rider shows 92 on side plate and front plate but blurred/partly obscured, so both kept uncertain. Five riders visible.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_22999484.jpg",
+    "numbers": [
+      "100"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "green front plate, white 100; side plate also 100 (Kawasaki, dust roost) | VERIFIER: agree. Front plate 100 (third digit clipped by rider), side plate 100 fully visible.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_22999941.jpg",
+    "numbers": [
+      "100"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white front plate, black 100 (Kawasaki) | VERIFIER: agree. Front plate 100 clear.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_23000417.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "100"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "backlit silhouette against the sun; side plate digits only faintly discernible as 100 | VERIFIER: agree. Backlit silhouette; with autocontrast the side panel shows 100 faintly. Same rider/bike as the other 100 photos, but not legible without enhancement, so stays uncertain.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_23000642.jpg",
+    "numbers": [
+      "100"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white plates, black 100 on front (partly behind fender/fork) and on side plate (Kawasaki wheelie) | VERIFIER: agree. Front plate 100 (motion blurred but readable), side plate 100 clear.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_23000701.jpg",
+    "numbers": [
+      "100"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white side plate, black 100; front plate not visible (wheelie, side view) | VERIFIER: agree. Side plate 100 clear.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_23077738.jpg",
+    "numbers": [
+      "6",
+      "9"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "3 riders on blue Yamahas: blue front plates with white 6 (left) and 9 (middle, partly behind fork); right/foreground rider's plate faces away, no number visible | VERIFIER: agree. Left rider front plate 6, middle rider front plate 9; foreground rider's plate not visible (fork seen side-on). Three riders.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_27104754.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "rear view of airborne rider; side plates hidden behind legs/boots, only glyph fragments visible, low resolution | VERIFIER: agree. Rear view; side plate hidden by rider's leg, only a white fragment visible. A small fork-guard sticker shows one blurred character (5/6/E-like) but it is not a legible plate number.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_27104758.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "3",
+      "33"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "green Kawasaki mid-air seen from behind; side plate mostly hidden by boot, low-res, only a partial digit visible; front plate not visible | VERIFIER: agree. Only the side panel is visible (rider seen from behind/side, in the air); one stylized '3'-like glyph is readable and the rest of the panel is hidden behind the rider's boot, so no confident read.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_2799721.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "blue Yamaha, blank white front and side plates, no number printed",
+    "verified": false
+  },
+  {
+    "file": "wm_2927857.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "vintage Cagiva rider standing on bike celebrating; no plate visible (jersey shows part of a 2, not a plate)",
+    "verified": false
+  },
+  {
+    "file": "wm_29458302.jpg",
+    "numbers": [
+      "33",
+      "17"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "BMX bicycles, not motorcycles; yellow/white front plates with black digits: left rider 33, right rider 17 | VERIFIER: agree. Both front plates are clearly '33' and '17'. Note this is BMX (bicycles), not motocross; 'USA' on the jersey is text, not a plate.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_31872444.jpg",
+    "numbers": [
+      "369"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM mid-air; white front plate and white side plate both read 369, black digits | VERIFIER: agree. '369' on the front plate and on the side panel.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_31872445.jpg",
+    "numbers": [
+      "11"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "small distant rider; blue front plate with white digits 11, confirmed on upscaled crop | VERIFIER: agree. Front plate reads '11'; rider is small in frame but the digits are unambiguous on zoom.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_31872446.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "9",
+      "3"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "Yamaha mid-air; front plate blank white with sponsor text only; side plate hidden by boot, only a fragment of one digit visible | VERIFIER: agree. The front plate is blank (no number printed, only a Yamaha logo/sponsor text); the only digit is a stylized outlined glyph on the side panel, mostly hidden by the boot, plausibly '9' or '3'.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_3392387.jpg",
+    "numbers": [
+      "104"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "vintage yellow Suzuki; yellow side plate black digits 104; front plate partly hidden showing 10..; a blurred rider far in background | VERIFIER: agree. Side plate clearly '104'; the '10' on the helmet is helmet decoration, not a plate. Background riders are far away and blurred.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_3473234.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "vintage racing car with crowd, no motorcycle",
+    "verified": false
+  },
+  {
+    "file": "wm_3801822.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "KTM enduro-style bike with orange headlight mask, no number visible; side plate hidden; second rider tiny in background",
+    "verified": false
+  },
+  {
+    "file": "wm_3801837.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "Suzuki mid-air; white front plate carries sponsor stickers only, no number; side plate hidden by leg",
+    "verified": false
+  },
+  {
+    "file": "wm_3801842.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "10"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "Yamaha small in frame; front plate blank white; white side plate shows a 0 with preceding digit partly hidden by knee; second rider tiny in background | VERIFIER: agree. Front plate shows a clear '0' with a probable '1' before it, partially covered by the rider's hand/lever; could be '10' or the tail of a longer number. A second rider is visible far in the background but is tiny, so multi_rider stays false.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_3801845.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "KTM enduro/street-legal bike seen from behind mid-jump; only a road license plate and tail light, no race number plate visible. A second rider is cut off at the right edge.",
+    "verified": false
+  },
+  {
+    "file": "wm_3801850.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "192",
+      "38"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "Yellow Suzuki, rider in blue jersey, motion blur and small in frame. White side plate under seat partly hidden by rider's leg (looks like 38 or 58, could have a hidden third digit); white number on radiator shroud/front area reads roughly 192 but too blurry to confirm.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_4077646.jpg",
+    "numbers": [
+      "89"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Paddock shot, KTM on stand, black side plate with white 89 clearly readable; two other KTMs in background with no readable plate. No riders.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_4077713.jpg",
+    "numbers": [
+      "19"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Paddock shot, Yamaha on lift stand; white front plate with 19 and black side plate with 19, both clear. Banner in background also shows 19 (excluded). No rider.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_41166946.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "Riders in team shirts talking with a sailor on a ship deck; no motorcycles or plates.",
+    "verified": false
+  },
+  {
+    "file": "wm_41166951.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "Autograph signing session indoors; no motorcycles or plates.",
+    "verified": false
+  },
+  {
+    "file": "wm_41747319.jpg",
+    "numbers": [
+      "348"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM mid-jump; white front plate and white side plate both show 348 in black, clearly readable.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_42549108.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "Cyclocross bicycle rider carrying his bike; not a motorcycle, no number plate.",
+    "verified": false
+  },
+  {
+    "file": "wm_4354393.jpg",
+    "numbers": [
+      "23",
+      "104"
+    ],
+    "uncertain_numbers": [
+      "222"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "Muddy race with many riders. Center KTM has 23 on front and side plates (white plate, black digits); green Kawasaki has 104 on black side plate. Rider at right edge has 222 on jersey back with side plate mostly hidden by exhaust/leg. Several distant riders too small to read.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_4506757.jpg",
+    "numbers": [
+      "222"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Yamaha Red Bull rider; white side plate with black 222 clearly readable, front plate 222 partly hidden behind handlebars.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_4514629.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "7"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "Vintage 1970s yellow Yamaha, old film scan. Small white front plate behind the fork shows a black 7 but the plate is partly hidden by the fender so a further digit cannot be ruled out; yellow side panel shows no number.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_4636729.jpg",
+    "numbers": [
+      "16"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM mid-jump against sky; white front plate with black 16 and white side plate with 16, both clearly readable.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_4636805.jpg",
+    "numbers": [
+      "7"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM, Red Bull rider; white front plate with black 7, side plate also 7 | VERIFIER: agree. Front plate and side plate both read 7 (KTM, Red Bull gear). Single rider.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_4636884.jpg",
+    "numbers": [
+      "23"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Suzuki in the air; yellow front plate black 23, side plate 23 | VERIFIER: agree. Front plate 23 clearly legible, side plate also 23 (yellow Suzuki, mid-air). Single rider.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_4636915.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "108",
+      "8"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "KTM Sarholz bike jumping; white side plate shows '..08' with the leading digit hidden by the rider's leg, likely 108; front plate not visible | VERIFIER: agree. Side plate shows only '08', left portion hidden by the rider's boot; jersey back shows '10' with the third digit hidden under the arm. Together 108 is most likely but not fully confirmed by any single readable plate; 8 remains possible if the plate is just '08'.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_4636945.jpg",
+    "numbers": [
+      "2"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM Red Bull rider cresting jump; orange/red front plate with white 2, small in frame | VERIFIER: agree. Orange/red front plate with white 2 clearly legible. Single rider.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_4636979.jpg",
+    "numbers": [
+      "2"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM Red Bull rider jumping; dark side plate with white 2 (the '15' on pants is a brand logo, not a plate) | VERIFIER: agree. Side plate reads 2 clearly. The round '15' patch on the sleeve is a gear/sponsor patch, not a plate number; ignored.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_4637007.jpg",
+    "numbers": [
+      "25"
+    ],
+    "uncertain_numbers": [
+      "13"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "Suzuki on left: yellow side plate blue 25 clear; second rider on right (Kawasaki, Monster gear) has a muddy grey front plate, looks like 13 but not confident | VERIFIER: agree. Left rider (yellow Suzuki) side plate 25 is clear. Right rider (Yamaha/Monster) front plate is mud-covered: an italic '1' is visible, second digit is ambiguous (13 plausible, cannot confirm). Two prominent riders.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_4637057.jpg",
+    "numbers": [
+      "108"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "Rider seen from behind; jersey back reads 108 but side plate is at a steep angle with no readable digits | VERIFIER: changed. The rider's race number 108 is printed large and fully legible on the jersey back (above the 'SPORT' sponsor), so it is not uncertain — moved from uncertain_numbers to numbers. However no plate digit is legible: the bike's side plate area is entirely covered by the rider's leg/boot and only sponsor stickers are visible, so plate_readable set to 'none' (was 'partial'). If ground truth must be plate-derived only, demote 108 back to uncertain_numbers.",
+    "verified": true,
+    "changed_by_verifier": true
+  },
+  {
+    "file": "wm_4637101.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "108",
+      "8"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "KTM Sarholz bike jumping; white side plate shows '..08' with the leading digit hidden by the boot, likely 108; front plate not visible | VERIFIER: changed (minor). Same rider/bike as wm_4636915 (SARHOLZ KTM, black/white gear). Side plate shows '08' with the left part hidden by the boot; a dark sliver under the boot edge suggests a preceding digit, making 108 most likely. Added '8' as the alternate reading for consistency with wm_4636915, since only '08' is actually legible.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_4637144.jpg",
+    "numbers": [
+      "19"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Yamaha jumping over Red Bull arch; dark side plate with white 19 | VERIFIER: agree. Side plate 19 clearly legible on the Yamaha; front plate is too blurred to read but not needed. Single rider.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_46465475.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "Photo of skis on snow, no motorcycle",
+    "verified": false
+  },
+  {
+    "file": "wm_46465544.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "Photo of skis on snow, no motorcycle",
+    "verified": false
+  },
+  {
+    "file": "wm_46466199.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "Photo of skis on snow, no motorcycle",
+    "verified": false
+  },
+  {
+    "file": "wm_46466217.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "not motocross; pairs of alpine skis on snow",
+    "verified": false
+  },
+  {
+    "file": "wm_46466246.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "not motocross; alpine skis on snow",
+    "verified": false
+  },
+  {
+    "file": "wm_46497544.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "11"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "vintage 1970s film photo, yellow bike/rider; front plate visible but number not legible | VERIFIER: agree no confident read. Yellow front plate sits between handlebars and fender; at high zoom two faint dark vertical strokes are visible on it, consistent with \"11\" but far too low-res/faded (1970s slide scan) to confirm, so added only as an uncertain reading.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_46497549.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "69"
+    ],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "vintage panning shot, rider seen from behind; 69 is on jersey back (DE COSTER), no number plate visible | VERIFIER: agree. \"69\" (with name DE COSTER) is printed on the jersey back and on the helmet side, not on a bike number plate; the bike itself is motion-blurred and no plate is readable. Kept 69 as uncertain since it is the rider number but not a plate read.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_48641202.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "static display, men posing with vintage Montesa; blank white plate with signature; 75 on adjacent Derbi is model name",
+    "verified": false
+  },
+  {
+    "file": "wm_48641208.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "static display, men sitting on vintage bikes; blank white plate, no numbers",
+    "verified": false
+  },
+  {
+    "file": "wm_51004351.jpg",
+    "numbers": [
+      "3"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "black-and-white vintage CZ jump; side plate under seat, white digit 3 on dark plate, partly cut off by rider leg",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_52171744.jpg",
+    "numbers": [
+      "21"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Yamaha in air; white front plate, black digits 21, cable across plate",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_55427015.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "not motocross; X Games ski/snowboard jump venue",
+    "verified": false
+  },
+  {
+    "file": "wm_55531745.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "autograph table, no bikes",
+    "verified": false
+  },
+  {
+    "file": "wm_56963606.jpg",
+    "numbers": [
+      "91",
+      "2"
+    ],
+    "uncertain_numbers": [
+      "222",
+      "8",
+      "55",
+      "44"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "start line, many bikes overlapping; 91 black plate white digits (LOCKETT), 2 white plate black digit (LOCKETT); 22x muddy white plate third digit hidden; 2x green digits, 8, 55, 44 partially hidden behind other bikes | VERIFIER: removed \"21\" from uncertain_numbers. The green-outlined plate on the 4th bike (name JASON ...) reads as a single \"2\" - the black number panel ends in a white border right after the digit and no second digit is visible, so it duplicates the \"2\" already in numbers (Lockett plate). Confirmed 91 and 2 clear. First bike's plate reads \"22?\" with the third digit occluded by the throttle cable/fork clamp (222 plausible, kept uncertain). 8, 55 and 44 are partially occluded by neighbouring plates, kept uncertain. Six riders on the gate: multi_rider true.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_5761254.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": true,
+    "notes": "indoor supercross, three riders airborne but small and blurred, plates unreadable",
+    "verified": false
+  },
+  {
+    "file": "wm_57619078.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": true,
+    "notes": "row of ~9 enduro riders stopped listening to an instructor; no number plates visible/readable on any bike",
+    "verified": false
+  },
+  {
+    "file": "wm_57700843.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "team group photo on grass in Fox jerseys, no motorcycles in frame",
+    "verified": false
+  },
+  {
+    "file": "wm_59030012.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "single rider mid-jump on Husqvarna; side panel/rear fender caked in mud, only 'CSM Racing Team' sponsor visible, no digits legible",
+    "verified": false
+  },
+  {
+    "file": "wm_60085757.jpg",
+    "numbers": [
+      "1",
+      "108"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "Honda: white front plate with black '1'; kid on KTM 50: side plate '108' in red outlined digits, front plate shows '10' with third digit behind rider's arm; a third rider far in background is too small to read",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_61777883.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "KTM display bike in a dealership showroom with two men; blank plates, no race number",
+    "verified": false
+  },
+  {
+    "file": "wm_64908378.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "night silhouette of a rider on a yellow bike in front of pyrotechnics; plate not visible",
+    "verified": false
+  },
+  {
+    "file": "wm_65398358.jpg",
+    "numbers": [
+      "31",
+      "11"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "vintage B&W; main rider dark oval front plate with white '31' (also '31' on side plate); rider at left edge has white '11' on dark oval front plate",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_65398369.jpg",
+    "numbers": [
+      "33"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "vintage B&W; white front plate with dark '33', large crowd behind",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_65398379.jpg",
+    "numbers": [
+      "31"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "vintage B&W portrait; dark front plate with white '31'; side plate partly visible showing a '3'; only a sliver of a second bike at left edge",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_65398398.jpg",
+    "numbers": [
+      "23"
+    ],
+    "uncertain_numbers": [
+      "27",
+      "6"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "vintage B&W; main rider has white '23' on front plate and rear side plate; rider at left has rear plates partly hidden by his leg, fragments read like '27' and a '6' — not confidently readable",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_65398406.jpg",
+    "numbers": [
+      "21",
+      "33"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "vintage B&W; leading rider dark front plate with white '21'; rider behind white '33'",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_65587514.jpg",
+    "numbers": [
+      "22",
+      "H8",
+      "H2",
+      "H1"
+    ],
+    "uncertain_numbers": [
+      "H20"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "vintage B&W sidecar-motocross start; '22' (front plate and on sidecar body), 'H8', 'H2' (front plate and sidecar of one outfit; prefix letter hand-painted, reads H consistent with H8/H1 but could pass for N), 'H1' on sidecar at right edge; letter prefixes are printed on the plates; a couple more plates in the pack are hidden behind riders | VERIFIER: confirmed 22 (front plate and sidecar body), H8, H2 (white shield plate on the sidecar of the middle outfit) and H1 (far-right sidecar). Added uncertain H20: the separate outfit to the right of the H2 sidecar has a front plate reading 'H2' followed by a partially obscured round digit, most likely '0' (right side clipped by a rider's arm), so it is probably H20 rather than a duplicate H2. A further plate between 22 and H8 is almost fully hidden (only a partial glyph resembling a '5' is visible) and was not labeled. Letters are 'H' (sidecar class prefix), not 'N'.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_65587517.jpg",
+    "numbers": [
+      "21",
+      "115",
+      "44",
+      "26",
+      "88",
+      "69"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "vintage b/w start; white oval front plates dark digits; 69 partly behind rider 21 but legible; one plate cut off at right edge unreadable",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_65587522.jpg",
+    "numbers": [
+      "94",
+      "115",
+      "44",
+      "98",
+      "26"
+    ],
+    "uncertain_numbers": [
+      "128",
+      "28"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "vintage b/w start; 94 on dark square plate light digits; plate behind 94 reads 12x (third digit hidden, likely 128); plate right of 94 reads 28 or 26; 26 rider at right edge fully legible",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_6616446.jpg",
+    "numbers": [
+      "114"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "BMX bicycle not motorcycle; yellow plate black digits 114; second rider only arm at right edge",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_66436330.jpg",
+    "numbers": [
+      "3",
+      "34",
+      "25",
+      "17",
+      "4",
+      "53",
+      "44",
+      "6"
+    ],
+    "uncertain_numbers": [
+      "11",
+      "41",
+      "8",
+      "9",
+      "10",
+      "40",
+      "37"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "vintage b/w start, riders wear white bibs plus round front plates; 3/34/25/17/53 on both bib and plate; 10 and 44 read from bibs (44 rider's plate looks like 11 or 41); bib-6 rider's front plate reads as 4; rider with bib 8 has plate looking like 8/9; 4 plate rider behind 17 | VERIFIER: moved 10 to uncertain: the first digit of that bib is mostly hidden behind the rider's arm (10 most likely, 40 possible). Added 37 as uncertain: bib of the rider directly behind 44 reads 3 + partly occluded 7. Kept 44 in numbers from the clearly readable bib; note the front plate of that bike reads more like 11/41 (already in uncertain). Rider with bib 6 carries a plate reading 4; plate under bib 8 reads more like 9 (kept both uncertain as the first labeler did).",
+    "verified": true,
+    "changed_by_verifier": true
+  },
+  {
+    "file": "wm_66436339.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "21",
+      "94",
+      "91",
+      "24"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "single rider jumping; front plate mostly hidden behind fender, only leading 2 visible; bib reads 94 or 91; likely same rider as wm_66436354 (plate 21) | VERIFIER: agree with the original reading; added 24. The bib is folded at the bottom so the first digit reads as 9 or 2 and the second as 1 or 4; the front plate shows only a partial 2. Same rider/bike as wm_66436354 where the plate clearly reads 21.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_66436346.jpg",
+    "numbers": [
+      "16",
+      "42",
+      "37"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "16 jumping in foreground (mud-speckled round plate); 42 and 37 are small background riders, both plates legible; 37 also on bib",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_66436354.jpg",
+    "numbers": [
+      "21"
+    ],
+    "uncertain_numbers": [
+      "24",
+      "94"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "single rider jumping; round front plate 21 clear; bib reads 24 or 94 (differs from plate)",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_66436366.jpg",
+    "numbers": [
+      "24",
+      "3",
+      "4",
+      "21",
+      "26",
+      "52",
+      "11",
+      "37",
+      "6"
+    ],
+    "uncertain_numbers": [
+      "35",
+      "55"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "vintage b/w start, bibs plus round plates; 24/4/21/26/52 on bib and plate; 3 on plate; 11, 37, 6 read from bibs only (plates hidden; bib-6 rider's plate looks like 4); plate right of 3 reads 35 or 55",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_66748882.jpg",
+    "numbers": [
+      "117",
+      "78",
+      "63",
+      "20",
+      "43",
+      "19",
+      "22"
+    ],
+    "uncertain_numbers": [
+      "10"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "vintage b/w start; 117/78/63/20 front plates (20 dark plate light digits); 43, 19, 22 are side plates on partly hidden bikes; 19 also on helmet | VERIFIER: added 10 as uncertain: a white '10' is visible on the fender/plate holder directly above the red '20' plate of the far-right bike (likely an older or secondary plate); OCR may pick it up. All other numbers confirmed.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_66748894.jpg",
+    "numbers": [
+      "63"
+    ],
+    "uncertain_numbers": [
+      "7"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "63 dark round plate light digits; second rider alongside, front plate hidden, side plate shows leading 7 rest hidden",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_6717575.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "not a motocross photo: house with fence and street, no motorcycles",
+    "verified": false
+  },
+  {
+    "file": "wm_67195706.jpg",
+    "numbers": [
+      "33",
+      "34",
+      "6"
+    ],
+    "uncertain_numbers": [
+      "14"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "sand track; 33 and 34 white plates dark digits, 6 dark plate light digit; distant background rider plate blurry, looks like 14",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_6723470.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "no motorcycle; street photo of a building",
+    "verified": false
+  },
+  {
+    "file": "wm_67317799.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "31",
+      "37"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "B&W vintage; front plate shows '3' with second digit hidden behind fender; jersey bib suggests 31 (or 37) | VERIFIER: agree. Front plate shows a clear '3' with the second digit hidden behind the front fender/fork; the jersey bib shows two glyphs, '3' followed by a '1' or '7' distorted by cloth folds. Number is two digits, so '3' alone is not a candidate.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_67685392.jpg",
+    "numbers": [
+      "5"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "B&W; light round front plate with dark '5'; Camel Suzuki jersey also 5 | VERIFIER: agree. '5' on the front plate and on the jersey bib; single rider mid-air.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_67685440.jpg",
+    "numbers": [
+      "39"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "B&W; 39 readable on lead rider's jersey only, front plate faces away/blank; second rider in dust, plate unreadable | VERIFIER: corrected. '39' is fully legible on the lead rider's jersey bib (Camel jersey), so it moves from uncertain to confident. The bike's own front plate is a blank white oval with no number, hence plate_readable stays partial. Second rider behind in the dust cloud has no readable number.",
+    "verified": true,
+    "changed_by_verifier": true
+  },
+  {
+    "file": "wm_67685486.jpg",
+    "numbers": [
+      "5"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "B&W; light front plate with dark '5'; Camel Suzuki jersey also 5 | VERIFIER: agree. '5' on the front plate and jersey bib; single rider.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_68281532.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "indoor arena wide shot; riders tiny, no plate readable",
+    "verified": false
+  },
+  {
+    "file": "wm_68284359.jpg",
+    "numbers": [
+      "33",
+      "21"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "B&W; lead rider light front plate '33'; rear rider light front plate '21' | VERIFIER: agree. Lead rider front plate '33' very clear; trailing rider front plate '21' clearly legible at zoom.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_68284375.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "B&W; crashed rider off the bike, front plate hidden; bib appears to read 11 but not on a plate",
+    "verified": false
+  },
+  {
+    "file": "wm_6982876.jpg",
+    "numbers": [
+      "99"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "static display Kawasaki on stand, no rider; white plates black '99' front and side | VERIFIER: agree. Showroom Kawasaki on a stand, no rider; '99' on both the front plate and the side plate. Background posters show bikes but no legible numbers.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_69850451.jpg",
+    "numbers": [
+      "42"
+    ],
+    "uncertain_numbers": [
+      "29"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "Honda in foreground (rider out of frame) white side plate '42', 4 partly behind muffler; Kawasaki side plate '29' with likely third digit hidden by boot/mud, front plate mud-covered | VERIFIER: agree. Foreground Honda rear side panel reads '42' (the '2' sits against the panel vents, before the frame edge, so no further digit is expected). The Kawasaki rider's side plate shows '29' followed by a third glyph mostly hidden by the boot, so the full number may be three digits (29x); '29' stays uncertain.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_70862724.jpg",
+    "numbers": [
+      "79"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "paddock photo, people standing not on bikes; round white side plate '79' on parked bike in background, edge slightly covered by sleeve | VERIFIER: agree. Round side plate on the background bike reads '79'; only the plate rim is behind the rider's arm and the digits are centered, so no hidden leading digit. The two riders are standing, not on bikes, so multi_rider is false.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_71138942.jpg",
+    "numbers": [
+      "121",
+      "104"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "green enduro front plates white digits: 121 (left bike) and 104 (right bike, also on side plate) | VERIFIER: agree. '121' on the left bike's front plate; '104' on the right bike's front plate and side plate. Two riders seated on bikes.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_71138993.jpg",
+    "numbers": [
+      "310"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "green side plate white digits 310; wheelie so front plate not visible; rear road registration plate present (not a race number)",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_71314288.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "rider cropped at top; side panel carries sponsor text (Amerio Moto) only, no race number visible",
+    "verified": false
+  },
+  {
+    "file": "wm_71314291.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "yellow side plate blank (no number printed); front plate hidden by riding angle; heavy mud spray",
+    "verified": false
+  },
+  {
+    "file": "wm_71468992.jpg",
+    "numbers": [
+      "93"
+    ],
+    "uncertain_numbers": [
+      "78",
+      "79"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "indoor track; left rider white front plate black digits 93; right rider white front plate reads 78 or 79 (low resolution); two distant riders unreadable",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_71468998.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "front plate completely mud-covered, only revo sticker visible; no side plate in view",
+    "verified": false
+  },
+  {
+    "file": "wm_71469000.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "911"
+    ],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "rear/roost view, no plate visible; 911 read from jersey back only, not from a plate",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_71469001.jpg",
+    "numbers": [
+      "1"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "vintage Honda; yellow front plate with black 1, paint worn/chipped; jersey also shows 1",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_71469005.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "172",
+      "55"
+    ],
+    "plate_readable": "none",
+    "multi_rider": true,
+    "notes": "two riders from behind; 172 and 55 read from jersey backs only; side plates not readable (roost, angle)",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_71469011.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "99"
+    ],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "rider from behind mid-jump; 99 on jersey back only, no plate visible",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_72446111.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "panning shot with heavy motion blur; front and side plates present but no digits discernible",
+    "verified": false
+  },
+  {
+    "file": "wm_72446116.jpg",
+    "numbers": [
+      "158",
+      "87"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "three riders; left rider 158 and middle rider 87 on teal plates with yellow digits; right (nearest) rider front plate fully mud-covered",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_72446139.jpg",
+    "numbers": [
+      "178"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "green side plate yellow digits 178; front plate shows same number partly hidden behind fork/cables",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_72446160.jpg",
+    "numbers": [
+      "118"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM jumping; white side plate with yellow-green digits 118; front plate seen edge-on, unreadable",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_72446163.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "yellow Suzuki in heavy dust; front plate completely mud-covered, side plate obscured by dust and leg, no digits readable",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_72446164.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "two riders seen from behind (orange KTM, blue Yamaha); side plate areas visible but only sponsor graphics, no digits readable",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_72446170.jpg",
+    "numbers": [
+      "24"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "dusty enduro; front rider KTM front plate with yellow digits 24 on white/blue, lower half washed out by headlight glare; second rider behind in dust unreadable | VERIFIER: agree; front plate 24 is readable despite headlight glare on lower half; second rider in dust has no readable plate.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_72447223.jpg",
+    "numbers": [
+      "104"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Yamaha panning shot; side plate yellow digits 104 on blue/white",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_73809901.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "dark indoor freestyle jump seen from behind; no plate visible; 500px watermark",
+    "verified": false
+  },
+  {
+    "file": "wm_74166684.jpg",
+    "numbers": [
+      "111"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "KTM jumping; white side plate black digits 111 with red/teal graphics; front plate shows Fox graphic only; motor24news watermark",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_74177377.jpg",
+    "numbers": [
+      "73",
+      "164",
+      "33",
+      "133",
+      "104"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "five riders jumping over XTRIG banner, small plates at 1920px; white plates black digits 73 (Kawasaki), 164 (Honda), 33 (Yamaha), 133 (Kawasaki); 104 white digits on black plate at right; partial bike at far left edge with no plate; banner text is sponsor not plates",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_74177640.jpg",
+    "numbers": [
+      "104"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "black/teal bike over 24MX balloon; side plate white digits 104 on black; front plate shows 04 with 1 hidden by hand; 24MX balloon text is sponsor",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_74177646.jpg",
+    "numbers": [
+      "133"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Kawasaki jumping; white side plate black digits 133; front plate hidden by fork/handlebars",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_74177650.jpg",
+    "numbers": [
+      "123"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Husqvarna jumping; white side plate black digits 123; helmet graphic reads 111 but is not a plate",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_74177653.jpg",
+    "numbers": [
+      "53"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Honda jumping; white side plate black digits 53; front plate shows no number",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_74546965.jpg",
+    "numbers": [
+      "114"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "BMX bicycle, not a motorcycle; yellow front plate with black digits 114 | VERIFIER: agree. Yellow front plate reads 114 unambiguously. (Subject is a BMX bicycle, not a motocross bike, but the plate is a standard race number plate.)",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_74547165.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "BMX rider signing an autograph, no number plate visible",
+    "verified": false
+  },
+  {
+    "file": "wm_754565.jpg",
+    "numbers": [
+      "10"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white front plate black digits; Yamaha, roost in corner | VERIFIER: agree. Side plate 10 clear.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_75708174.jpg",
+    "numbers": [
+      "249",
+      "33"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "vintage bike show, stationary display bikes, no riders; main green bike has a blank black side plate; 249 (yellow plates, front and side of the same background bike) and 33 (white plate) are on background display bikes | VERIFIER: agree. Indoor show, no riders. Foreground green Metisse has a blank black side plate; 249 (front and side yellow plates) and 33 (white plate) are on background display bikes and are fully legible.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_75709103.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "B&W vintage scan; front plate visible but blurred, unreadable | VERIFIER: agree. Front plate is a white blob with no legible digits at 4x zoom.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_75713987.jpg",
+    "numbers": [
+      "109"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "B&W scan; white oval front plate with black digits 109 (KTM jersey); tiny second rider far top-left with no readable plate | VERIFIER: agree. 109 clear. A second bike far in the background at left is tiny and not prominent.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_75713988.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "3"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "B&W scan; two riders in a corner; 3 is painted on the rear rider's helmet, his white side plate has unreadable marks; front rider's front plate is blank/unreadable | VERIFIER: agree with label values. Note the '3' is painted on the white helmet of the foreground dark-jacket rider (helmet also has a dark stripe), not on a number plate; every actual plate (front oval of the dark-jacket rider's bike, side plate of the leaning rider, rear plate of the background rider) is unreadable. Keep '3' as uncertain only.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_75713990.jpg",
+    "numbers": [
+      "109"
+    ],
+    "uncertain_numbers": [
+      "23"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "B&W scan; 109 on distant rider (white oval front plate, KTM jersey); 23 partly hidden on the rider behind him; foreground rider is motion-blurred with unreadable side plate | VERIFIER: agree. 109 clear on centre rider. Second rider's plate reads most likely 23 but is blurred, so uncertain is correct. Foreground motion-blurred bike's plate is unreadable; a third rider is partly visible behind 23.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_75713992.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "40",
+      "41"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "B&W low-res scan; foreground rider front plate 41 (dark digits on light plate); distant jumping rider's plate too small to read | VERIFIER: disagree with confident '41'. At 8-12x the plate shows a white '4' followed by a rounded white shape with a dark centre that reads as '0' at least as well as '1' (the shape is a closed ring, wider than a single stroke). Not fully confident, so moved to uncertain as 40/41 and plate_readable downgraded to partial. Jumping rider's plate is unreadable.",
+    "verified": true,
+    "changed_by_verifier": true
+  },
+  {
+    "file": "wm_75713996.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "B&W scan; single distant jumping rider, front plate visible but too small to read | VERIFIER: agree. Front plate visible on the airborne rider but no legible digits.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_75714012.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "414"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "B&W low-res scan of race start with about 8 riders; front plates visible but blurred; leftmost plate possibly 414 | VERIFIER: agree. Start-line pack; leftmost rider's white plate plausibly reads 414 (could be 44/41) but is too blurred to confirm. All other plates are white blobs.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_75714282.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "B&W scan; rider at right with front plate showing dark marks but unreadable; large crowd on hillside | VERIFIER: agree. Rider at far right has a front plate with faint marks, no legible digits.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_75737403.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "vintage B&W action shot, single rider jumping past crowd; no number plate visible on bike",
+    "verified": false
+  },
+  {
+    "file": "wm_75817769.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "static Harley-Davidson MX250 on a stand, no rider; front and side plates are blank white; '250' on tank is the model name",
+    "verified": false
+  },
+  {
+    "file": "wm_7622164.jpg",
+    "numbers": [
+      "7"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "white side plate with dark-outlined 7 under seat; blue/white rider on Yamaha",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_7751924.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "off-road race truck pit area, person standing; no motorcycle ('2' on truck body is not a moto plate)",
+    "verified": false
+  },
+  {
+    "file": "wm_78766418.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "Rockstar rider mid-air on yellow Suzuki; side plate (white digits on black) mostly hidden behind boot and exhaust, only a digit fragment visible (could be 9/6/0) | VERIFIER: Removed '9' from uncertain_numbers. The side plate is almost fully hidden behind the rider's boot; at 12x only the top ~quarter of a single white glyph with a counter is visible, which is equally consistent with 0, 8 or 9, and any further digits are hidden entirely. The front plate is black sponsor graphics with no number. Not enough to support even an uncertain reading.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_78766423.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "composite sequence of the same Rockstar rider at 3 jump positions; side plates hidden behind leg/boot in all three; tiny distant riders in background | VERIFIER: Agree with label. Context: this is a multi-exposure composite of the same rider (same Rockstar gear and Suzuki as wm_78766418) shown three times; all three side plates are hidden by the rider's boot and the front plates are black graphics with no visible digits. multi_rider kept true because three prominent rider/bike instances appear.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_80918886.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "scanned handwritten motocross licence document, no bike",
+    "verified": false
+  },
+  {
+    "file": "wm_80918896.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "scanned 1997 FCM licence card, no bike",
+    "verified": false
+  },
+  {
+    "file": "wm_80918897.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "scanned licence card reverse side, text only",
+    "verified": false
+  },
+  {
+    "file": "wm_80918899.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "scanned 1998 FCM pilot licence card, no bike",
+    "verified": false
+  },
+  {
+    "file": "wm_80918900.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "scanned licence card reverse side, text only",
+    "verified": false
+  },
+  {
+    "file": "wm_80930983.jpg",
+    "numbers": [
+      "18"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "vintage B&W jump shot; oval front plate with white digits 18 on dark plate",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_80930989.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "1",
+      "15"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "Vintage B&W, rain. Front Bultaco rider: faded '1' on side panel and on helmet, no clear plate. Second bike's front plate mostly hidden behind front wheel, only trailing '5' visible (15?). | VERIFIER: agree. The '1' is painted on the lead rider's helmet, not on a plate (his bike plate is not visible); the second bike's front plate reads '15' but the '1' is partly hidden behind the lead bike's front wheel. Grainy, rainy vintage print.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_80930990.jpg",
+    "numbers": [
+      "1"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Vintage B&W; round front plate with single digit 1. | VERIFIER: agree. Single large '1' on the round front plate.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_80931129.jpg",
+    "numbers": [
+      "26",
+      "6",
+      "23",
+      "3",
+      "16",
+      "4",
+      "19",
+      "17",
+      "14"
+    ],
+    "uncertain_numbers": [
+      "1",
+      "8"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "Vintage B&W mass start, round front plates, dark digits on light. 14 also on bib. '1' (left group) and '8' (far right, possible trailing digit) blurry. Several far riders unreadable. | VERIFIER: agree after zooming each group. '1' (dark-jersey rider, left group) is partly hidden by handlebars; the far-right rider's plate reads '8' followed by an unclear mark. Several background riders have unreadable bibs. META/Pirelli banner ignored.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_80931137.jpg",
+    "numbers": [
+      "3"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Vintage B&W. Number 3 is on the rider's bib (Clice / M.C. Esplugas); front plate is present but its number is not legible. | VERIFIER: changed. The chest bib shows a large, sharp '3' (unambiguous; consistent with how bib numbers were counted as confident in the other vintage photos), and the partially obscured bike front plate shows a white digit consistent with '3'. Promoted '3' to numbers. 'Clice' and 'M.C. Esplugas' are sponsor/club text, ignored.",
+    "verified": true,
+    "changed_by_verifier": true
+  },
+  {
+    "file": "wm_82247138.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "32",
+      "7"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "FMX show. Foreground Honda rider's silver front plate partly hidden by cables, appears to read 32; Kawasaki rider's plate obscured by cable; two airborne riders have no readable plates. | VERIFIER: mostly agree. Foreground rider's front plate shows '32' cut off by the bottom edge of the frame and partly hidden by his body, so a leading digit could be missing. Added '7': the right-hand rider's Kawasaki front plate shows a partial slanted digit that looks like '7' (could be '1'), mostly hidden by the fender/OGIO plate. Airborne riders have no readable plates.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_82309728.jpg",
+    "numbers": [
+      "442"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "B&W; white front plate, black digits, name NORBERG above the number. | VERIFIER: agree. '442' crisp on the front plate; 'Norberg' and sponsor text ignored.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_8367840.jpg",
+    "numbers": [
+      "21"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Green Kawasaki; 21 on white front plate and white side plate, black digits. | VERIFIER: agree. '21' on both the front plate and the side plate.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_8367842.jpg",
+    "numbers": [
+      "21"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Green Kawasaki; 21 on white side plate, black digits. Distant background rider unreadable. | VERIFIER: agree. '21' on the side plate. A distant background rider is present but not prominent, so multi_rider stays false.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_87563537.jpg",
+    "numbers": [
+      "19"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "Honda; 19 on white front plate and white side plate, dark digits. | VERIFIER: agree. '19' on both the front plate and the side plate.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_89082716.jpg",
+    "numbers": [
+      "65",
+      "53",
+      "54",
+      "60",
+      "63",
+      "64",
+      "74"
+    ],
+    "uncertain_numbers": [
+      "68",
+      "5",
+      "3"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "Vintage B&W, ISERN bibs. 65/53/54/60 readable on front plates (53 also on side plate). 63 and 64 plates partly hidden but bibs confirm. 74 and 68 bib-only (plates hidden). '5' bib partly covered by arm. | VERIFIER: changed. '74' is crisply legible on the bib of the rider directly behind #63, so promoted to numbers. '68' (rider in dust behind #64) is legible-looking but hazy, kept uncertain. '5' is the visible right digit of a bib partly hidden behind #54 (a leading digit is likely hidden). Added '3': visible right digit of the bib of the rider behind #60, left digit hidden. 65/53/54/60 confirmed on front plates, 53 and 54 also on side plates; 63/64 confirmed on bibs with matching partial front plates.",
+    "verified": true,
+    "changed_by_verifier": true
+  },
+  {
+    "file": "wm_89082717.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "47",
+      "23",
+      "16",
+      "15",
+      "35",
+      "33",
+      "42",
+      "22",
+      "39",
+      "20",
+      "14",
+      "31",
+      "26",
+      "45"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "Wide start-line shot with ~22 riders; plates are tiny and blurred. Listed readings come from bibs and are guesses. | VERIFIER: agree that nothing is fully confident: wide start-line shot, bibs are only ~20 px tall and grainy. Zoomed strips suggest 47, 16, 35, 23, 20, 14, 42 most strongly, but none is certain. Added low-confidence readings '31', '26' (could be 24) and '45' from the left half of the line. 'SALIDA'/'San Miguel' banners ignored.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_89082718.jpg",
+    "numbers": [
+      "67",
+      "52",
+      "62"
+    ],
+    "uncertain_numbers": [
+      "68",
+      "58"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "Vintage B&W, ISERN bibs. 67 clear on bib, front plate shows only the 7 (first digit hidden). 52 clear on bib, plate partly hidden. 62 and 68 on bibs/plates in dust, soft. Other riders unreadable. | VERIFIER: changed. '62' is legible on the third rider's bib and the same digits appear on his front plate below it, so promoted to numbers. The second rider's bib reads '68' but the first digit could be a '5', so added '58' as an alternative. 67 confirmed on bib (front plate shows only a partial '7'); 52 confirmed on bib. Remaining background riders unreadable.",
+    "verified": true,
+    "changed_by_verifier": true
+  },
+  {
+    "file": "wm_89083548.jpg",
+    "numbers": [
+      "66",
+      "43",
+      "35",
+      "2",
+      "81",
+      "67"
+    ],
+    "uncertain_numbers": [
+      "31",
+      "77",
+      "7"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "B&W start line from behind; numbers are on rider back bibs (Escuderia Isern vests), bike plates not visible; helmets carry the same numbers; 31, 77 and 7 bibs partly hidden",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_89084007.jpg",
+    "numbers": [
+      "87",
+      "116",
+      "5R",
+      "59",
+      "35",
+      "47",
+      "55"
+    ],
+    "uncertain_numbers": [
+      "30",
+      "39",
+      "51",
+      "27",
+      "11",
+      "31"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "faded pink color start (SALIDA banner); white round front plates with dark digits, riders also wear matching bibs; 5R has letter R printed on plate; two plates (left and right groups) read 30 or 39; 51 blurry; 27 on a bib behind | VERIFIER: confident numbers confirmed (87 bib+plate, 116 bib+plate, 5R bib+plate, 59 plate, 35 bib+plate, 47 plate, 55 bib+plate). Added two uncertain readings: '11' on the bib of the rider mostly hidden behind #87 (could be 11/71), and '31' on the back bib of the first rider in the right-hand group, whose front plate reads '30' - conflicting, so both stay uncertain. Rider next to #87 shows bib '3?' and plate '39'/'30' (kept uncertain). Riders at the far-left and far-right edges have unreadable plates.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_89084008.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "44",
+      "87",
+      "25",
+      "24",
+      "15"
+    ],
+    "plate_readable": "none",
+    "multi_rider": true,
+    "notes": "dust cloud at start, official in foreground; no plates visible, only helmet numbers guessed (44/24, 87/97, 25/15) | VERIFIER: no number plate is readable in the dust cloud (one front plate at bottom-centre shows an '8'-like shape but is unreadable). All listed numbers are helmet numbers. The helmet the first labeler read as '44' reads more like '24' and the one read as '25' more like '15' at 8x zoom; kept both readings as uncertain. Blue helmet '87' confirmed as an uncertain helmet read.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_89084009.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "7",
+      "35",
+      "42",
+      "74",
+      "87",
+      "32"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": true,
+    "notes": "start line side view; front plates mostly hidden: partial 7 on white plate (red digit) bottom right, partial 35/05 under center bike; bib 42 partly hidden; helmet numbers 74, 35, 87, 7 | VERIFIER: added '32' (clearly printed on the yellow helmet, but a helmet not a plate, so kept uncertain like the other helmet numbers 74/35/87/7). The only plate/bib number is '42' on the centre rider's back bib, whose first digit is mostly covered by the rider in front - uncertain. Other bibs (left rider, MONTESA rider) have the number hidden.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_89084017.jpg",
+    "numbers": [
+      "35",
+      "59"
+    ],
+    "uncertain_numbers": [
+      "87",
+      "7",
+      "37"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "white round plates with red digits; 35 side plate and 59 rear side plate clear (59 also on bib); center bike plate motion-blurred (helmet 87); helmets 7 and 37 riders' plates not visible",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_89084799.jpg",
+    "numbers": [
+      "28"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "single rider; green/teal front plate with white 28, also 28 on Coca-Cola bib",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_89084800.jpg",
+    "numbers": [
+      "28"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "single rider jumping; number only on jersey chest (BANCO HERRERO 28), green side plate hidden behind leg, no front plate visible; same rider as wm_89084799",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_8922547.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "rider portrait (Italy MXoN, Airoh helmet), no bike or plate",
+    "verified": false
+  },
+  {
+    "file": "wm_89565268.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "vintage B&W, low contrast; oval front plate visible but blank/faded, no digits discernible | VERIFIER: changed plate_readable partial -> none. The oval front plate is visible but blank/washed out at 6x zoom with no digit discernible, and no side plate is visible; nothing on it is even partially readable.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_89565269.jpg",
+    "numbers": [
+      "4"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "vintage B&W; oval front plate with single dark digit 4, control cable crosses plate",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_89565272.jpg",
+    "numbers": [
+      "14"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "vintage B&W, low-res; oval front plate 14, black digits, cable crosses plate; spectators standing nearby",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_89566159.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "vintage B&W jump, side view, motion blur; no number plate visible on bike",
+    "verified": false
+  },
+  {
+    "file": "wm_89622877.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "not a motocross photo: confocal microscopy figure of crustacean mouthparts (panels A-E)",
+    "verified": false
+  },
+  {
+    "file": "wm_89622879.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "not a motocross photo: line drawing of crustacean appendages (panels A-D)",
+    "verified": false
+  },
+  {
+    "file": "wm_90857049.jpg",
+    "numbers": [
+      "301"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "paddock, bikes on stands, no riders; foreground red side plate with white 301; background bike also shows 301 side plate; front plate partly visible (3..) | VERIFIER: agree. Side plate reads 301 clearly; front plate shows the same 301 sideways behind the fork. Second bike in background also carries 301 (same team/number), no riders on bikes.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_91023201.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "vintage photo of two people from behind in ISERN jerseys, no bikes or plates",
+    "verified": false
+  },
+  {
+    "file": "wm_94799733.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "not a motocross photo: SEM microscopy figure (Waldeckia amundseni)",
+    "verified": false
+  },
+  {
+    "file": "wm_94799880.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "not a motocross photo: SEM microscopy figure (Waldeckia obesa)",
+    "verified": false
+  },
+  {
+    "file": "wm_95598036.jpg",
+    "numbers": [],
+    "uncertain_numbers": [
+      "7"
+    ],
+    "plate_readable": "partial",
+    "multi_rider": false,
+    "notes": "Suzuki rider mid-air whip; white/yellow front plate seen at oblique angle, dark digit looks like 7 but not fully legible; side plate hidden | VERIFIER: agree. Enlarged crop of the side plate shows a single stylized black digit consistent with a 7, but it is small, angled and mud-covered, so it stays uncertain.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_97819911.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "faded vintage red-tinted photo, rider on Montesa, no number plate visible",
+    "verified": false
+  },
+  {
+    "file": "wm_98969500.jpg",
+    "numbers": [
+      "406"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "rider mid-air, white front plate with dark 406 digits, some mud | VERIFIER: agree. Front plate 406 clearly legible.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_98969503.jpg",
+    "numbers": [],
+    "uncertain_numbers": [],
+    "plate_readable": "none",
+    "multi_rider": false,
+    "notes": "podium portrait with laurel wreath and medal, no bike",
+    "verified": false
+  },
+  {
+    "file": "wm_98970034.jpg",
+    "numbers": [
+      "3"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "portrait of rider seated on bike; red front plate with large white 3, muddy; name Kjetil Gundersen on plate | VERIFIER: agree. Large red front plate with white 3; rider name and sponsor text ignored.",
+    "verified": true,
+    "changed_by_verifier": false
+  },
+  {
+    "file": "wm_99163654.jpg",
+    "numbers": [
+      "1"
+    ],
+    "uncertain_numbers": [],
+    "plate_readable": "clear",
+    "multi_rider": false,
+    "notes": "museum display Kawasaki KX450F, no rider; stylized white #1 champion plate front and side with 2014 / SX CHAMP / 4-TIME text (year and text excluded) | VERIFIER: agree. Display bike with 1 on front and side plates (SX CHAMP graphics); no rider.",
+    "verified": true,
+    "changed_by_verifier": false
+  }
+]

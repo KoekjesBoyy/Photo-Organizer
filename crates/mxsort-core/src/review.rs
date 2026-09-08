@@ -8,7 +8,7 @@ use anyhow::{bail, Context, Result};
 
 use crate::burst::parse_timestamp;
 use crate::fileops::{move_file, safe_folder_name};
-use crate::manifest::{Entry, Manifest};
+use crate::manifest::{Entry, Journal, Manifest};
 use crate::plate::Reason;
 use crate::thumbs::{get_or_make_thumb, read_data_url, thumb_path, THUMB_SIDE};
 use crate::types::{AssignResult, BurstNeighbor, Candidate, UnknownItem};
@@ -207,8 +207,7 @@ pub fn assign_photo(output: &Path, run_id: &str, file: &Path, number: Option<&st
         let e = &m.entries[idx];
         (e.src.clone(), e.op, e.timestamp.clone())
     };
-    m.entries[idx].resolved = true;
-    m.entries.push(Entry {
+    let entry = Entry {
         src,
         dst: new_path.to_string_lossy().into_owned(),
         op,
@@ -220,7 +219,17 @@ pub fn assign_photo(output: &Path, run_id: &str, file: &Path, number: Option<&st
         crop_paths: Vec::new(),
         resolved: true,
         error: None,
-    });
+        size: None,
+        mtime_ms: None,
+    }
+    .with_identity_of(&new_path);
+    // The file has moved: record it durably before anything else can fail.
+    match Journal::open_append(&m).and_then(|mut j| j.entry(&entry)) {
+        Ok(()) => {}
+        Err(e) => log::warn!("journal: {e:#}"),
+    }
+    m.entries[idx].resolved = true;
+    m.entries.push(entry);
     m.stats.unknown = m.stats.unknown.saturating_sub(1);
     m.stats.sorted += 1;
     m.save()?;
@@ -247,7 +256,10 @@ mod tests {
             crop_paths: vec![],
             resolved: false,
             error: None,
+            size: None,
+            mtime_ms: None,
         }
+        .with_identity_of(dst)
     }
 
     /// Three tiny fake photos moved by a fake run: p0 sorted to 18 (t=1), p1 unknown (t=2),
@@ -272,7 +284,7 @@ mod tests {
             m.entries.push(entry(&src, &dst, *num, ts));
             files.push((src, dst));
         }
-        m.stats = Stats { total: 3, sorted: 1, unknown: 2, multi: 0 };
+        m.stats = Stats { total: 3, sorted: 1, unknown: 2, multi: 0, failed: 0 };
         m.save().unwrap();
         (output, m, files)
     }
@@ -304,7 +316,10 @@ mod tests {
         // the burst strip of p2 now shows p1 as 42 (manual assignment counts)
         let p1 = items[0].burst.iter().find(|b| b.offset == -1).unwrap();
         assert_eq!(p1.number.as_deref(), Some("42"));
-        assert!(p1.file.contains("/42/"));
+        assert!(Path::new(&p1.file).starts_with(output.join("42")), "{}", p1.file);
+        // The manual move is in the journal too (a crash before the save must not lose it).
+        let journal = std::fs::read_to_string(m.journal_path()).unwrap();
+        assert!(journal.contains("\"manual\"") && journal.contains("p1.jpg"), "{journal}");
 
         // leave p2 in unknown
         let r = assign_photo(&output, &m.run_id, &files[2].1, None).unwrap();
@@ -328,6 +343,75 @@ mod tests {
             assert_eq!(std::fs::read(src).unwrap(), format!("photo {i}").as_bytes());
         }
         assert!(!output.join("42").exists());
+        assert!(loaded.undone);
+    }
+
+    #[test]
+    fn copy_mode_assignment_is_undone_by_removing_the_verified_copy() {
+        use crate::fileops::copy_file;
+        use crate::types::FileMode;
+        let tmp = tempfile::tempdir().unwrap();
+        let source = tmp.path().join("card");
+        let output = tmp.path().join("out");
+        std::fs::create_dir_all(&source).unwrap();
+        let src = source.join("p.jpg");
+        std::fs::write(&src, b"photo").unwrap();
+        let mut cfg = RunConfig::default();
+        cfg.source = source.to_string_lossy().into_owned();
+        cfg.output = output.to_string_lossy().into_owned();
+        cfg.file_mode = FileMode::Copy;
+        let mut m = Manifest::new("20260908-120000-0010", &cfg, "Onbekend");
+        let unk = copy_file(&src, &output.join("Onbekend")).unwrap();
+        let mut e = entry(&src, &unk, None, "2026-09-08T12:00:01.000");
+        e.op = Op::Copy;
+        m.entries.push(e);
+        m.stats = Stats { total: 1, sorted: 0, unknown: 1, multi: 0, failed: 0 };
+        m.finished_at = Some("2026-09-08T12:01:00+02:00".into());
+        m.save().unwrap();
+
+        let r = assign_photo(&output, &m.run_id, &unk, Some("18")).unwrap();
+        assert!(Path::new(&r.new_path).starts_with(output.join("18")));
+        let mut loaded = Manifest::load(&output, &m.run_id).unwrap();
+        assert_eq!(loaded.entries[1].op, Op::Copy, "in copy mode the manual entry is a copy of the source");
+        let u = undo(&mut loaded).unwrap();
+        assert!(u.failed.is_empty(), "{:?}", u.failed);
+        assert_eq!(u.removed_copies, 1);
+        assert_eq!(u.restored, 0);
+        assert_eq!(std::fs::read(&src).unwrap(), b"photo", "the source was never touched");
+        assert!(!output.join("18").exists() && !output.join("Onbekend").exists());
+        assert!(loaded.undone);
+    }
+
+    #[test]
+    fn journal_only_run_can_be_reviewed_and_undone() {
+        // A run that crashed before its first manifest save: only the journal exists.
+        let tmp = tempfile::tempdir().unwrap();
+        let (output, m, files) = fixture(tmp.path());
+        let mut header = m.clone();
+        header.entries.clear();
+        let mut j = crate::manifest::Journal::create(&header).unwrap();
+        for e in &m.entries {
+            j.entry(e).unwrap();
+        }
+        drop(j);
+        std::fs::remove_file(m.path()).unwrap();
+
+        let runs = crate::manifest::list_runs(&output);
+        assert_eq!(runs.len(), 1);
+        assert!(runs[0].crashed);
+        let items = list_unknowns_light(&output, &m.run_id).unwrap();
+        assert_eq!(items.len(), 2);
+        let r = assign_photo(&output, &m.run_id, &files[1].1, Some("42")).unwrap();
+        assert_eq!(r.number.as_deref(), Some("42"));
+        assert!(m.path().is_file(), "the assignment wrote a complete .json");
+        let mut loaded = Manifest::load(&output, &m.run_id).unwrap();
+        assert_eq!(loaded.entries.len(), 4);
+        let u = undo(&mut loaded).unwrap();
+        assert!(u.failed.is_empty(), "{:?}", u.failed);
+        assert_eq!(u.restored, 3);
+        for (i, (src, _)) in files.iter().enumerate() {
+            assert_eq!(std::fs::read(src).unwrap(), format!("photo {i}").as_bytes());
+        }
     }
 
     #[test]

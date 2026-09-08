@@ -210,6 +210,8 @@ fn result_from_manifest(m: &Manifest) -> RunResult {
         manifest_path: m.path().to_string_lossy().into_owned(),
         cancelled: m.cancelled,
         file_mode: m.config.file_mode,
+        failed_count: m.failed.len(),
+        failed: m.failed.clone(),
     }
 }
 
@@ -379,6 +381,8 @@ mod tests {
             crop_paths: vec![],
             resolved: false,
             error: None,
+            size: None,
+            mtime_ms: None,
         }
     }
 
@@ -397,10 +401,13 @@ mod tests {
             entry("/photos/b.jpg", "/photos/Gesorteerd/18/b.jpg", Op::Copy, Some("18")),
             entry("/photos/c.jpg", "/photos/Gesorteerd/Onbekend/c.jpg", Op::Copy, None),
         ];
-        m.stats = Stats { total: 3, sorted: 1, unknown: 1, multi: 1 };
+        m.stats = Stats { total: 3, sorted: 1, unknown: 1, multi: 1, failed: 1 };
+        m.failed = vec![mxsort_core::types::FailedFile { file: "/photos/d.jpg".into(), message: "locked".into() }];
         let r = result_from_manifest(&m);
         assert_eq!(r.run_id, "20260908-120000-ab12");
         assert_eq!((r.total, r.sorted, r.unknown, r.multi), (3, 1, 1, 1));
+        assert_eq!(r.failed_count, 1);
+        assert_eq!(r.failed[0].file, "/photos/d.jpg");
         assert_eq!(r.duration_secs, 90.0);
         assert_eq!(r.per_number.len(), 2);
         assert_eq!((r.per_number[0].number.as_str(), r.per_number[0].count), ("18", 2));
@@ -412,5 +419,18 @@ mod tests {
         let v = serde_json::to_value(&r).unwrap();
         assert_eq!(v["file_mode"], "copy");
         assert_eq!(v["per_number"][0]["number"], "18");
+    }
+}
+
+
+/// Log a message coming from the frontend (JS errors, unhandled rejections) so WebView
+/// problems show up in the app log instead of vanishing.
+#[tauri::command(rename_all = "snake_case")]
+pub fn frontend_log(level: String, message: String) {
+    let message: String = message.chars().take(4000).collect();
+    match level.as_str() {
+        "error" => log::error!("[ui] {message}"),
+        "warn" => log::warn!("[ui] {message}"),
+        _ => log::info!("[ui] {message}"),
     }
 }

@@ -239,27 +239,38 @@ fn main() -> Result<()> {
                 println!("{}", serde_json::to_string_pretty(&result)?);
             } else {
                 println!(
-                    "{}: {} photos in {:.1} s: {} sorted, {} multi-rider, {} unknown{}",
+                    "{}: {} photos in {:.1} s: {} sorted, {} multi-rider, {} unknown{}{}",
                     if result.cancelled { "CANCELLED" } else { "done" },
                     result.total,
                     result.duration_secs,
                     result.sorted,
                     result.multi,
                     result.unknown,
+                    if result.failed_count > 0 { format!(", {} FAILED (left in place)", result.failed_count) } else { String::new() },
                     if dry_run { " (dry run, nothing moved)" } else { "" }
                 );
                 for n in &result.per_number {
                     println!("  {:>6}  {}", n.number, n.count);
                 }
+                for f in &result.failed {
+                    println!("  FAILED  {}: {}", f.file, f.message);
+                }
                 if !result.manifest_path.is_empty() {
                     println!("run id {}  manifest {}", result.run_id, result.manifest_path);
                 }
+            }
+            if result.failed_count > 0 {
+                std::process::exit(2);
             }
         }
         Cmd::Undo { output, run_id } => {
             let mut m = manifest::Manifest::load(&output, &run_id)?;
             let r = fileops::undo(&mut m)?;
             println!("{}", serde_json::to_string_pretty(&r)?);
+            if !r.failed.is_empty() {
+                eprintln!("{} entr{} could not be undone (nothing was lost); the run stays undoable", r.failed.len(), if r.failed.len() == 1 { "y" } else { "ies" });
+                std::process::exit(2);
+            }
         }
         Cmd::Runs { output, json } => {
             let runs = manifest::list_runs(&output);
@@ -267,14 +278,24 @@ fn main() -> Result<()> {
                 println!("{}", serde_json::to_string_pretty(&runs)?);
             } else {
                 for r in runs {
+                    let state = if r.undone {
+                        "  (undone)"
+                    } else if r.crashed {
+                        "  (INTERRUPTED: not finished; undo uses the journal)"
+                    } else if r.cancelled {
+                        "  (cancelled)"
+                    } else {
+                        ""
+                    };
                     println!(
-                        "{}  {}  total {} sorted {} unknown {}{}",
+                        "{}  {}  total {} sorted {} unknown {}{}{}",
                         r.run_id,
                         r.started_at,
                         r.total,
                         r.sorted,
                         r.unknown,
-                        if r.undone { "  (undone)" } else { "" }
+                        if r.failed > 0 { format!(" failed {}", r.failed) } else { String::new() },
+                        state
                     );
                 }
             }
@@ -367,7 +388,34 @@ fn ctrlc_handler(f: impl Fn() + Send + Sync + 'static) -> Result<()> {
     Ok(())
 }
 
-#[cfg(not(unix))]
+/// Windows: `SetConsoleCtrlHandler`, so Ctrl-C / closing the console stops the run
+/// after the current file instead of killing the process mid-move.
+#[cfg(windows)]
+fn ctrlc_handler(f: impl Fn() + Send + Sync + 'static) -> Result<()> {
+    static HANDLER: Mutex<Option<Box<dyn Fn() + Send + Sync>>> = Mutex::new(None);
+    extern "system" fn on_ctrl(_ctrl_type: u32) -> i32 {
+        if let Ok(h) = HANDLER.try_lock() {
+            if let Some(f) = h.as_ref() {
+                f();
+                return 1; // handled: the process keeps running until the run stops
+            }
+        }
+        0
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn SetConsoleCtrlHandler(handler: Option<extern "system" fn(u32) -> i32>, add: i32) -> i32;
+    }
+    *HANDLER.lock().unwrap() = Some(Box::new(f));
+    // SAFETY: registers a handler that only touches a mutex-guarded box via try_lock.
+    let ok = unsafe { SetConsoleCtrlHandler(Some(on_ctrl), 1) };
+    if ok == 0 {
+        bail!("SetConsoleCtrlHandler failed");
+    }
+    Ok(())
+}
+
+#[cfg(not(any(unix, windows)))]
 fn ctrlc_handler(_f: impl Fn() + Send + Sync + 'static) -> Result<()> {
     Ok(())
 }
