@@ -717,11 +717,13 @@
   },
   {
     "file": "ov_e2d02966-4285-4bb8-a0cc-78a01fc281a1.jpg",
-    "numbers": [],
+    "numbers": [
+      "194"
+    ],
     "uncertain_numbers": [],
-    "plate_readable": "none",
+    "plate_readable": "clear",
     "multi_rider": false,
-    "notes": "unreadable file (1023x685 JPEG); needs relabel",
+    "notes": "single rider on a yellow Suzuki doing a wheelie across a stubble field; white front plate with black digits 194 legible; no side plate visible",
     "verified": false
   },
   {
@@ -730,25 +732,40 @@
     "uncertain_numbers": [],
     "plate_readable": "none",
     "multi_rider": false,
-    "notes": "unreadable file (1024x768 JPEG); needs relabel",
+    "notes": "KTM indoor night race, same bike as ov_095cd27e; white side plate shows only rider name BROWN and sponsor stickers (largely behind the boot), front plate seen edge-on with no digits; KTM/FMF/apex motocross text is not a number",
     "verified": false
   },
   {
     "file": "ov_e6b9aaf2-9a2b-4855-955c-3879bba36275.jpg",
-    "numbers": [],
+    "numbers": [
+      "121",
+      "60",
+      "31",
+      "16",
+      "7",
+      "42"
+    ],
     "uncertain_numbers": [],
-    "plate_readable": "none",
-    "multi_rider": false,
-    "notes": "unreadable file (1023x644 JPEG); needs relabel",
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "motocross start with six riders in front of a Red Bull banner; front plates left to right 121 (green), 60 (red), 31 (green), 16 (white/blue), 7 (green), 42 (white/blue); PROPPA-CO sponsor text above 16 and 42 is not a number",
     "verified": false
   },
   {
     "file": "ov_e8b15fee-4abc-4477-8f38-a8cb9218755a.jpg",
-    "numbers": [],
-    "uncertain_numbers": [],
-    "plate_readable": "none",
-    "multi_rider": false,
-    "notes": "unreadable file (1024x683 JPEG); needs relabel",
+    "numbers": [
+      "703",
+      "51",
+      "93B",
+      "52",
+      "20"
+    ],
+    "uncertain_numbers": [
+      "18"
+    ],
+    "plate_readable": "clear",
+    "multi_rider": true,
+    "notes": "B&W vintage flat-track race with seven riders; white front plates with black digits 703, 51, 93B (small printed suffix B), 52, 20; lead bike in the foreground reads 18 but the right side of its plate is behind the rider's hand (possible hidden third digit), kept uncertain; one background rider behind the leader shows no plate",
     "verified": false
   },
   {
@@ -757,7 +774,7 @@
     "uncertain_numbers": [],
     "plate_readable": "none",
     "multi_rider": false,
-    "notes": "unreadable file (1023x680 JPEG); needs relabel",
+    "notes": "cyclocross bicycle rider on a grass course with crowd and tape barriers; no motorcycle, no number plate; 'charge' on the jersey is sponsor text",
     "verified": false
   },
   {
@@ -765,26 +782,30 @@
     "numbers": [],
     "uncertain_numbers": [],
     "plate_readable": "none",
-    "multi_rider": false,
-    "notes": "unreadable file (1023x680 JPEG); needs relabel",
+    "multi_rider": true,
+    "notes": "close-up of two cyclocross bicycles with motion blur (Charge bike in front, second cyclist partly hidden behind); no motorcycle, no number plate",
     "verified": false
   },
   {
     "file": "wm_10301103.jpg",
-    "numbers": [],
+    "numbers": [
+      "32"
+    ],
     "uncertain_numbers": [],
-    "plate_readable": "none",
+    "plate_readable": "clear",
     "multi_rider": false,
-    "notes": "unreadable file (1920x1591 JPEG); needs relabel",
+    "notes": "Honda CRF rider jumping in front of a pine forest; blue side plate with white digits 32 fully legible; front plate shows 3 with the second digit hidden behind the fork; BRANDT HONDA and HONDA are sponsor/model text",
     "verified": false
   },
   {
     "file": "wm_10301109.jpg",
-    "numbers": [],
+    "numbers": [
+      "324"
+    ],
     "uncertain_numbers": [],
-    "plate_readable": "none",
+    "plate_readable": "clear",
     "multi_rider": false,
-    "notes": "unreadable file (1920x1493 JPEG); needs relabel",
+    "notes": "KTM rider jumping in front of a pine forest; white side plate with black digits 324 fully legible (rider name AIRAKSINEN below it); muddy front plate shows 32 with the last digit obscured; sponsor text is not a number",
     "verified": false
   },
   {
@@ -2550,7 +2571,7 @@
     "uncertain_numbers": [],
     "plate_readable": "none",
     "multi_rider": false,
-    "notes": "Rider seen from behind; jersey back reads 108 but side plate is at a steep angle with no readable digits | VERIFIER: changed. The rider's race number 108 is printed large and fully legible on the jersey back (above the 'SPORT' sponsor), so it is not uncertain — moved from uncertain_numbers to numbers. However no plate digit is legible: the bike's side plate area is entirely covered by the rider's leg/boot and only sponsor stickers are visible, so plate_readable set to 'none' (was 'partial'). If ground truth must be plate-derived only, demote 108 back to uncertain_numbers.",
+    "notes": "Rider seen from behind; jersey back reads 108 but side plate is at a steep angle with no readable digits | VERIFIER: changed. The rider's race number 108 is printed large and fully legible on the jersey back (above the 'SPORT' sponsor), so it is not uncertain \u2014 moved from uncertain_numbers to numbers. However no plate digit is legible: the bike's side plate area is entirely covered by the rider's leg/boot and only sponsor stickers are visible, so plate_readable set to 'none' (was 'partial'). If ground truth must be plate-derived only, demote 108 back to uncertain_numbers.",
     "verified": true,
     "changed_by_verifier": true
   },
@@ -2841,7 +2862,7 @@
     ],
     "plate_readable": "clear",
     "multi_rider": true,
-    "notes": "vintage B&W; main rider has white '23' on front plate and rear side plate; rider at left has rear plates partly hidden by his leg, fragments read like '27' and a '6' — not confidently readable",
+    "notes": "vintage B&W; main rider has white '23' on front plate and rear side plate; rider at left has rear plates partly hidden by his leg, fragments read like '27' and a '6' \u2014 not confidently readable",
     "verified": true,
     "changed_by_verifier": false
   },

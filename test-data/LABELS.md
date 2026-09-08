@@ -7,16 +7,16 @@
 | Metric | Count |
 |---|---|
 | Total entries (= files in `raw/`) | 360 |
-| `plate_readable: clear` | 183 |
+| `plate_readable: clear` | 188 |
 | `plate_readable: partial` | 48 |
-| `plate_readable: none` | 129 |
-| `multi_rider: true` | 84 |
-| Entries with at least one confident number | 187 |
+| `plate_readable: none` | 124 |
+| `multi_rider: true` | 87 |
+| Entries with at least one confident number | 192 |
 | Entries reviewed by the verifier (`verified: true`) | 244 |
 | Entries the verifier changed (`changed_by_verifier: true`) | 10 |
-| Entries not labeled (image could not be viewed; notes say "unreadable file ... needs relabel") | 8 |
+| Entries not labeled (image could not be viewed; notes say "unreadable file ... needs relabel") | 0 |
 
-The 8 unlabeled entries are placeholders (`plate_readable: none`, empty numbers) and must be relabeled before they are used as ground truth: `ov_e2d02966`, `ov_e600c2f3`, `ov_e6b9aaf2`, `ov_e8b15fee`, `ov_ec210e10`, `ov_fd06e46f`, `wm_10301103`, `wm_10301109`.
+The 8 entries that could not be viewed in the first pass (`ov_e2d02966`, `ov_e600c2f3`, `ov_e6b9aaf2`, `ov_e8b15fee`, `ov_ec210e10`, `ov_fd06e46f`, `wm_10301103`, `wm_10301109`) were relabeled in a later pass from re-encoded copies of the images. They carry real labels now but have not been through the verifier (`verified: false`).
 
 ## Schema
 
