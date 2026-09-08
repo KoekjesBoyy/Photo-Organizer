@@ -253,9 +253,9 @@ const RUN_RESULT_KEYS: [&str; 17] = [
     "run_id", "source", "output", "started_at", "finished_at", "duration_secs", "total", "sorted", "unknown", "multi", "per_number", "unknown_folder", "failed", "failed_count",
     "manifest_path", "cancelled", "file_mode",
 ];
-const SETTINGS_KEYS: [&str; 17] = [
+const SETTINGS_KEYS: [&str; 18] = [
     "language", "theme", "file_mode", "strictness", "burst_grouping", "burst_gap_secs", "allow_letters", "multi_rider", "threads", "limit_side", "escalate",
-    "include_subfolders", "output_subfolder", "unknown_folder_name", "last_source", "last_output", "start_lists",
+    "escalate_side", "include_subfolders", "output_subfolder", "unknown_folder_name", "last_source", "last_output", "start_lists",
 ];
 
 /// Shape checks shared by `list_unknowns` (lightweight) and `get_unknown_item` (full).
@@ -384,7 +384,7 @@ fn backend_end_to_end_like_the_frontend() {
     let config = json!({
         "source": source_str, "output": output_str, "file_mode": "move", "start_list": [],
         "strictness": 60, "burst_grouping": true, "burst_gap_secs": 2.0, "allow_letters": false,
-        "multi_rider": "copy_to_each", "threads": 2, "limit_side": 960, "escalate": false,
+        "multi_rider": "copy_to_each", "threads": 2, "limit_side": 960, "escalate": false, "escalate_side": 1600,
         "include_subfolders": false, "unknown_folder_name": "Onbekend",
     });
     let started = app.ok("start_run", json!({ "config": config }));

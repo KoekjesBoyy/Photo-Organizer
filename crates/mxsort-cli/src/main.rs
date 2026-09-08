@@ -61,12 +61,15 @@ enum Cmd {
         /// Worker threads (0 = auto)
         #[arg(long)]
         threads: Option<usize>,
-        /// Detection long-side limit (default 960)
+        /// Short side of the image for detection, pixels (default 960)
         #[arg(long)]
         limit_side: Option<u32>,
-        /// Do not retry unknown photos at 1280 px
+        /// Do not retry unknown photos at the larger escalate side
         #[arg(long)]
         no_escalate: bool,
+        /// Short side of the second pass over unknown photos (default 1600)
+        #[arg(long)]
+        escalate_side: Option<u32>,
         /// Accept numbers with a trailing letter (18A)
         #[arg(long)]
         allow_letters: bool,
@@ -116,7 +119,12 @@ enum Cmd {
         #[arg(long)]
         no_escalate: bool,
         #[arg(long)]
+        escalate_side: Option<u32>,
+        #[arg(long)]
         allow_letters: bool,
+        /// Worker threads (default 1)
+        #[arg(long)]
+        threads: Option<usize>,
         #[arg(long)]
         json: bool,
     },
@@ -139,6 +147,8 @@ enum Cmd {
         threads: Option<usize>,
         #[arg(long)]
         no_escalate: bool,
+        #[arg(long)]
+        escalate_side: Option<u32>,
         #[arg(long)]
         allow_letters: bool,
         /// Also list the UNKNOWN cases
@@ -197,6 +207,7 @@ fn main() -> Result<()> {
             threads,
             limit_side,
             no_escalate,
+            escalate_side,
             allow_letters,
             first_only,
             recursive,
@@ -222,6 +233,7 @@ fn main() -> Result<()> {
             config.threads = threads.unwrap_or(0);
             config.limit_side = limit_side.unwrap_or(defaults.limit_side);
             config.escalate = !no_escalate;
+            config.escalate_side = escalate_side.unwrap_or(defaults.escalate_side);
             config.include_subfolders = recursive;
             if let Some(u) = unknown_folder {
                 config.unknown_folder_name = u;
@@ -330,17 +342,19 @@ fn main() -> Result<()> {
             let r = review::assign_photo(&output, &run_id, &file, n)?;
             println!("{}", serde_json::to_string_pretty(&r)?);
         }
-        Cmd::Analyze { images, start_list, strictness, limit_side, no_escalate, allow_letters, json } => {
+        Cmd::Analyze { images, start_list, strictness, limit_side, no_escalate, escalate_side, allow_letters, threads, json } => {
             let models = models_dir(cli.models)?;
             if images.is_empty() {
                 bail!("no images given");
             }
+            let defaults = Settings::default();
             let list = start_list.map(|s| StartList::parse(&s));
             let params = RecognizeParams {
                 models_dir: &models,
-                threads: 1,
-                limit_side: limit_side.unwrap_or(960),
+                threads: threads.unwrap_or(1),
+                limit_side: limit_side.unwrap_or(defaults.limit_side),
                 escalate: !no_escalate,
+                escalate_side: escalate_side.unwrap_or(defaults.escalate_side),
                 plate: PlateOptions::for_strictness(strictness.unwrap_or(60), allow_letters),
                 start_list: list.as_ref(),
                 thumb_cache: None,
@@ -358,9 +372,23 @@ fn main() -> Result<()> {
                 }
             }
         }
-        Cmd::Eval { labels, raw, start_list, strictness, limit_side, threads, no_escalate, allow_letters, verbose, json } => {
+        Cmd::Eval { labels, raw, start_list, strictness, limit_side, threads, no_escalate, escalate_side, allow_letters, verbose, json } => {
             let models = models_dir(cli.models)?;
-            eval(EvalArgs { models, labels, raw, start_list, strictness: strictness.unwrap_or(60), limit_side: limit_side.unwrap_or(960), threads: threads.unwrap_or(0), escalate: !no_escalate, allow_letters, verbose, json })?;
+            let defaults = Settings::default();
+            eval(EvalArgs {
+                models,
+                labels,
+                raw,
+                start_list,
+                strictness: strictness.unwrap_or(defaults.strictness),
+                limit_side: limit_side.unwrap_or(defaults.limit_side),
+                threads: threads.unwrap_or(0),
+                escalate: !no_escalate,
+                escalate_side: escalate_side.unwrap_or(defaults.escalate_side),
+                allow_letters,
+                verbose,
+                json,
+            })?;
         }
     }
     Ok(())
@@ -464,7 +492,7 @@ fn analysis_json(o: &PhotoOutcome) -> serde_json::Value {
 }
 
 fn print_analysis(o: &PhotoOutcome, opts: &PlateOptions) {
-    println!("{}  {}x{}  {:.0} ms{}", o.path.display(), o.width, o.height, o.ms, if o.escalated { "  (escalated to 1280)" } else { "" });
+    println!("{}  {}x{}  {:.0} ms{}", o.path.display(), o.width, o.height, o.ms, if o.escalated { "  (escalated)" } else { "" });
     if let Some(e) = &o.error {
         println!("  ERROR: {e}");
     }
@@ -505,6 +533,7 @@ struct EvalArgs {
     limit_side: u32,
     threads: usize,
     escalate: bool,
+    escalate_side: u32,
     allow_letters: bool,
     verbose: bool,
     json: bool,
@@ -543,6 +572,7 @@ struct EvalReport {
     threshold: f32,
     limit_side: u32,
     escalate: bool,
+    escalate_side: u32,
     escalated: usize,
     by_readability: Vec<(String, usize, usize, usize)>,
     wrong_cases: Vec<EvalCase>,
@@ -592,6 +622,7 @@ fn eval(a: EvalArgs) -> Result<()> {
         threads: a.threads,
         limit_side: a.limit_side,
         escalate: a.escalate,
+        escalate_side: a.escalate_side,
         plate: plate.clone(),
         start_list: list.as_ref(),
         thumb_cache: None,
@@ -600,13 +631,14 @@ fn eval(a: EvalArgs) -> Result<()> {
     };
     let threads = run::effective_threads(a.threads);
     eprintln!(
-        "evaluating {} photos: {} threads, strictness {} (threshold {:.2}), limit {}, escalate {}, start list {}",
+        "evaluating {} photos: {} threads, strictness {} (threshold {:.2}), short side {}, escalate {} (to {}), start list {}",
         paths.len(),
         threads,
         a.strictness,
         plate.threshold,
         a.limit_side,
         a.escalate,
+        a.escalate_side,
         list.as_ref().map(|l| format!("{} numbers", l.len())).unwrap_or_else(|| "none".into())
     );
     let t0 = Instant::now();
@@ -640,6 +672,7 @@ fn eval(a: EvalArgs) -> Result<()> {
         threshold: plate.threshold,
         limit_side: a.limit_side,
         escalate: a.escalate,
+        escalate_side: a.escalate_side,
         escalated: 0,
         by_readability: Vec::new(),
         wrong_cases: Vec::new(),

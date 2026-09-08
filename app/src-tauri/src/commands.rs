@@ -81,6 +81,9 @@ fn validate_settings(mut s: Settings) -> Result<Settings, String> {
     if !(320..=4096).contains(&s.limit_side) {
         return Err("The detection size must be between 320 and 4096 pixels.".to_string());
     }
+    if !(320..=4096).contains(&s.escalate_side) {
+        return Err("The escalation size must be between 320 and 4096 pixels.".to_string());
+    }
     s.output_subfolder = check_folder_name(&s.output_subfolder, "The output folder name")?;
     s.unknown_folder_name = check_folder_name(&s.unknown_folder_name, "The unknown folder name")?;
     s.last_source = s.last_source.filter(|p| !p.trim().is_empty());
@@ -353,6 +356,9 @@ mod tests {
         s.limit_side = 100;
         assert!(validate_settings(s.clone()).unwrap_err().contains("detection size"));
         s.limit_side = 1280;
+        s.escalate_side = 5000;
+        assert!(validate_settings(s.clone()).unwrap_err().contains("escalation size"));
+        s.escalate_side = 1600;
         s.output_subfolder = "a/b".into();
         assert!(validate_settings(s.clone()).unwrap_err().contains("output folder name"));
         s.output_subfolder = "  Sorted ".into();

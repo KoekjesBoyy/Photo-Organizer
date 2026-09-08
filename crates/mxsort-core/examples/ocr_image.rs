@@ -6,8 +6,9 @@
 //!   --det FILE        detector model file name (default: ch_PP-OCRv4_det_infer.onnx)
 //!   --rec FILE        recognizer model file name (default: en_PP-OCRv4_rec_infer.onnx)
 //!   --dict FILE       dictionary file name (default: en_dict.txt; "embedded" = model metadata)
-//!   --limit-side N    long-side limit for detection (default 960)
-//!   --limit-type max|min
+//!   --limit-side N    side limit for detection (default 960)
+//!   --limit-type short|max|min   short = scale so the short side equals the limit (default),
+//!                     max = downscale only (long side), min = upscale only (short side)
 //!   --threads N       ONNX Runtime intra-op threads per session (default 1)
 //!   --min-score S     drop hits with recognition confidence < S (default 0.5; 0 = keep all)
 //!   --repeat N        run each image N times and report the fastest timing (default 1)
@@ -53,6 +54,7 @@ fn main() -> Result<()> {
             "--limit-side" => opts.det.limit_side_len = val("--limit-side")?.parse()?,
             "--limit-type" => {
                 opts.det.limit_type = match val("--limit-type")?.as_str() {
+                    "short" => LimitType::Short,
                     "max" => LimitType::Max,
                     "min" => LimitType::Min,
                     other => bail!("unknown limit type {other}"),
@@ -62,7 +64,7 @@ fn main() -> Result<()> {
             "--min-score" => opts.min_text_score = val("--min-score")?.parse()?,
             "--repeat" => repeat = val("--repeat")?.parse::<usize>()?.max(1),
             "-h" | "--help" => {
-                eprintln!("usage: ocr_image [--models DIR] [--det F] [--rec F] [--dict F|embedded] [--limit-side N] [--limit-type max|min] [--threads N] [--min-score S] [--repeat N] <image>...");
+                eprintln!("usage: ocr_image [--models DIR] [--det F] [--rec F] [--dict F|embedded] [--limit-side N] [--limit-type short|max|min] [--threads N] [--min-score S] [--repeat N] <image>...");
                 return Ok(());
             }
             s if s.starts_with("--") => bail!("unknown option {s}"),
