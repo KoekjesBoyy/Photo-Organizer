@@ -567,10 +567,15 @@ struct EvalReport {
     /// Photos without a confident truth number where every predicted number is one of the
     /// labeller's *uncertain* numbers: probably right, not provably so; counted as neither.
     negatives_unsure: usize,
-    /// Over all photos (negatives count as correct when nothing is predicted).
+    /// Same for photos with a confident number: everything predicted is an uncertain
+    /// number of that photo and none of its confident numbers.
+    positives_unsure: usize,
+    /// Over all photos (negatives count as correct when nothing is predicted); the four
+    /// percentages add up to 100.
     all_correct_pct: f64,
     all_wrong_pct: f64,
     all_unknown_pct: f64,
+    all_unsure_pct: f64,
     mean_ms_per_photo: f64,
     wall_secs: f64,
     photos_per_sec: f64,
@@ -581,7 +586,8 @@ struct EvalReport {
     escalate: bool,
     escalate_side: u32,
     escalated: usize,
-    by_readability: Vec<(String, usize, usize, usize)>,
+    /// `(plate_readable, correct, wrong, unknown, unsure)`.
+    by_readability: Vec<(String, usize, usize, usize, usize)>,
     wrong_cases: Vec<EvalCase>,
     unknown_cases: Vec<EvalCase>,
     unsure_cases: Vec<EvalCase>,
@@ -673,9 +679,11 @@ fn eval(a: EvalArgs) -> Result<()> {
         negatives_correct: 0,
         negatives_wrong: 0,
         negatives_unsure: 0,
+        positives_unsure: 0,
         all_correct_pct: 0.0,
         all_wrong_pct: 0.0,
         all_unknown_pct: 0.0,
+        all_unsure_pct: 0.0,
         mean_ms_per_photo: 0.0,
         wall_secs: wall,
         photos_per_sec: paths.len() as f64 / wall.max(1e-9),
@@ -700,7 +708,7 @@ fn eval(a: EvalArgs) -> Result<()> {
         v
     };
     let mut ms_sum = 0.0;
-    let mut readability: std::collections::BTreeMap<String, (usize, usize, usize)> = Default::default();
+    let mut readability: std::collections::BTreeMap<String, (usize, usize, usize, usize)> = Default::default();
     for (l, o) in kept.iter().zip(outcomes.iter()) {
         let Some(o) = o else { continue };
         ms_sum += o.ms;
@@ -731,6 +739,10 @@ fn eval(a: EvalArgs) -> Result<()> {
             } else if predicted.iter().all(|p| allowed.contains(p)) && predicted.iter().any(|p| truth.contains(p)) {
                 report.correct += 1;
                 "correct"
+            } else if predicted.iter().all(|p| allowed.contains(p)) {
+                // Only the labeller's uncertain numbers: probably right, not provably.
+                report.positives_unsure += 1;
+                "unsure"
             } else {
                 report.wrong += 1;
                 "wrong"
@@ -741,6 +753,7 @@ fn eval(a: EvalArgs) -> Result<()> {
         match verdict {
             "correct" => r.0 += 1,
             "wrong" => r.1 += 1,
+            "unsure" => r.3 += 1,
             _ => r.2 += 1,
         }
         let case = EvalCase {
@@ -769,7 +782,8 @@ fn eval(a: EvalArgs) -> Result<()> {
     report.all_correct_pct = 100.0 * (report.correct + report.negatives_correct) as f64 / all;
     report.all_wrong_pct = 100.0 * (report.wrong + report.negatives_wrong) as f64 / all;
     report.all_unknown_pct = 100.0 * report.unknown as f64 / all;
-    report.by_readability = readability.into_iter().map(|(k, (c, w, u))| (k, c, w, u)).collect();
+    report.all_unsure_pct = 100.0 * (report.positives_unsure + report.negatives_unsure) as f64 / all;
+    report.by_readability = readability.into_iter().map(|(k, (c, w, u, s))| (k, c, w, u, s)).collect();
 
     if a.json {
         println!("{}", serde_json::to_string_pretty(&report)?);
@@ -784,12 +798,12 @@ fn eval(a: EvalArgs) -> Result<()> {
         report.negatives, report.negatives_correct, report.negatives_wrong, report.negatives_unsure
     );
     println!(
-        "all {} photos: correct {:.1}%  wrong {:.2}%  unknown {:.1}%",
-        report.photos, report.all_correct_pct, report.all_wrong_pct, report.all_unknown_pct
+        "all {} photos: correct {:.1}%  wrong {:.2}%  unknown {:.1}%  unsure {:.1}% ({} with a number sorted under one of its uncertain numbers only)",
+        report.photos, report.all_correct_pct, report.all_wrong_pct, report.all_unknown_pct, report.all_unsure_pct, report.positives_unsure
     );
-    println!("by plate_readable (correct/wrong/unknown):");
-    for (k, c, w, u) in &report.by_readability {
-        println!("  {k:<12} {c:>4} {w:>4} {u:>4}");
+    println!("by plate_readable (correct/wrong/unknown/unsure):");
+    for (k, c, w, u, s) in &report.by_readability {
+        println!("  {k:<12} {c:>4} {w:>4} {u:>4} {s:>4}");
     }
     println!(
         "timing: mean {:.0} ms/photo per thread, {:.2} photos/s wall on {} thread(s), {:.1} s total, {} escalated",

@@ -225,7 +225,10 @@ pub fn propagate(groups: &[Vec<usize>], metas: &[PhotoMeta], analyses: &mut [Pla
             }
             let compatible = match a.candidates.first() {
                 None => true,
-                Some(c) => numbers.contains(&c.number) || c.score < BURST_CONTRADICTION_SCORE,
+                // The raw score: a clearly read other number contradicts the burst even
+                // when the plate guards (confidence band, frame edge, lone digit) have
+                // demoted it below the sorting threshold.
+                Some(c) => numbers.contains(&c.number) || c.raw_score < BURST_CONTRADICTION_SCORE,
             };
             if !compatible {
                 continue;
@@ -272,6 +275,7 @@ mod tests {
             a.candidates.push(ScoredCandidate {
                 number: n.into(),
                 score: s,
+                raw_score: s,
                 quad: [[0.0; 2]; 4],
                 source_text: n.into(),
                 conf: s,

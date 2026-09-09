@@ -253,7 +253,11 @@ fn process_photo_inner(engine: &mut OcrEngine, index: usize, path: &Path, p: &Re
         // Second pass at the larger short side, only when the first left the photo
         // unknown and the larger side actually gives the detector more pixels (the
         // upscale and area caps can make both passes identical for tiny or huge photos).
-        if analysis.status == PlateStatus::Unknown && p.escalate && p.escalate_side > p.limit_side {
+        // An unknown whose top candidate already reaches the threshold was *vetoed* (the
+        // partial-read conflict rule): that photo belongs in review with its candidates,
+        // and a second pass must not overturn the veto with a narrower read.
+        let vetoed = analysis.status == PlateStatus::Unknown && analysis.top_score() >= p.plate.threshold;
+        if analysis.status == PlateStatus::Unknown && !vetoed && p.escalate && p.escalate_side > p.limit_side {
             let det = engine.detector();
             let same_size = det.network_size(w, h) == det.network_size_with_limit(w, h, p.escalate_side);
             if !same_size {

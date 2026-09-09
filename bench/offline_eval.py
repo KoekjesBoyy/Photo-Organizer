@@ -41,7 +41,8 @@ MAX_TEXT_HEIGHT = 0.14
 SINGLE_DIGIT_FACTOR = 0.4
 EDGE_MARGIN, EDGE_FACTOR = 0.02, 0.5
 COLUMN_MIN_HITS = 3
-CONFLICT_MIN_SCORE = 0.5
+CONFLICT_MIN_SCORE = 0.33   # fixed, not scaled by the threshold
+DEMOTED_FACTOR = 0.05       # banner-height text and number columns: kept for review, never sorted
 # det.rs
 MAX_UPSCALE = 2.5
 MAX_DET_PIXELS = 4.0e6
@@ -51,7 +52,7 @@ DEFAULT_GUARDS = dict(
     low_conf=LOW_CONF, low_conf_factor=LOW_CONF_FACTOR, mid_conf=MID_CONF, mid_conf_factor=MID_CONF_FACTOR,
     max_text_height=MAX_TEXT_HEIGHT, single_digit_factor=SINGLE_DIGIT_FACTOR, single_digit_min_hits=2,
     edge_margin=EDGE_MARGIN, edge_factor=EDGE_FACTOR, column_min_hits=COLUMN_MIN_HITS,
-    reject_zero=True, conflict_rule=True, conflict_min_score=CONFLICT_MIN_SCORE, sl_adopt_deletion=True,
+    reject_zero=True, conflict_rule=True, conflict_min_score=CONFLICT_MIN_SCORE, demoted_factor=DEMOTED_FACTOR,
 )
 
 
@@ -260,14 +261,6 @@ class StartList:
                 found = m
         return found
 
-    def unique_deletion(self, n):
-        found = None
-        for m in self.members:
-            if len(m) + 1 == len(n) and is_single_edit(n, m):
-                if found is not None:
-                    return None
-                found = m
-        return found
 
 
 def apply_start_list(number, lst, strong, g):
@@ -278,11 +271,7 @@ def apply_start_list(number, lst, strong, g):
     if not strong:
         m = lst.unique_neighbor(number)
         return (m, START_LIST_NEAR) if m is not None else (number, START_LIST_MISS)
-    if g['sl_adopt_deletion']:
-        m = lst.unique_deletion(number)
-        if m is not None:
-            return m, START_LIST_NEAR
-    return number, START_LIST_MISS
+    return number, START_LIST_MISS  # a strong off-list read is what it says: review
 
 
 def analyze(hits, img_w, img_h, threshold, multi_threshold, start_list=None, guards=None, allow_letters=False):
@@ -294,21 +283,19 @@ def analyze(hits, img_w, img_h, threshold, multi_threshold, start_list=None, gua
     zero_allowed = start_list is not None and start_list.contains('0')
     agg = {}
     for i, hit in enumerate(hits):
-        if stacked[i]:
-            continue
         text = hit['text']
         chars = sum(1 for c in text if c.isascii() and c.isalnum())
         q = hit['quad']
         height = text_height(q, chars)
-        if img_h > 0 and height / img_h > g['max_text_height']:
-            continue
+        banner = img_h > 0 and height / img_h > g['max_text_height']
+        demotion = g['demoted_factor'] if (stacked[i] or banner) else 1.0
         cx = sum(p[0] for p in q) / 4.0
         cy = sum(p[1] for p in q) / 4.0
         geom = size_factor(height, img_h) * position_factor((cx, cy), img_w, img_h)
-        conf_factor = confidence_factor(hit['conf'], g) * edge_factor(q, img_w, img_h, g)
+        guard_factor = confidence_factor(hit['conf'], g) * edge_factor(q, img_w, img_h, g) * demotion
         tokens = split_tokens(text)
         line_factor = LONG_LINE_FACTOR if len(tokens) >= LONG_LINE_TOKENS else 1.0
-        in_hit = {}
+        in_hit = {}  # number -> (score, raw, single_read)
         for tok in tokens:
             r = normalize_token(tok, allow_letters, True)
             if r is None:
@@ -316,24 +303,31 @@ def analyze(hits, img_w, img_h, threshold, multi_threshold, start_list=None, gua
             number, factor = r
             if number == '0' and g['reject_zero'] and not zero_allowed:
                 continue
+            single_read = sum(1 for c in number if c.isdigit()) == 1
             strong = factor >= 1.0 and hit['conf'] >= START_LIST_ADOPT_MAX_CONF
             number, list_factor = apply_start_list(number, start_list, strong, g)
-            score = hit['conf'] * conf_factor * factor * geom * line_factor * list_factor
-            if number not in in_hit or score > in_hit[number]:
-                in_hit[number] = score
-        for number, score in in_hit.items():
-            a = agg.setdefault(number, dict(sum=0.0, best=-1.0, best_hit=i, hs=[]))
+            raw = hit['conf'] * factor * geom * line_factor * list_factor
+            score = raw * guard_factor
+            if number not in in_hit or score > in_hit[number][0]:
+                in_hit[number] = (score, raw, single_read)
+        for number, (score, raw, single_read) in in_hit.items():
+            a = agg.setdefault(number, dict(sum=0.0, raw=0.0, best=-1.0, best_hit=i, hs=[], single=0, full=0))
             a['sum'] += score
+            a['raw'] += raw
             a['hs'].append((i, score))
+            if single_read:
+                a['single'] += 1
+            if demotion >= 1.0:
+                a['full'] += 1   # a demoted box (column / banner) does not corroborate
             if score > a['best']:
                 a['best'], a['best_hit'] = score, i
     cands = []
     for number, a in agg.items():
         s = min(a['sum'], SCORE_CAP)
         ndigits = sum(1 for c in number if c.isdigit())
-        if ndigits == 1 and len(a['hs']) < g['single_digit_min_hits']:
+        if a['full'] < g['single_digit_min_hits'] and (ndigits == 1 or a['single'] == len(a['hs'])):
             s *= g['single_digit_factor']
-        cands.append(dict(number=number, score=s, hits=[h for h, _ in a['hs']], hs=a['hs'], best_hit=a['best_hit'], ndigits=ndigits))
+        cands.append(dict(number=number, score=s, raw_score=min(a['raw'], SCORE_CAP), hits=[h for h, _ in a['hs']], hs=a['hs'], best_hit=a['best_hit'], ndigits=ndigits))
     cands.sort(key=lambda c: (-c['score'], c['number']))
     res = dict(candidates=cands, numbers=[], status='unknown', top=cands[0]['score'] if cands else 0.0)
     if not cands or cands[0]['score'] < threshold:
@@ -341,7 +335,7 @@ def analyze(hits, img_w, img_h, threshold, multi_threshold, start_list=None, gua
     best = cands[0]
     best_hits = set(best['hits'])
     if g['conflict_rule']:
-        floor = g['conflict_min_score'] * threshold
+        floor = g['conflict_min_score']
         if any(c['score'] >= floor and c['number'] != best['number'] and best['number'] in c['number'] for c in cands[1:]):
             return res
     numbers = [best['number']]
@@ -375,15 +369,17 @@ def load_dump(path):
     return {os.path.basename(e['file']): e for e in json.load(open(path))}
 
 
-def simulate(file, dumps, sides, threshold, multi_threshold, start_list, guards, escalate=True):
-    """run.rs process_photo_inner: first pass, escalate when unknown and the size differs."""
+def simulate(file, dumps, sides, threshold, multi_threshold, start_list, guards, escalate=True, allow_letters=False):
+    """run.rs process_photo_inner: first pass; escalate when unknown (but not when the
+    unknown is a veto: top candidate already at the threshold) and the size differs."""
     e1 = dumps[sides[0]][file]
     w, h = e1['width'], e1['height']
-    a1 = analyze(e1['hits'], w, h, threshold, multi_threshold, start_list, guards)
-    if a1['status'] == 'unknown' and escalate and len(sides) > 1 and sides[1] > sides[0]:
+    a1 = analyze(e1['hits'], w, h, threshold, multi_threshold, start_list, guards, allow_letters)
+    vetoed = a1['status'] == 'unknown' and a1['top'] >= threshold
+    if a1['status'] == 'unknown' and not vetoed and escalate and len(sides) > 1 and sides[1] > sides[0]:
         if network_input_size(w, h, sides[0]) != network_input_size(w, h, sides[1]):
             e2 = dumps[sides[1]][file]
-            a2 = analyze(e2['hits'], w, h, threshold, multi_threshold, start_list, guards)
+            a2 = analyze(e2['hits'], w, h, threshold, multi_threshold, start_list, guards, allow_letters)
             if a2['status'] != 'unknown' or a2['top'] > a1['top']:
                 a2['escalated'] = True
                 return a2
@@ -413,7 +409,7 @@ def evaluate(labels, dumps, sides=(960, 1600), threshold=None, strictness=60, gu
         f = l['file']
         if f not in dumps[sides[0]]:
             continue
-        a = simulate(f, dumps, list(sides), thr, mt, sl, guards, escalate)
+        a = simulate(f, dumps, list(sides), thr, mt, sl, guards, escalate, allow_letters)
         if a.get('escalated'):
             R['escalated'] += 1
         truth = strip_letters(normalize_set(l['numbers']), allow_letters)
@@ -439,6 +435,9 @@ def evaluate(labels, dumps, sides=(960, 1600), threshold=None, strictness=60, gu
             elif all(p in allowed for p in pred) and any(p in truth for p in pred):
                 R['correct'] += 1
                 v = 'correct'
+            elif all(p in allowed for p in pred):
+                R['unsure'] += 1
+                v = 'unsure'
             else:
                 R['wrong'] += 1
                 v = 'wrong'

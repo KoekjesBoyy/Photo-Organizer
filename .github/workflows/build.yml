@@ -29,7 +29,9 @@ jobs:
             target: aarch64-apple-darwin
             args: --target aarch64-apple-darwin
           - name: macOS (Intel)
-            os: macos-13
+            # macos-13 (the last Intel runner) queues for hours; cross-compile on the
+            # Apple Silicon runner instead (ort downloads the x86_64 ONNX Runtime).
+            os: macos-latest
             target: x86_64-apple-darwin
             args: --target x86_64-apple-darwin
           - name: Windows
@@ -37,7 +39,9 @@ jobs:
             target: x86_64-pc-windows-msvc
             args: ""
           - name: Linux
-            os: ubuntu-22.04
+            # ort's prebuilt ONNX Runtime needs glibc 2.38+ / GCC 13 symbols
+            # (__isoc23_strtol, _M_replace_cold); 22.04 fails to link.
+            os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
             args: ""
     runs-on: ${{ matrix.os }}

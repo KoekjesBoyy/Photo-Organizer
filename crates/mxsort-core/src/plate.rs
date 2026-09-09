@@ -66,9 +66,14 @@ pub const EDGE_FACTOR: f32 = 0.5;
 /// This many numeric hits stacked in one column (same left edge, same text height) are a
 /// scoreboard, a timing tower or a map legend, never plates: ignored.
 pub const COLUMN_MIN_HITS: usize = 3;
-/// A candidate scoring at least this fraction of the threshold that *contains* the best
-/// number ("348" next to a best "34") contradicts it: the photo goes to review.
-pub const CONFLICT_MIN_SCORE: f32 = 0.5;
+/// A candidate with at least this score that *contains* the best number ("348" next to
+/// a best "34") contradicts it: the photo goes to review. A fixed value, like
+/// [`crate::burst::BURST_CONTRADICTION_SCORE`]: it must not grow with the strictness
+/// threshold, or a *higher* strictness would let the partial read through.
+pub const CONFLICT_MIN_SCORE: f32 = 0.33;
+/// Banner-height text and stacked number columns are scored with this factor instead of
+/// being dropped, so the number still shows up as a review suggestion but can never sort.
+pub const DEMOTED_FACTOR: f32 = 0.05;
 
 /// Scale for a hit's recognition confidence: 1 from [`MID_CONF`] up, [`MID_CONF_FACTOR`]
 /// from [`LOW_CONF`] up, [`LOW_CONF_FACTOR`] below.
@@ -209,20 +214,6 @@ impl StartList {
         found
     }
 
-    /// The one member that is `number` with a single character removed (`92` for a read
-    /// `921`, `75` for `750`); `None` when there is no such member or more than one.
-    pub fn unique_deletion(&self, number: &str) -> Option<&str> {
-        let mut found: Option<&str> = None;
-        for m in &self.members {
-            if m.chars().count() + 1 == number.chars().count() && is_single_edit(number, m) {
-                if found.is_some() {
-                    return None;
-                }
-                found = Some(m.as_str());
-            }
-        }
-        found
-    }
 }
 
 impl From<&[String]> for StartList {
@@ -426,8 +417,13 @@ pub enum Reason {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ScoredCandidate {
     pub number: String,
-    /// Aggregated score (sum over boxes, capped at [`SCORE_CAP`]).
+    /// Aggregated score (sum over boxes, capped at [`SCORE_CAP`]), after every guard.
     pub score: f32,
+    /// The same sum *before* the plate-likelihood guards (confidence bands, frame edge,
+    /// lone digit, banner/column demotion): `conf x size x position x line x start list`.
+    /// Burst smoothing compares this against [`crate::burst::BURST_CONTRADICTION_SCORE`],
+    /// so a demoted but clearly read other number still contradicts an inherited one.
+    pub raw_score: f32,
     /// Box of the strongest hit for this number.
     pub quad: Quad,
     /// Text of that hit as the recognizer produced it.
@@ -518,9 +514,8 @@ pub fn position_factor(center: [f32; 2], img_w: u32, img_h: u32) -> f32 {
 /// Apply the start list to a normalised number: exact member x1.3; single-edit
 /// distance to a unique member -> that member x0.8, unless the read is `strong` (a
 /// direct, high-confidence read is what it says: a late entry or wildcard rider must not
-/// be filed under the neighbouring number). A strong read that is a unique member plus
-/// one extra character (`921` where the list has `92`, `750` for `75`) is that member
-/// with a stray digit glued on -> the member x0.8. Otherwise x0.2.
+/// be filed under the neighbouring number, and a clean `100` must not become the list's
+/// `10`); a strong off-list read gets x0.2 and goes to review. Otherwise x0.2.
 fn apply_start_list(number: String, list: Option<&StartList>, strong: bool) -> (String, f32) {
     match list {
         None => (number, 1.0),
@@ -534,10 +529,7 @@ fn apply_start_list(number: String, list: Option<&StartList>, strong: bool) -> (
                     None => (number, START_LIST_MISS),
                 }
             } else {
-                match l.unique_deletion(&number) {
-                    Some(m) => (m.to_string(), START_LIST_NEAR),
-                    None => (number, START_LIST_MISS),
-                }
+                (number, START_LIST_MISS)
             }
         }
     }
@@ -553,32 +545,37 @@ pub fn analyze(
 ) -> PlateAnalysis {
     struct Agg {
         sum: f32,
+        raw_sum: f32,
         best_score: f32,
         best_hit: usize,
         /// `(hit index, score of this number in that hit)`.
         hit_scores: Vec<(usize, f32)>,
+        /// How many of those hits read a single digit (before the start list rewrote it).
+        single_reads: usize,
+        /// How many of those hits were not demoted (banner / number column): only these
+        /// corroborate a lone digit.
+        full_hits: usize,
     }
     let mut agg: BTreeMap<String, Agg> = BTreeMap::new();
     let stacked = stacked_numeric_hits(hits);
     let zero_allowed = start_list.is_some_and(|l| l.contains("0"));
 
     for (i, hit) in hits.iter().enumerate() {
-        // A column of numbers is a scoreboard or a legend, not a set of plates.
-        if stacked[i] {
-            continue;
-        }
         let chars = hit.text.chars().filter(|c| c.is_ascii_alphanumeric()).count();
         let (height, center) = box_geometry(&hit.quad, chars);
-        // Banners, pit boards and track signs: text far taller than any plate.
-        if img_h > 0 && height / img_h as f32 > MAX_TEXT_HEIGHT {
-            continue;
-        }
+        // A column of numbers is a scoreboard or a legend, and text far taller than any
+        // plate is a banner or a pit board: demoted so far that it can never sort, but kept
+        // as a review suggestion.
+        let banner = img_h > 0 && height / img_h as f32 > MAX_TEXT_HEIGHT;
+        let demotion = if stacked[i] || banner { DEMOTED_FACTOR } else { 1.0 };
         let geom = size_factor(height, img_h) * position_factor(center, img_w, img_h);
-        let conf_factor = confidence_factor(hit.conf) * edge_factor(&hit.quad, img_w, img_h);
+        let guard_factor = confidence_factor(hit.conf) * edge_factor(&hit.quad, img_w, img_h) * demotion;
         let tokens: Vec<&str> = split_tokens(&hit.text).collect();
         let line_factor = if tokens.len() >= LONG_LINE_TOKENS { LONG_LINE_FACTOR } else { 1.0 };
         // The same number twice in one line counts once (best score).
-        let mut in_hit: HashMap<String, f32> = HashMap::new();
+        // number -> (score, raw score, the read was a single digit)
+        let mut in_hit: HashMap<String, (f32, f32, bool)> = HashMap::new();
+        let demoted = demotion < 1.0;
         for tok in tokens {
             let Some((number, factor)) = normalize_token_opts(tok, opts.allow_letters, opts.digits_only_confusables)
             else {
@@ -588,15 +585,31 @@ pub fn analyze(
             if number == "0" && !zero_allowed {
                 continue;
             }
+            let single_read = number.chars().filter(|c| c.is_ascii_digit()).count() == 1;
             let strong = factor >= 1.0 && hit.conf >= START_LIST_ADOPT_MAX_CONF;
             let (number, list_factor) = apply_start_list(number, start_list, strong);
-            let score = hit.conf * conf_factor * factor * geom * line_factor * list_factor;
-            in_hit.entry(number).and_modify(|s| *s = s.max(score)).or_insert(score);
+            let raw = hit.conf * factor * geom * line_factor * list_factor;
+            let score = raw * guard_factor;
+            in_hit
+                .entry(number)
+                .and_modify(|e| {
+                    if score > e.0 {
+                        *e = (score, raw, single_read);
+                    }
+                })
+                .or_insert((score, raw, single_read));
         }
-        for (number, score) in in_hit {
-            let a = agg.entry(number).or_insert(Agg { sum: 0.0, best_score: -1.0, best_hit: i, hit_scores: Vec::new() });
+        for (number, (score, raw, single_read)) in in_hit {
+            let a = agg.entry(number).or_insert(Agg { sum: 0.0, raw_sum: 0.0, best_score: -1.0, best_hit: i, hit_scores: Vec::new(), single_reads: 0, full_hits: 0 });
             a.sum += score;
+            a.raw_sum += raw;
             a.hit_scores.push((i, score));
+            if single_read {
+                a.single_reads += 1;
+            }
+            if !demoted {
+                a.full_hits += 1;
+            }
             if score > a.best_score {
                 a.best_score = score;
                 a.best_hit = i;
@@ -611,12 +624,15 @@ pub fn analyze(
             hit_scores.insert(number.clone(), a.hit_scores.clone());
             let digits = number.chars().filter(|c| c.is_ascii_digit()).count();
             let mut score = a.sum.min(SCORE_CAP);
-            if digits == 1 && a.hit_scores.len() < 2 {
+            // A lone digit in one box - as read, whatever the start list made of it; a
+            // demoted box (scoreboard column, banner) does not corroborate.
+            if a.full_hits < 2 && (digits == 1 || a.single_reads == a.hit_scores.len()) {
                 score *= SINGLE_DIGIT_FACTOR;
             }
             ScoredCandidate {
                 number,
                 score,
+                raw_score: a.raw_sum.min(SCORE_CAP),
                 quad: hits[a.best_hit].quad,
                 source_text: hits[a.best_hit].text.clone(),
                 conf: hits[a.best_hit].conf,
@@ -638,9 +654,8 @@ pub fn analyze(
     // The best number is a prefix or suffix of another real candidate ("34" while a
     // second box read "348"): the detector clipped a digit off the winning box. The two
     // reads contradict each other and the photo goes to review, whatever the second
-    // candidate's score above [`CONFLICT_MIN_SCORE`] x threshold.
-    let conflict_floor = CONFLICT_MIN_SCORE * opts.threshold;
-    if analysis.candidates.iter().skip(1).any(|c| c.score >= conflict_floor && c.number != best_number && c.number.contains(best_number.as_str())) {
+    // candidate's score above the fixed [`CONFLICT_MIN_SCORE`].
+    if analysis.candidates.iter().skip(1).any(|c| c.score >= CONFLICT_MIN_SCORE && c.number != best_number && c.number.contains(best_number.as_str())) {
         return analysis;
     }
     let mut numbers = vec![best_number.clone()];
@@ -806,12 +821,16 @@ mod tests {
     }
 
     #[test]
-    fn banner_text_is_ignored() {
+    fn banner_text_is_demoted_not_sorted() {
         let opts = PlateOptions::for_strictness(60, false);
-        // A "25" that is 300 px tall in a 1000 px photo is a banner or pit board: no candidate.
+        // A "25" that is 300 px tall in a 1000 px photo is a banner or pit board: never
+        // sorted, not even at strictness 0, but still offered on the review screen.
         let hits = vec![hit("25", 0.99, 300.0, 350.0, 400.0, 300.0)];
-        let a = analyze(&hits, 1000, 1000, &opts, None);
-        assert!(a.candidates.is_empty(), "{:?}", a.candidates);
+        let a = analyze(&hits, 1000, 1000, &PlateOptions::for_strictness(0, false), None);
+        assert_eq!(a.status, PlateStatus::Unknown, "{:?}", a.candidates);
+        assert_eq!(a.candidates[0].number, "25");
+        assert!(a.candidates[0].score < 0.1, "{}", a.candidates[0].score);
+        assert!(a.candidates[0].raw_score > 1.0, "the raw score keeps the evidence: {}", a.candidates[0].raw_score);
         // 13 % is still a (very close) plate.
         let hits = vec![hit("25", 0.99, 400.0, 435.0, 170.0, 130.0)];
         let a = analyze(&hits, 1000, 1000, &opts, None);
@@ -892,12 +911,14 @@ mod tests {
             hits.push(hit(pos, 0.99, 320.0, y, 14.0, 23.0));
             hits.push(hit(lap, 0.99, 346.0, y, 28.0, 23.0));
         }
-        let a = analyze(&hits, 1024, 768, &opts, None);
-        assert!(a.candidates.is_empty(), "{:?}", a.candidates);
+        let a = analyze(&hits, 1024, 768, &PlateOptions::for_strictness(0, false), None);
+        assert_eq!(a.status, PlateStatus::Unknown, "{:?}", a.candidates);
+        assert!(a.candidates.iter().all(|c| c.score < 0.1), "demoted, kept for review: {:?}", a.candidates);
         // A legend that repeats "10 m" three times must not sum up to a sorted "10".
         let hits = vec![hit("10 m", 0.99, 840.0, 1655.0, 60.0, 28.0), hit("10 m", 0.99, 840.0, 1680.0, 60.0, 30.0), hit("10 m", 0.99, 840.0, 1707.0, 60.0, 30.0)];
-        let a = analyze(&hits, 1749, 1749, &opts, None);
-        assert!(a.candidates.is_empty(), "{:?}", a.candidates);
+        let a = analyze(&hits, 1749, 1749, &PlateOptions::for_strictness(0, false), None);
+        assert_eq!(a.status, PlateStatus::Unknown, "{:?}", a.candidates);
+        assert!(a.candidates[0].score < 0.1, "{}", a.candidates[0].score);
         // Front board + side plate of one bike (two boxes, different heights) still add up.
         let hits = vec![hit("18", 0.9, 480.0, 490.0, 40.0, 20.0), hit("18", 0.9, 480.0, 560.0, 60.0, 30.0)];
         let a = analyze(&hits, 1000, 1000, &opts, None);
@@ -906,22 +927,45 @@ mod tests {
     }
 
     #[test]
-    fn start_list_adopts_a_member_plus_one_glued_digit() {
+    fn strong_off_list_read_goes_to_review_not_to_a_shorter_member() {
         let opts = PlateOptions::for_strictness(60, false);
-        let list = StartList::parse("92 75 58");
-        // A strong read "921" where the list has 92: the member with a stray digit -> 92 x0.8.
-        let hits = vec![hit("921", 0.98, 455.0, 470.0, 90.0, 60.0)];
+        let list = StartList::parse("10 18 42");
+        // A clean "100" (a rider missing from the list) must not be filed under 10.
+        let hits = vec![hit("100", 0.99, 455.0, 470.0, 90.0, 60.0)];
         let a = analyze(&hits, 1000, 1000, &opts, Some(&list));
-        assert_eq!(a.numbers, vec!["92"]);
-        assert!((a.candidates[0].score - 0.98 * 1.5 * START_LIST_NEAR).abs() < 1e-5);
-        // Ambiguous ("758" could be 75 or 58): not adopted, goes to review.
-        let hits = vec![hit("758", 0.98, 455.0, 470.0, 90.0, 60.0)];
-        let a = analyze(&hits, 1000, 1000, &opts, Some(&list));
-        assert_eq!(a.status, PlateStatus::Unknown);
-        assert_eq!(a.candidates[0].number, "758");
-        assert_eq!(list.unique_deletion("758"), None);
-        assert_eq!(list.unique_deletion("921"), Some("92"));
-        assert_eq!(list.unique_deletion("92"), None, "same length is a substitution, not a deletion");
+        assert_eq!(a.status, PlateStatus::Unknown, "{:?}", a.numbers);
+        assert_eq!(a.candidates[0].number, "100", "kept as read for the review screen");
+        assert!((a.candidates[0].score - 0.99 * 1.5 * START_LIST_MISS).abs() < 1e-5);
+        // Two clean reads 63 and 65 with 6 on the list: neither becomes "6".
+        let hits = vec![hit("63", 0.99, 300.0, 470.0, 60.0, 60.0), hit("65", 0.99, 600.0, 470.0, 60.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, Some(&StartList::parse("6 18")));
+        assert!(a.candidates.iter().all(|c| c.number != "6"), "{:?}", a.candidates);
+    }
+
+    #[test]
+    fn conflict_veto_does_not_weaken_with_strictness() {
+        // "34" clearly read, a weak "348" elsewhere (score ~0.44): the conflict rule sends
+        // the photo to review at the default and must still do so at strictness 100.
+        let hits = vec![hit("34", 0.99, 460.0, 470.0, 80.0, 60.0), hit("348", 0.85, 20.0, 20.0, 90.0, 40.0)];
+        let a60 = analyze(&hits, 1000, 1000, &PlateOptions::for_strictness(60, false), None);
+        assert!(a60.candidates[1].score >= CONFLICT_MIN_SCORE, "{:?}", a60.candidates);
+        assert_eq!(a60.status, PlateStatus::Unknown);
+        for s in [0u8, 40, 79, 90, 100] {
+            let a = analyze(&hits, 1000, 1000, &PlateOptions::for_strictness(s, false), None);
+            assert_eq!(a.status, PlateStatus::Unknown, "strictness {s}: {:?}", a.numbers);
+        }
+    }
+
+    #[test]
+    fn lone_digit_rewritten_by_the_start_list_is_still_a_lone_digit() {
+        let opts = PlateOptions::for_strictness(60, false);
+        // A weak lone "1" (conf 0.8, one box) that is one edit from the unique member 18:
+        // the start list may rewrite it, but it stays a single-digit read in one box.
+        let hits = vec![hit("1", 0.8, 485.0, 470.0, 30.0, 60.0)];
+        let a = analyze(&hits, 1000, 1000, &opts, Some(&StartList::parse("18 42")));
+        assert_eq!(a.status, PlateStatus::Unknown, "{:?}", a.candidates);
+        assert_eq!(a.candidates[0].number, "18");
+        assert!((a.candidates[0].score - 0.8 * MID_CONF_FACTOR * 1.5 * START_LIST_NEAR * SINGLE_DIGIT_FACTOR).abs() < 1e-5);
     }
 
     #[test]

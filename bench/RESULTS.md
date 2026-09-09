@@ -25,26 +25,39 @@ this round, see "Label audit").
      (`confidence_factor`). Measured on the top candidates of the scaled pipeline: conf
      < 0.7 was right 4 times out of 16, 0.7-0.8 5 of 15, 0.8-0.9 13 of 17, >= 0.9 118 of
      156. The size factor (up to 1.5) used to lift a 0.6 read over the threshold.
-   - *banner cut-off*: text taller than 14 % of the image height is ignored
-     (`MAX_TEXT_HEIGHT`). All 12 such top candidates were wrong (grid boards, banners,
-     hallucinated boxes over a whole rider).
-   - *lone digit*: a single-digit number seen in one box only is scaled x0.4
-     (`SINGLE_DIGIT_FACTOR`). Single-digit top candidates were right 7 times out of 30
-     (track markers, logos, cut-off plates, tyres).
+   - *banner cut-off*: text taller than 14 % of the image height is scaled x0.05
+     (`MAX_TEXT_HEIGHT`, `DEMOTED_FACTOR`): never sortable, but still a review suggestion.
+     All 12 such top candidates were wrong (grid boards, banners, hallucinated boxes over a
+     whole rider).
+   - *lone digit*: a single-digit *read* seen in one box only is scaled x0.4
+     (`SINGLE_DIGIT_FACTOR`) - judged on what was read, before the start list rewrites it,
+     and a demoted box (banner, column) does not count as the second box. Single-digit top
+     candidates were right 7 times out of 30 (track markers, logos, cut-off plates, tyres).
    - *frame edge*: a box within 2 % of the image border is scaled x0.5 (`edge_factor`):
      a digit may be outside the frame ("36" for 136, "6" clipped at the top edge).
    - *zero*: "0" is never a rider number unless the start list has one (tyres and rings
      read as 0; the tail digit of a hidden "10"/"40").
    - *number column*: three or more numeric hits stacked in one column with the same left
-     edge and text height are a scoreboard, a timing tower or a map legend and are
-     ignored (`stacked_numeric_hits`). Without it a legend that says "10 m" three times
+     edge and text height are a scoreboard, a timing tower or a map legend and are scaled
+     x0.05 (`stacked_numeric_hits`). Without it a legend that says "10 m" three times
      summed to a sorted "10", and an LED leaderboard sorted an overview shot into "3"/"25".
-   - *partial-read conflict*: a second number that is a substring of the best one
-     ("34" next to "348") is not a second rider; when the *best* number is the substring
-     the reads contradict each other and the photo goes to review.
-   - *start list, one glued digit*: a strong off-list read that is a unique member plus
-     one character ("921" where the list has 92, "750" for 75) is filed under the member
-     (x0.8). Substitutions of strong reads are still never adopted.
+   - *escalation keeps a veto*: the second detection pass runs only when the first pass
+     found nothing at the threshold; a photo the conflict rule sent to review is not
+     re-decided by a narrower second-pass read.
+   - *raw score for bursts*: every candidate also carries `raw_score` (the sum before the
+     guards); burst smoothing compares that against its fixed contradiction score, so a
+     clearly read other number still blocks inheritance after the guards demoted it.
+   - *partial-read conflict*: a second candidate scoring at least a fixed 0.33 that
+     *contains* the best number ("348" next to a best "34") means the detector clipped a
+     digit off the winning box: the photo goes to review. A candidate that is a substring
+     of the best ("34" next to "348") is a partial read of the same plate, not a second
+     rider.
+   - *start list*: unchanged rule, kept deliberately - a strong off-list read stays what
+     it says (x0.2, review). An earlier round-2 draft filed a strong read that was a list
+     member plus one glued digit ("921" -> 92) under the member; a review of the code
+     showed it also files a clean "100" under a list's "10" and two riders 63/65 under
+     "6", so it was removed before merging. The remaining adoption (a *weak* read one edit
+     from a unique member) is the round-1 behaviour.
 3. **Strictness remap** (`threshold_for_strictness`, the one place): piecewise linear,
    0.50 at 0, 0.66 at the default 60, 1.12 at 100 (was 0.30 / 0.66 / 0.90). Chosen from
    the threshold curve below: 0.66 keeps the most correct reads with <= 3 % of all photos
@@ -86,11 +99,10 @@ Per strictness with the final pipeline (short side 960, escalation 1600, no star
 | ~37 | 0.60 | 76 / 5 / 110 | 5 | 66.1 % | 2.78 % |
 | 60 | 0.66 | 75 / 5 / 111 | 4 | 66.1 % | 2.50 % |
 | 72 | 0.80 | 68 / 5 / 118 | 4 | 64.2 % | 2.50 % |
-| 81 | 0.90 | 60 / 6 / 125 | 4 | 61.9 % | 2.78 % |
-| 90 | 1.00 | 59 / 5 / 127 | 3 | 61.9 % | 2.22 % |
+| 81 | 0.90 | 60 / 5 / 125 | 4 | 61.9 % | 2.50 % |
+| 90 | 1.00 | 59 / 4 / 127 | 3 | 61.9 % | 1.94 % |
 | 93 | 1.04 | 60 / 2 / 129 | 2 | 62.5 % | 1.11 % |
 | 100 | 1.12 | 48 / 1 / 142 | 1 | 59.4 % | 0.56 % |
-
 (offline scorer over both hit dumps, identical to `mxsort eval` at 0.50 / 0.66 / 1.12; the
 full curve: `python3 bench/offline_eval.py --curve`)
 
@@ -124,6 +136,24 @@ Offline frontier (max correct reads subject to a wrong-folder ceiling over all 3
 | + confidence bands, banner, lone digit | thr 1.04: 59 | thr 1.12: 47 | thr 1.30: 22 |
 | + conflict rule, unsure/letters metric | thr 1.04: 60 | thr 1.04: 60 | thr 1.26: 27 |
 | + frame edge, zero, number column (final) | thr 0.54: 79 / thr 0.66: 75 | thr 1.04: 60 | thr 1.12: 48 |
+
+## Review of the round-2 code
+
+The diff and the surrounding modules were read for correctness, regressions, safety and
+performance, and every finding was tried on the real functions before it counted
+(20 findings). Confirmed and fixed before merging to
+`main`, each with a unit test: the conflict floor scaled with the strictness threshold
+(a photo in review at strictness 60 could be *sorted* at 79+; now a fixed 0.33), the
+strong-read start-list adoption (removed, see above), the lone-digit guard keyed on the
+number *after* the start list rewrote it (now on the read), the burst contradiction check
+comparing guard-scaled scores (now `raw_score`), banner/column hits dropped from the
+review candidates (now demoted x0.05), two stale expectations in the headless Tauri test
+(a bib and a grid board must stay unknown), the Python port ignoring `--allow-letters`,
+and the eval's "unsure" verdict missing for photos with a confident number. Refuted (kept
+as designed): letters-off mapping a "93B" plate through the confusable map, a NaN path
+that is unreachable, the lone-digit cap making a one-box single digit unsortable at the
+default, and the escalation rule overriding a first-pass veto (fixed anyway, above,
+because it only moves photos towards review).
 
 ## Label audit
 

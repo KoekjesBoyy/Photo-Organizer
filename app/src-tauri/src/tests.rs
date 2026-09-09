@@ -42,11 +42,11 @@ const TEST_PHOTOS: [(&str, Option<&str>); 10] = [
     ("wm_10301128.jpg", Some("24")),
     ("wm_10301256.jpg", Some("57")),
     ("wm_10579311.jpg", Some("921")),
-    ("wm_142099799.jpg", Some("34")),
+    ("wm_142099799.jpg", None), // a spectator's bib, no bike: the labels say none
     ("wm_15341077.jpg", Some("291")),
     ("wm_15847801.jpg", Some("116")),
     ("ov_52f6cd5e-79de-41fa-9903-170ad71e4e51.jpg", Some("76")),
-    ("ov_544ba904-36de-40f9-a6f3-fe5ec4d92dc8.jpg", Some("30")),
+    ("ov_544ba904-36de-40f9-a6f3-fe5ec4d92dc8.jpg", None), // a hand-held grid board, not a plate
     ("wm_1305739.jpg", None),
     ("wm_15865475.jpg", None),
 ];
