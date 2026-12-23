@@ -58,7 +58,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust (version from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+        shell: bash
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: test
@@ -91,7 +93,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust (version from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+        shell: bash
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: installer
@@ -103,20 +107,24 @@ jobs:
       - name: Tauri command line
         run: npm ci --prefix app
 
-      # A clean Windows PC may not have the Visual C++ runtime. Shipping its DLLs next to the
-      # program means nobody has to install anything else.
-      - name: Collect the Visual C++ runtime
+      # A clean Windows PC may miss the Visual C++ runtime, and ONNX Runtime wants its own
+      # DirectML.dll. Both go next to the program, so nobody has to install anything else.
+      - name: Collect the libraries Windows needs
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          cargo build --release -p mxsort-core
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
           $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
-          New-Item -ItemType Directory -Force app/src-tauri/vcruntime | Out-Null
+          New-Item -ItemType Directory -Force app/src-tauri/winlibs | Out-Null
           foreach ($dll in 'msvcp140.dll','msvcp140_1.dll','vcruntime140.dll','vcruntime140_1.dll') {
-            Copy-Item (Join-Path $crt.FullName $dll) app/src-tauri/vcruntime/
+            Copy-Item (Join-Path $crt.FullName $dll) app/src-tauri/winlibs/
           }
-          '{"bundle":{"resources":{"vcruntime/*.dll":"./"}}}' | Out-File -Encoding ascii app/src-tauri/vcruntime.json
-          "TAURI_EXTRA=--config src-tauri/vcruntime.json" >> $env:GITHUB_ENV
+          Copy-Item (Get-Item target/release/DirectML.dll).ResolveLinkTarget($true).FullName app/src-tauri/winlibs/DirectML.dll -ErrorAction SilentlyContinue
+          if (-not (Test-Path app/src-tauri/winlibs/DirectML.dll)) { Copy-Item target/release/DirectML.dll app/src-tauri/winlibs/ }
+          Get-ChildItem app/src-tauri/winlibs
+          '{"bundle":{"resources":{"winlibs/*.dll":"./"}}}' | Out-File -Encoding ascii app/src-tauri/winlibs.json
+          "TAURI_EXTRA=--config src-tauri/winlibs.json" >> $env:GITHUB_ENV
 
       - name: Build the installer
         shell: bash
@@ -130,8 +138,8 @@ jobs:
           $dumpbin = Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -Last 1
           $deps = & $dumpbin /dependents target\release\mx-sorter.exe | Select-String '\.dll' | ForEach-Object { $_.Line.Trim() }
           $deps
-          foreach ($d in $deps | Where-Object { $_ -match '^(msvcp|vcruntime|concrt|vcomp)' }) {
-            if (-not (Test-Path "app/src-tauri/vcruntime/$d")) { throw "$d is needed but not shipped" }
+          foreach ($d in $deps | Where-Object { $_ -match '^(msvcp|vcruntime|concrt|vcomp|directml|onnxruntime)' }) {
+            if (-not (Test-Path "app/src-tauri/winlibs/$d")) { throw "$d is needed but not shipped" }
           }
 
       - name: Give the files clear names

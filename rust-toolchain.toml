@@ -1,0 +1,5 @@
+# Pinned: ort-sys 2.0.0-rc.13 breaks on Windows with the newer cargo build-folder layout,
+# and a fixed compiler makes every release reproducible.
+[toolchain]
+channel = "1.96.1"
+profile = "minimal"

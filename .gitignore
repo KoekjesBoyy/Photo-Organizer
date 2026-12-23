@@ -5,6 +5,9 @@
 node_modules/
 # Tauri (generated at build time)
 app/src-tauri/gen/schemas/
+# Windows libraries collected by the release build
+app/src-tauri/winlibs/
+app/src-tauri/winlibs.json
 # Python bench
 bench/.venv/
 __pycache__/
