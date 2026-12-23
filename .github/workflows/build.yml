@@ -1,77 +1,179 @@
-name: Build MX Sorter
+name: Build and release
+
+# Every push is tested on Windows and Linux.
+# A push to main whose version (root Cargo.toml) has no GitHub release yet also builds the
+# installers for Windows, macOS and Linux and publishes them as release v<version>.
+# So: a new version = change one number, push, done.
+# "Run workflow" builds the installers without publishing anything.
 
 on:
   push:
-    branches: [main]
-    tags: ["v*"]
+    branches: [main, "wip/**"]
+    paths-ignore: ["docs/**", "**/*.md", "bench/**", "test-data/**"]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
-  test:
-    name: Test (macOS)
-    runs-on: macos-latest
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build: ${{ steps.v.outputs.build }}
+      publish: ${{ steps.v.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - name: Core, CLI and headless Tauri IPC tests
-        run: cargo test --release -p mxsort-core -p mxsort-cli -p mx-sorter
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          test -n "$version"
+          build=false; publish=false
+          if [ "$GITHUB_REF" = refs/heads/main ] && ! gh release view "v$version" >/dev/null 2>&1; then
+            build=true; publish=true
+          fi
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then build=true; fi
+          case "$MESSAGE" in *"[installers]"*) build=true ;; esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "MX Sorter $version - installers: $build - publish: $publish" >> "$GITHUB_STEP_SUMMARY"
 
-  build:
-    name: Build ${{ matrix.name }}
-    needs: test
+  test:
+    name: Test (${{ matrix.name }})
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: macOS (Apple Silicon)
-            os: macos-latest
-            target: aarch64-apple-darwin
-            args: --target aarch64-apple-darwin
-          - name: macOS (Intel)
-            # macos-13 (the last Intel runner) queues for hours; cross-compile on the
-            # Apple Silicon runner instead (ort downloads the x86_64 ONNX Runtime).
-            os: macos-latest
-            target: x86_64-apple-darwin
-            args: --target x86_64-apple-darwin
-          - name: Windows
-            os: windows-latest
-            target: x86_64-pc-windows-msvc
-            args: ""
-          - name: Linux
-            # ort's prebuilt ONNX Runtime needs glibc 2.38+ / GCC 13 symbols
-            # (__isoc23_strtol, _M_replace_cold); 22.04 fails to link.
-            os: ubuntu-24.04
-            target: x86_64-unknown-linux-gnu
-            args: ""
+          - { name: Windows, os: windows-latest }
+          - { name: Linux, os: ubuntu-24.04 }
     runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: test
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libgtk-3-dev
+      - name: Core, command line and app tests
+        run: cargo test --profile ci -p mxsort-core -p mxsort-cli -p mx-sorter
+
+  build:
+    name: Installer (${{ matrix.name }})
+    needs: [version, test]
+    if: needs.version.outputs.build == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest }
+          # The prebuilt ONNX Runtime needs glibc 2.38+, so Ubuntu 24.04 / Debian 13 or newer.
+          - { name: Linux, os: ubuntu-24.04 }
+          # Apple Silicon only: ONNX Runtime no longer ships a library for Intel Macs.
+          - { name: macOS, os: macos-latest }
+    runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
-      - name: Linux dependencies
+        with:
+          shared-key: installer
+      - name: Linux libraries
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libgtk-3-dev
-      - name: Install Tauri CLI
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libgtk-3-dev patchelf
+      - name: Tauri command line
         run: npm ci --prefix app
-      - name: Build app bundles
-        run: npm run --prefix app tauri -- build ${{ matrix.args }}
-      - name: Upload bundles
-        uses: actions/upload-artifact@v4
+
+      # A clean Windows PC may not have the Visual C++ runtime. Shipping its DLLs next to the
+      # program means nobody has to install anything else.
+      - name: Collect the Visual C++ runtime
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
+          New-Item -ItemType Directory -Force app/src-tauri/vcruntime | Out-Null
+          foreach ($dll in 'msvcp140.dll','msvcp140_1.dll','vcruntime140.dll','vcruntime140_1.dll') {
+            Copy-Item (Join-Path $crt.FullName $dll) app/src-tauri/vcruntime/
+          }
+          '{"bundle":{"resources":{"vcruntime/*.dll":"./"}}}' | Out-File -Encoding ascii app/src-tauri/vcruntime.json
+          "TAURI_EXTRA=--config src-tauri/vcruntime.json" >> $env:GITHUB_ENV
+
+      - name: Build the installer
+        shell: bash
+        run: cd app && npx tauri build $TAURI_EXTRA
+
+      - name: Check which system libraries the program needs
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $dumpbin = Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -Last 1
+          $deps = & $dumpbin /dependents target\release\mx-sorter.exe | Select-String '\.dll' | ForEach-Object { $_.Line.Trim() }
+          $deps
+          foreach ($d in $deps | Where-Object { $_ -match '^(msvcp|vcruntime|concrt|vcomp)' }) {
+            if (-not (Test-Path "app/src-tauri/vcruntime/$d")) { throw "$d is needed but not shipped" }
+          }
+
+      - name: Give the files clear names
+        shell: bash
+        run: |
+          mkdir -p out
+          b=target/release/bundle
+          case "$RUNNER_OS" in
+            Windows) cp $b/nsis/*-setup.exe "out/MX-Sorter-$VERSION-Windows.exe" ;;
+            macOS)   cp $b/dmg/*.dmg "out/MX-Sorter-$VERSION-Mac.dmg" ;;
+            Linux)   cp $b/appimage/*.AppImage "out/MX-Sorter-$VERSION-Linux.AppImage"
+                     cp $b/deb/*.deb "out/MX-Sorter-$VERSION-Linux.deb" ;;
+          esac
+          ls -la out
+      - uses: actions/upload-artifact@v4
         with:
-          name: mx-sorter-${{ matrix.target }}
-          if-no-files-found: warn
-          path: |
-            target/**/release/bundle/dmg/*.dmg
-            target/**/release/bundle/macos/*.app
-            target/**/release/bundle/msi/*.msi
-            target/**/release/bundle/nsis/*.exe
-            target/**/release/bundle/appimage/*.AppImage
-            target/**/release/bundle/deb/*.deb
+          name: installer-${{ matrix.name }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish
+    needs: [version, build]
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: Publish the release
+        run: |
+          awk -v v="$VERSION" '/^## /{on=($2==v)} on&&!/^## /' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no text for $VERSION"; exit 1; }
+          cat .github/release-footer.md >> notes.md
+          ls files
+          test "$(ls files | wc -l)" -eq 4
+          gh release create "v$VERSION" files/* --target "$GITHUB_SHA" --title "MX Sorter $VERSION" --notes-file notes.md

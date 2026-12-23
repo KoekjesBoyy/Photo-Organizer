@@ -1,0 +1,5040 @@
+[
+ {
+  "file": "web_01205f18676a.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Magazine cover (ONBOARD magazine N.164, Stark Varg vs Triumph TF 450) with two MX riders; both front number boards are blank white/grey with no digits. The only numbers on the page are the issue number, the year 2025 and the model name 450 - none are rider numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_0145c6957d91.jpg",
+  "numbers": [
+   "15",
+   "77"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 210,
+  "notes": "Dispute: whether the 77 on the parked staging bike counts. Front board and left side plate of the KTM read 15 unambiguously. The second bike (right edge, rider in yellow standing beside it) is a full race bike, not a wheel fragment, and its white front plate reads 77 with no alternative reading despite soft focus. Labeling rule 8 lists every rider in frame and prior labels judge background plates on legibility, not on whether the bike is racing, so 77 goes in numbers and multi_rider is true. Digit height: front 15 ~210 px, side 15 ~140 px, background 77 ~160 px.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_0373221950a2.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: family portrait of a woman with three children in a field at sunset. No bike, no plate, no numbers anywhere.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_04ddbe330ada.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Rider on a red GasGas two-stroke shot from behind/left while scrubbing over a berm; front board faces away, both side plates are hidden by the angle and rear fender, and the jersey back shows only sponsor text. Background paddock bikes carry no legible numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_05a5d8a212eb.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: a row of baseball/softball bats hanging on a brick wall. Only brand and model text (EASTON, GHOST, 120, 10 PRISM), which are not rider numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_0b0a7475d8d0.jpg",
+  "numbers": [
+   "111"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 76,
+  "notes": "Single rider roosting through a berm; large front number board reads 111 in dark blue on white (Czech MX board), unobstructed and sharp.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_0cdf0dc6e2c3.jpg",
+  "numbers": [
+   "1",
+   "10",
+   "22"
+  ],
+  "uncertain_numbers": [
+   "18",
+   "2"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 53,
+  "notes": "Team group shot, six bikes lined up with riders. Front boards are yellow with green/dark digits and carry letter prefixes: 'T10' (bike 1), 'M22' (bike 3), 'C1' (bike 6) - digits recorded, prefix letters dropped. Bike 2's front board is largely hidden by handlebar/leg and probably shows a '2'. Bikes 4 and 5 (plates around 'T?' and 'M1?') are too small, dirty and blurred to read at all.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_0e3e54913f5d.jpg",
+  "numbers": [
+   "672"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Two riders shot from behind climbing out of a wooded section; the image file itself is horizontally mirrored (all lettering reads backwards). After flipping, the red KTM rider's back jersey reads 672 above the name LANE HEIMS. No number board or side plate is visible from this rear angle, so plate_readable is none; the jersey digits are about 325 px tall in the original. The left rider's number is not visible at all.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_0ed7098bd800.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Graduation portrait of a young man in cap and gown sitting by a pond; not motocross, no bike or plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_0fefd35e4821.jpg",
+  "numbers": [
+   "2"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 114,
+  "notes": "Single Yamaha rider carving a sand berm; front number board fully visible with one large centred digit '2' (both plate edges and the YAMAHA decal in frame, so no second digit is cut off). Side plate hidden behind the rider's boot.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1031daedbd16.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: senior portrait, teenager walking away with a varsity letterman jacket over his shoulder. The '88' patch, '2025' and '3A CONF CHAMPS 2023' are school/football lettering, not a race number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_10471e3db9db.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: a Rockstar-branded electric mountain bike on a workshop stand. The stylised '04' on the white seat stay is part of the 'MOUNTAIN CROSS 04' frame graphic (model marking), not a rider number; no number plate at all.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_10fec6877642.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Product shot of four red practice starting gates (Risk Racing) standing on dirt. No bike, no rider, no number plate anywhere.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_110ecec83bcb.jpg",
+  "numbers": [
+   "29"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 60,
+  "notes": "Single rider in orange Jopa gear jumping a black/blue Yamaha; large white '29' on the rear side plate, sharp and unambiguous (~59px digits). The white 'G' on the boot is the Gaerne logo, not a number; front board is turned away.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_114648d54425.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Pit still-life: a Fox/Monster Honda helmet with goggles and gloves on a bench in front of a red Showa truck. No bike, no number plate, no digits anywhere on the helmet.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1161e1a1dc51.jpg",
+  "numbers": [
+   "30"
+  ],
+  "uncertain_numbers": [
+   "18"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 65,
+  "notes": "Side-on kids' start gate with parents holding bikes. '30' fully clear on the orange KTM front board. The '18' plate at far left is sharp but its plate runs off the left frame edge with only ~8px of white before the '1', so a leading digit could be cut - kept uncertain. A third bike shows '11' plus a third digit hidden behind a shovel handle (not guessable).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_12720c1feab6.jpg",
+  "numbers": [
+   "94"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 108,
+  "notes": "Panning shot of a Suzuki supercross rider; the rear/side number plate at the bottom right reads a dark '94' on white. Despite the motion-blurred background the plate itself is sharp enough to be unambiguous.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_134558fc23c3.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: yellow Porsche LMDh sports prototype on a street circuit (Long Beach, ACURA/LiUNA banners). No motorcycle and no rider number plate; the car's competition number and the '200'/'100' distance-marker boards are not rider numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_143a61623e4d.jpg",
+  "numbers": [
+   "28"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 120,
+  "notes": "Parked Rockstar Husqvarna FC450 in the pit awning (no rider). Big black '28' on the white rear side plate (~130px digits); the same '28' is repeated on the front number board on the fork and on the bike stand ('28 CRAIG'). Second Husqvarna at far left shows no number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_169d66ebff8f.jpg",
+  "numbers": [
+   "34",
+   "88",
+   "93"
+  ],
+  "uncertain_numbers": [
+   "26",
+   "4",
+   "96"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 88,
+  "notes": "First-turn pack shot; front number boards readable on three riders: '88' (centre, dark blue Husqvarna), '93' (right, Monster Kawasaki, ~85px digits) and '34' (left, red Honda). Uncertain: the plate behind the 93 rider reads '2' plus a 6/8 that cannot be separated, and a lone '4' on a white board mid-frame is boxed in by a shoulder and a green shroud so extra digits may be hidden. A fourth, blown-out white plate in the background (behind the 88) is unreadable - it could be 88/98/96 - so it is left out. The '2' on the background spectator banner is not a rider number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_185fac95f017.jpg",
+  "numbers": [
+   "705"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 85,
+  "notes": "Single rider on a white/blue Yamaha, sharp panning shot. Side number plate reads 705 in large white digits; the same 705 is repeated on the jersey back. A blurred second bike far left in the background has no readable number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_188372e0c911.jpg",
+  "numbers": [
+   "17"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 315,
+  "notes": "Single GEICO Honda whipping upside-down in mid-air; rear side plate reads 17 unambiguously (verified after 180-degree rotation) and the large front number board carries the same stylised 17.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_190d2b5d5bf6.jpg",
+  "numbers": [
+   "33"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 155,
+  "notes": "Single rider on a green Kawasaki KX cresting a sand hill. Left side plate shows a large, unambiguous white 33 on black; the jersey back/shoulder also carries 33 above the rider name.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_19f5adc48239.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Dusk backlit silhouette of one rider jumping against the sky; bike and plates are a pure black shape, 4x crop shows no digits at all.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1a14a76cc80a.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "338",
+   "50"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": true,
+  "digit_height_px": 135,
+  "notes": "First-turn pack; lead GEICO Honda front board clearly shows 3-3-? with the third digit's lower half hidden behind the red front fender - one visible counter plus the same team/bike as the 338 elsewhere in this set makes 338 the likely read; left-hand rider's front plate reads 5? but is motion-blurred (second digit 0 or 6); other riders' plates unreadable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1a7e31ce28d9.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: an American-football player in a sleeveless warm-up shirt walking on a stadium field. No bike, no number plate, no visible number on him.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1a968e71082c.jpg",
+  "numbers": [
+   "144",
+   "242",
+   "252",
+   "42",
+   "80",
+   "81"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 112,
+  "notes": "Enduro/off-road group riding across a meadow; six front number boards are legible left to right: 80 (blue Yamaha), 144 (white enduro board), 81 (yellow board), 242 (yellow board), 42 (orange KTM), 252 (white KTM board, P. Pettersson). A further rider behind the 42 bike is occluded with no visible number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1b150843fd2f.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Aerial drone shot of an empty sand motocross track with tower and industrial estate behind; no riders or bikes anywhere in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1b692f7ec1a8.jpg",
+  "numbers": [
+   "99"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 73,
+  "notes": "Single supercross rider (Stark/red gear) jumping in front of a World Supercross Championship banner; yellow FIM front number board reads 99 sharply. Side plates not visible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1b96b40653d9.jpg",
+  "numbers": [
+   "574"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 79,
+  "notes": "Single rider whipping a Red Bull KTM; light-blue '574' on the dark blue front number board, fully legible (~77px digits). No other rider in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1ce98ee8148d.jpg",
+  "numbers": [
+   "511"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 95,
+  "notes": "Single rider on a red/white Honda cornering; green side number plate on the rear fender reads 511 in large white digits, unambiguous at 3x zoom. Front board not visible from this angle.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1dbb630e15bd.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Four Monster Energy promo models posing at a paddock stand; no bike and no number plate. Only background text is a screen reading 'JOEY SAVA...' - no digits.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1dd1d8d5937c.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Product shot of a red Risk Racing bike stand / lock-down bar on dirt, with only the front wheel and fork of a green Kawasaki in frame. No number board or side plate in the picture, and no rider.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1dd71cb1cdc5.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "20",
+   "3"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 52,
+  "notes": "Paddock group photo: six people behind a new Kayo K6R which carries no race numbers (the '2D' tabs on shroud and rear fender are the 2D graphics brand decal, not a number). At the far left frame edge a parked red/blue bike shows a rear side plate with a yellow-outlined 3, but the plate runs out of frame / behind the seat so a leading digit could be hidden - listed as uncertain.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1e422e917495.jpg",
+  "numbers": [
+   "11",
+   "13",
+   "219",
+   "23",
+   "46",
+   "5"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 55,
+  "notes": "Six riders roosting across a hilltop, all front number boards legible: 46, 13, 5 (single digit, full board width visible), 219, 23, 11. Two tiny background figures have no readable plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1e57773b7833.jpg",
+  "numbers": [
+   "81"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 75,
+  "notes": "Single rider head-on in a rutted berm, yellow Suzuki; red front number board reads 81 (white digits, stylised flag-serif 1, crossed by a brake cable but unambiguous). Side plates not visible from this angle.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_1f7851b0c223.jpg",
+  "numbers": [
+   "56"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 173,
+  "notes": "Post-race celebration in the stadium; large white '56' on the Kawasaki's side number plate, very clear. Distractors present: '250SR' (model), '1974' on the jersey, and a '21' on a background crew member - none are rider race numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_202ab7539154.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "KTM 50 mini rider roosting out of a rut, shot from the front-right; the front number board is turned away behind the forks and the side plates carry only KTM graphics, no digits in any crop.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_2352bf588272.jpg",
+  "numbers": [
+   "17",
+   "205",
+   "216",
+   "268",
+   "32",
+   "77"
+  ],
+  "uncertain_numbers": [
+   "188"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 50,
+  "notes": "Big start-straight pack (Monica Bay 2014). Confident front plates: 17 (lead Honda, centre), 205 (jumping rider, right), 216 (far-left orange rider), 32 ('BIG DON' yellow plate bottom-left, largest digits ~50px), 77 (white plate on the red Honda low centre-right), 268 (blue rider right of centre). Uncertain: blue rider left of centre reads 188 (could be 198/166 - overexposed and blurred); the green Kawasaki behind the yellow-jersey rider also looks like 77 but is too soft to confirm. Other plates (a partial 8/9 on a red bike, a green bike bottom-right) are unreadable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_236d988899c6.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "85"
+  ],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Static product photo of a parked PITPIPZ/Perth Pit Bikes mini two-stroke on a dirt road, no rider and no race. '85' is printed twice as part of the graphics kit (front board area and side shroud) and is the 85cc model designation, not a race number, so excluded per the model/engine-size rule; that front-board '85' is about 60 px tall in the original.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_23abe1ddea3a.jpg",
+  "numbers": [
+   "111"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 315,
+  "notes": "Sidecar-cross outfit (driver + passenger, one entry) sliding through a sand berm; yellow WSP rig shows 111 on the front number board and again on the rear side plate, both unambiguous three-bar 1s.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_25edb7ed82ec.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "104",
+   "11",
+   "141",
+   "165",
+   "187",
+   "7",
+   "717",
+   "77",
+   "850"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": true,
+  "digit_height_px": 43,
+  "notes": "First-corner pack of ~15 riders on a wide track; every plate is small (25-40 px digits) and motion/dust softened so nothing is unambiguous: blue Yamaha beside the leader looks like 165, the right-hand Yamaha's board reads 10x (probably 104, third digit hidden by a graphic), plus probable 187, 141, 717, 850 and 77 further back. The leading red Honda's own plate is not visible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_275de5ff91ae.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Webshop graphic for custom number-plate decals: nine style samples with placeholder numbers (93, 36, 756, 3, 76, 24, 43, 132, 70) and NAME text; no bike or rider, so none of these are a rider's race number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_2872131b76ab.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "25"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 19,
+  "notes": "Wide Lucas Oil Pro Motocross shot; a single Red Bull KTM is tiny and high in the sky. Left side plate reads 25 at 10-16x zoom but digits are only ~20 px tall in the original and the second digit could be 5 or 7, so not verifiable. Banner text (LUCAS OIL) is not a rider number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_28f2bbcad0fc.jpg",
+  "numbers": [
+   "17"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 153,
+  "notes": "Single GEICO Honda jumping against blue sky; left side plate reads 17 sharply, matching the 17 on the rider's jersey shoulder.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_29e8bf484d41.jpg",
+  "numbers": [
+   "10",
+   "101",
+   "243",
+   "261",
+   "32",
+   "39",
+   "41",
+   "70",
+   "71",
+   "811",
+   "91",
+   "919",
+   "959",
+   "96",
+   "97"
+  ],
+  "uncertain_numbers": [
+   "13",
+   "133",
+   "3",
+   "84"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": true,
+  "digit_height_px": 9,
+  "notes": "Dispute: A had 243 uncertain (arm), B confident; B also listed 133/22/3 as uncertain and measured the 96 plate at 12 px vs A's 8. Zoom (8x/14x) shows all three digits of 243 on the white jersey, so 243 goes to numbers. 811 (all three digits fully visible, unblocked) and 91 (both digits complete with plain fabric either side, no sign of a hidden third digit) are legible and were moved to numbers. Kept uncertain: 133 (stylised outline font, 2/3 ambiguous), 13 (pink/blue Yamaha rider, B's 13-vs-16; 14x reads 13 but not verifiable), 3 (blue Yamaha rider, rest of back turned away), and 84 (far-left orange KTM side plate, first digit partly covered). Left out as unreadable: the blue rider on the right whose third digit is cut by the sleeve (22x, could be 225/226), the green/black rider (lime 10x) and the rightmost blue rider. Only legible PLATE is the 96 side plate at about 9 px, hence partial; all other numbers are jersey back numbers.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_2a7eb8ba9678.jpg",
+  "numbers": [
+   "422",
+   "57",
+   "65"
+  ],
+  "uncertain_numbers": [
+   "337",
+   "737"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 48,
+  "notes": "Five riders through a corner. Clear front boards: 65 (green Kawasaki, repeated on the side plate), 57 (orange KTM), 422 (yellow bike, right). The muddy red bike's side plate reads 737 but the first digit is partly behind the rider's leg; a second bike's plate is completely caked in mud and unreadable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_2ae80a8d9c84.jpg",
+  "numbers": [
+   "193",
+   "28",
+   "517"
+  ],
+  "uncertain_numbers": [
+   "161",
+   "88"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 88,
+  "notes": "MXGP start straight. Clear plates: '28' on the red/white KTM front board, '193' on the Yamaha front board and side plate, '517' on the red bike's front board (side plate confirms '51_'). An orange bike at the right shows what looks like '88' but it is out of focus. Other background plates ('161', '11?', '111') are too blurred by shallow depth of field to read.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_2bedc24c920f.jpg",
+  "numbers": [
+   "99"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 243,
+  "notes": "Single rider on a Yamaha at a Pro Motocross start, shot head-on; huge white 99 on the black front number board, unambiguous. Team crew in the background carry no race numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_2d11bab98508.jpg",
+  "numbers": [
+   "29"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 73,
+  "notes": "Pro Circuit Kawasaki KX250 wheelieing off a jump, side-on; white 29 on the black rear side number plate is crisp. The front board is edge-on and unreadable; a distant rider in the background is far too small.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_2d49032a61f0.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not a photo: a 'Cricut and Silhouette / SVG-DXF-EPS-PNG' clip-art listing image with three blank number-board outlines carrying the placeholder '22' plus 'RIDER NAME'/'LOGO' text and a 1234567890 font sample. No bike, no rider.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_2d713e36f083.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "26"
+  ],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Supercross post-race celebration: shirtless rider hugging a child, media around. The only bike (blue Yamaha, background right) shows no number plate; crew polo shirts read '26' (team apparel, not a plate), so 26 is listed as uncertain only.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_30f6c484f030.jpg",
+  "numbers": [
+   "365"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 49,
+  "notes": "Two riders in the air over a hillside jump. Right rider (KTM) shows '365' large and clear on the front board, matched by the partly visible side plate. Left rider (red GasGas) has his front board turned away and hidden by his arm - only a sliver of one white digit on the shroud, not readable. Background riders far too small.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_32251d774980.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross at all: an indoor selfie portrait of a blonde curly-haired woman. No bike, no plate, no digits anywhere.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_32c9c92b2fc8.jpg",
+  "numbers": [
+   "45"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 330,
+  "notes": "Dispute: whether 45 is confident or only probable. Vintage B/W print, bike down in sand, square plate rotated ~110 deg and in shadow. After de-rotation and contrast equalization both digits are fully formed: a 4 with closed triangle, crossbar and stem, and a 5 with flag, neck and bowl; there is no competing reading and 45 is already faintly readable in the unenhanced overview. Full number on the plate, so numbers=[45] and plate clear (rotated, low-contrast, but complete). Digit height of the 5 ~330 px in the original.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_339a53371d81.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: engagement-style portrait of a couple dancing in a grassy field at golden hour; no bike, no plate, no digits anywhere (only a photographer watermark).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_34c8cff4414f.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not a motocross action photo: a red/black RISK Racing folding bike stand on dirt being stepped on by a person in jeans. No motorcycle, no plate, no digits anywhere.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_38d8f6f885de.jpg",
+  "numbers": [
+   "88"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 98,
+  "notes": "Single quad/ATV racer on a dusty sand track; yellow-on-red front number plate reads 88, sharp and unobstructed.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_39037312fb59.jpg",
+  "numbers": [
+   "338"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 88,
+  "notes": "Single GEICO Honda in the air over the crowd; rear side plate reads 338 crisply (last digit has two counters, so 8 not 0); the front board is mud-covered and unreadable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_392b3681f832.jpg",
+  "numbers": [
+   "180"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 64,
+  "notes": "Single Yamaha rider panning shot; rear side plate reads 180 large and sharp, front board shows the same 180 partly turned away.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_3961f07894b5.jpg",
+  "numbers": [
+   "128"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 75,
+  "notes": "Single rider roosting a green Kawasaki. 128 large and unambiguous on the front number board and repeated on the left side plate; both mud-flecked but legible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_3a1d7240ca1b.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "41"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 33,
+  "notes": "Distant side view of one rider on a small purple bike (soft video frame). Only the left side plate shows, ~33 px digits, motion-blurred: reads like italic '41' but the second digit could be 7; front board faces away.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_3b02235b9094.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": true,
+  "digit_height_px": 0,
+  "notes": "Vintage black-and-white motocross crash photo (Licher Bier banners): one rider still riding, one rider tumbling, two bikes down. 3-4x crops of the riding bike, both fallen bikes and the rider's back show grainy film with no legible plate or jersey number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_3c1e51f6ef8a.jpg",
+  "numbers": [
+   "105",
+   "226",
+   "911"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 116,
+  "notes": "Four riders head-on on a sandy straight. Front boards '911' (TIXIER), '105' (CYRIL GENOT) and '226' (KTM) all fully legible; the fourth rider behind has no plate visible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_3c4cafadf6d9.jpg",
+  "numbers": [
+   "7",
+   "96"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 208,
+  "notes": "Red Bull KTM rider in the foreground; large single '7' on the front number board (muddy but unmistakable, full board visible). A second rider in yellow gear behind on the right has '96' on the bike's side plate - out of focus but the 9 (top counter) and 6 (bottom counter) are unambiguous.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_3c884e1c6f15.jpg",
+  "numbers": [
+   "96"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 163,
+  "notes": "Static Honda HRC CRF450R on a stand in the pits (no rider on the bike); 96 in black on both the white side number plate and the front number board. '450R' on the shroud is the model, not a number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_3d43124a9dc4.jpg",
+  "numbers": [
+   "12",
+   "15",
+   "173",
+   "18",
+   "2",
+   "23",
+   "425",
+   "46",
+   "51",
+   "64",
+   "74",
+   "792"
+  ],
+  "uncertain_numbers": [
+   "56",
+   "633",
+   "9"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 45,
+  "notes": "Adjudicated. Agreed reads 2, 12, 15, 18, 23, 46, 51, 64, 74, 173, 792 all re-verified by zoom. Disputes: (1) 25 vs 425 - the white Honda side plate behind #18 has a third glyph before the 25 on the same baseline; at 16x and de-rotated it shows the diagonal, crossbar and stem of a 4 with only its lower-left corner under the purple knee, so the plate reads 425 (A's 25 was a truncated read). (2) 9 - A confident, B uncertain: the 9 sits at the left edge of the orange KTM front board and the right half of the plate is under a strap, so it is probably 9X; unverifiable, moved to uncertain. A second green Kawasaki front board (Partzilla rider, behind #425) also shows only a 9 with the rest hidden by a sleeve; not counted separately. (3) 63 vs 633 - the leading Honda's plate is left-aligned 63 followed by a heavily foreshortened third glyph, so the number is 63X; 633 kept as the probable read in uncertain. (4) 56 is a helmet decal only, kept in uncertain. (5) B's 14 is the red/white sponsor emblem printed directly above the word PARTZILLA on the black jersey, and B's blurred 44 board is the front board of the #64 KTM with the 6 hidden behind #15's arm - both dropped. Largest digit: Webb's 2 on the Yamaha front board, ~45 px tall in the original.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_3e614ed3784b.jpg",
+  "numbers": [
+   "2",
+   "27"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 46,
+  "notes": "Brazilian national MX start gate dropping. Confirmed: '27' on the black side plate and the white front board of the leading red Honda; '2' on both the front board and side plate of the green Kawasaki at right. The other ~10 gate bikes overlap front-board-behind-front-board; fragments resembling 13, 48, 16 and a 4 are each half-hidden by the next bike's fork, so not claimed. Far-left bikes are motion-blurred.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_3f7c9a57f7fd.jpg",
+  "numbers": [
+   "101",
+   "105",
+   "125",
+   "14",
+   "172",
+   "19",
+   "199",
+   "253",
+   "275",
+   "28",
+   "32",
+   "331",
+   "35",
+   "43",
+   "44",
+   "53",
+   "56",
+   "66",
+   "766",
+   "783",
+   "911",
+   "98"
+  ],
+  "uncertain_numbers": [
+   "161",
+   "193",
+   "26",
+   "33",
+   "52",
+   "75",
+   "91"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 15,
+  "notes": "Dispute was whether the ~15 px gate plates are legible at all (A: nothing confident) or largely legible (B: 13 confident). Cropped the whole gate row at 4x with contrast stretch and every plate again at 7x: the listed confident numbers read identically at both zooms, so I side with B's approach. Corrections to B: the red rider is 199 not 189, the KTM is 766 not 768, and 105, 44, 125, 43 resolve confidently. Left uncertain: 52 (or 62), 33 (tilted red plate, could be 38), 75 (or 79), 161 (soft), 193 (or 183), 91 (or 97, half hidden behind 28), 26 (or 28, behind the flag). One KTM plate behind the rider's arm shows only a trailing 2 and is omitted. Numbers on the Belgian fan flags (94, 72, 29, 149, 104, 22) are banners, not rider plates.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_3f924649ca45.jpg",
+  "numbers": [
+   "161",
+   "167",
+   "3",
+   "30",
+   "336",
+   "43",
+   "6",
+   "61",
+   "70",
+   "9",
+   "919",
+   "988"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": true,
+  "digit_height_px": 0,
+  "notes": "Wide shot of a start pack from behind after the holeshot. Every number here is a jersey BACK number with the rider surname above it (PRADO 61, FEBVRE 3, FERNANDEZ 70, MURRAY 167, PETROV 9, OSTLUND 161, EVANS 43, plus 6, 30, 919, 988, 336). No front board or side plate faces the camera, so plate_readable is none and digit_height 0.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_3ffa8f3a7baf.jpg",
+  "numbers": [
+   "11"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 69,
+  "notes": "Single rider whipping a white Husqvarna over a jump; number 11 on the right side plate (white digits on navy), leading edge of the plate partly hidden by the rider's boot but the 'Geartec' text below is centred under exactly two digits. Front number board is edge-on and unreadable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_40017059f9cb.jpg",
+  "numbers": [
+   "38"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 46,
+  "notes": "Single rider jumping on a wooded Dutch track; dark '38' on the white front number board ('cupido' sponsor above it). Bike is small in the frame but digits are sharp at 5x zoom. Marshal in the background has no number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_4209619d4519.jpg",
+  "numbers": [
+   "11",
+   "138",
+   "192",
+   "377",
+   "412",
+   "430",
+   "58",
+   "668"
+  ],
+  "uncertain_numbers": [
+   "5",
+   "53"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 45,
+  "notes": "Start-lap pack of ~12 riders. Fully legible front boards: 58 (red Honda far left), 138 (red bike), 668 (yellow/blue), 412 (white board), 11 (yellow Suzuki), 377 (blue Yamaha), 430 (red bike right), 192 (orange KTM front). Uncertain: plate behind the yellow bike shows 53 with a possible third digit hidden by a rider's sleeve, and the far-left bike shows a large 5 whose possible leading digit is behind the brake lever/hose. One further tilted white plate right of the 377 bike shows two digits (33 or 23) I could not resolve, so it is omitted from both lists.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_4310ed6128e1.jpg",
+  "numbers": [
+   "18"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 85,
+  "notes": "Red factory Honda (name 'LAWRENCE' on the side plate) in a corner. Large white '18' on the red front number board and again on the side plate; unambiguous.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_43290ad9d7e1.jpg",
+  "numbers": [
+   "238",
+   "303",
+   "32",
+   "422",
+   "96"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 64,
+  "notes": "Start-gate line-up of ~6 minicross riders; front number boards read 32 (orange KTM, also 32 on its side plate), 96 (green Kawasaki), 422 (Kawasaki, name MILEY), 238 (blue, last digit verified as 8 - two closed counters), 303 (white plate). Two further bikes at the far right are motion/focus blurred and their plates are not readable, so they are omitted. The 74 printed on the chest of the Monster/Fox jersey is a replica-jersey graphic, not that rider's number (his bike is 303).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_43421f8bc0c2.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: start of a road running race (Saline Health System 'Beat Goes On 5K'); the visible numbers (316, 076, 032, 369, 171, 296, 363) are runner bibs, which are explicitly not rider numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_43c6c6e82036.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "ADJUDICATED. Dispute: A listed the placeholder '33' as a clear plate number, B listed nothing. Same Etsy template-listing family ('10 COLOR OPTIONS', 'FREE NAME AND NUMBER FONT INCLUDED'): ten flat vector plate mockups all reading 'YOUR NAME' / 33; no bike, no physical plate, no rider. Resolved for B under LABELS.md rules 3 and 5 and the poster/flyer precedent: a sample number on product art is not a rider number. Zoom confirms 33 on every mockup, tallest glyphs 567 px on the big blue plate. Candidate for removal from the bench set (not a photograph).",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_43eea57d39c7.jpg",
+  "numbers": [
+   "1",
+   "16",
+   "19",
+   "25",
+   "29",
+   "51",
+   "63",
+   "90"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 54,
+  "notes": "Lucas Oil Pro Motocross start/holeshot, full gate abreast; eight front boards verified at 5-9x zoom (left to right 51, 29, 25, 16, 19, 63, 1, 90). One further board behind the 25 shows a single partial digit (looks like 4) - too occluded to call, so omitted. Banner text (LUCAS OIL, PROMOTOCROSS.COM) is not a rider number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_46778f57e20a.jpg",
+  "numbers": [
+   "161",
+   "225",
+   "233",
+   "236",
+   "323",
+   "51",
+   "69",
+   "76",
+   "831",
+   "905",
+   "98",
+   "99"
+  ],
+  "uncertain_numbers": [
+   "16",
+   "23",
+   "288",
+   "45"
+  ],
+  "plate_readable": "none",
+  "multi_rider": true,
+  "digit_height_px": 0,
+  "notes": "ADJUDICATED. Dispute: A had 99 uncertain (possible digit hidden under the back-protector ridge) but 161 confident; B the reverse (161 leading 1 half hidden); digit height 0 vs 52. Zoomed 6x: the gap between the two 9s is about half a digit wide and shows plain grey protector surface, no room for a hidden 1, so 99 is confident; the 161 back panel shows the leading 1 in full with white margin to its left, so 161 is confident. Both labelers missed the neon-yellow rider at the far right edge whose jersey reads 225 in full (B's uncertain 25 was this rider), added as confident. B's uncertain 19 is the light-blue jersey top right: the loop is at the bottom so it is 16 (or 116 if the fold hides a second 1), kept uncertain as 16. Kept uncertain: green 288 (blurred, last digit could be 9), 45 (a stroke left of the 4 may be a 1), 23 (top-centre white back plate at extreme angle). Not listed: ANTHO 3x (second digit under a helmet), a black jersey 5x hidden behind rider 905. All numbers are jersey or back-protector numbers seen from behind; no bike plate faces the camera, so plate_readable none and plate digit height 0 by convention (largest jersey digit is about 57 px, the 905).",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_46a89601f1ca.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Studio/showroom shot of a stock Honda CRF450R on a stand against a black backdrop. No number plates or race numbers fitted anywhere; only the CRF 450R model badge, which is not a rider number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_470a05c75357.jpg",
+  "numbers": [
+   "86",
+   "881"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 61,
+  "notes": "Start-gate line of four ADAC bikes; left blue Yamaha side plate reads 881 (black on white, sharp), foreground orange KTM side plate reads 86. The Yamaha front board is edge-on and shows only one 8; a blurred red 'G8' on a KTM shroud behind is a graphic, not a plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_47463558806f.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not a race photo: a French FFM 2025 motocross calendar poster. Its numbers are class capacities (125cc/250cc/450cc), dates and department codes; the duotone header photo shows a rider but no number board.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_47efe340d6d7.jpg",
+  "numbers": [
+   "37",
+   "54",
+   "62",
+   "88",
+   "92"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "partial",
+  "multi_rider": true,
+  "digit_height_px": 80,
+  "notes": "Numbers agreed (jersey backs VOHLAND 92, SIMONSON 88, FINEIS 62, REYNOLDS 54, SCHOCK 37); dispute was plate_readable clear vs partial and digit height. At 8-10x every side plate is partly hidden behind a muffler: the 54 plate's first digit is cut by the exhaust rim, the 37 and 62 plates show only fragments, and 92/88 plates are not visible at all, so no plate shows a full number unambiguously -> partial. digit_height_px is the legible 4 on the 54 side plate (~80 px); the jersey digits are ~170 px but are not plate digits.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_493c50ebb951.jpg",
+  "numbers": [
+   "372",
+   "401"
+  ],
+  "uncertain_numbers": [
+   "7"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 160,
+  "notes": "Three riders airborne over a jump. Left KTM front board reads 372, right KTM front board reads 401, both large and sharp. The middle rider's front board is caked in mud; only one white glyph survives, most likely a 7, so it is not verifiable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_4970eb957397.jpg",
+  "numbers": [
+   "30"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 91,
+  "notes": "Single rider on an orange KTM railing a sand berm; front number board is rotated ~90 degrees with the bike's lean and reads '30' (white on dark blue) once de-rotated. No other riders in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_49f8de1336cc.jpg",
+  "numbers": [
+   "105",
+   "128",
+   "22",
+   "222",
+   "41",
+   "61",
+   "7",
+   "84",
+   "91",
+   "919"
+  ],
+  "uncertain_numbers": [
+   "32",
+   "999"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 32,
+  "notes": "Dispute: 919 (A sure/B unsure), 22 (A sure/B unreadable), 91 (A) vs 51 (B). 10x crops: 919 leading digit is a closed 9 with a stem, not a 0; rotated Yamaha plate shows two clear 2s; central Yamaha plate has its counter at the TOP of the first digit with the stem on the right = 9, not 5, so 91. Far-left blue Yamaha 999 and the plate behind the 7 (32/92) stay blurred beyond verification -> uncertain. Red Honda plate (~14x) is unreadable, omitted. Largest legible digits ~32 px (84/128 plates).",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_4a7dfbac74fa.jpg",
+  "numbers": [
+   "96"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Photo stored rotated 90 deg: MXGP start-gate/paddock scene with a Red Bull KTM rider seen from behind; jersey back reads COENEN over a large white 96 (his race number). The bike is seen from the rear, so no front board or side plate is visible - plate none, number from jersey.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_4ac99b0c3424.jpg",
+  "numbers": [
+   "16",
+   "31",
+   "47"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 95,
+  "notes": "Three riders in a sandy corner. 16 fills the front number board of the foreground orange KTM (largest digits, ~100 px). 47 is clear on both the front board and the side plate of the green Kawasaki. 31 is on the front board of the white Yamaha entering at the left edge. A fourth rider on a green Kawasaki behind is motion-blurred; his side plate and jersey number could not be read.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_4c0ba75af40b.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not a race photo: a product graphic ('RACING PLATE - DIGITAL DOWNLOAD') showing seven number-plate template mockups. The 'SMITH 05' on each is placeholder artwork, not a rider's number on a bike, so no ground-truth number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_4c33f2ad74f3.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 45,
+  "notes": "Small KTM 50 head-on, name 'MURD...' on the board. Orange number reads '6 _ 7': a GoPro bolted to the board hides the middle digit (only a sliver of its bottom stroke shows below the camera). Digit pitch (98 px centre-to-centre vs 51 px digit width) proves one digit is hidden, so '67' would be wrong; middle digit not guessable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_4c8a453a2d37.jpg",
+  "numbers": [
+   "96"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 38,
+  "notes": "Single rider railing a berm at sunset; '96' on both the front number board and the left side plate. Bike leaned ~60 deg, so I rotated crops upright (plate decals confirm orientation) to rule out a 69/96 flip.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_4d624063870a.jpg",
+  "numbers": [
+   "10",
+   "114",
+   "211",
+   "55",
+   "957"
+  ],
+  "uncertain_numbers": [
+   "144",
+   "3",
+   "426"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 42,
+  "notes": "Indoor Arenacross gate drop, ~10 riders three-quarter/head-on. Clear front boards: 114 (GasGas), 211, 10 (blue Yamaha, dark plate, read after brightening), 957; clear side plate 55 on the red Honda at left. 426 has its third digit split by the fork tube (5 vs 6); the KTM behind it shows 14 plus a partly hidden third digit (144?); a red Honda front board shows a single visible 3 that may have a hidden leading digit. The green Kawasaki's board is blocked by the rider.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_4e7da622fc21.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "KTM press/promo style shot, rider whipping the bike sideways. Side number plate is plain orange with no number applied, shroud only carries the KTM logo, front board not facing the camera; no rider number anywhere on bike or gear.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_4e84bbc47ccc.jpg",
+  "numbers": [
+   "1",
+   "24"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 85,
+  "notes": "Vintage black-and-white shot of three or four riders in a turn. Lead Yamaha carries 1 on the front board and 1 on the side plate; the right-hand bike's front board reads 24. The middle Kawasaki's side plate is too motion-blurred to read (two digits, possibly 42, not confident enough to guess); the far-right rider's jersey is illegible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_4e97ab639a6c.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross at all: indoor selfie of a blonde woman and a bearded man in a navy 'GR' cap. No bike, no plate, no digits anywhere.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_4eca22a4383d.jpg",
+  "numbers": [
+   "1",
+   "24",
+   "888"
+  ],
+  "uncertain_numbers": [
+   "14"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 36,
+  "notes": "Sidecar motocross pack over a crest: leading outfit has a red FIM/WSC front board with 1, a yellow board with 24 just behind, and a yellow-plated outfit further back reads 888; the outfit entering at right in the dust shows 14 but is hazy and its plate is partly behind the leader's wheel, so a leading digit could be hidden.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_4f342386fc84.jpg",
+  "numbers": [
+   "1",
+   "23"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 67,
+  "notes": "Stadium supercross, two riders in the air: red Honda with 23 on the white side plate (foreground) and blue Yamaha with 1 on the red side plate (background). Both side plates fully legible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_509dfc0300a2.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "High aerial drone shot of an empty motocross track with paddock and trailers; no rider or bike large enough to show a plate anywhere in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_50c6294cf40c.jpg",
+  "numbers": [
+   "118",
+   "46",
+   "68"
+  ],
+  "uncertain_numbers": [
+   "14"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 40,
+  "notes": "Wide overview of an ADAC track with five riders. Confident from plates at 5x: '68' (yellow Suzuki side plate, bottom), '118' (green Kawasaki front board, right), '46' (white bike front board, centre). '14' on the top-left green Kawasaki front board is only ~16 px tall and motion-blurred, so uncertain. A sixth rider top right has no legible plate. Banner text ignored.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_50e4cd31d941.jpg",
+  "numbers": [
+   "105",
+   "15",
+   "167",
+   "194",
+   "228",
+   "314",
+   "48",
+   "525",
+   "620",
+   "7"
+  ],
+  "uncertain_numbers": [
+   "574",
+   "722",
+   "8",
+   "832",
+   "932"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 168,
+  "notes": "Youth riders lined up along a wooden rail before a start; foreground bike's front board and side plate both read '525' at ~180 px digits. Uncertain: the Husqvarna at far left reads '932' with an extra sliver of a glyph wrapping over the plate edge; the black bike's board reads '57' plus a digit curving out of view (574?); the blue board reads '722' but its leading '7' is dark where '22' are white, so it may be a shadow. Also present but excluded: a '524' decal on the foreground rider's helmet (not a plate and it conflicts with his bike's 525), and a KTM board showing only '8' with the rest hidden behind that helmet.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_533906294e47.jpg",
+  "numbers": [
+   "1"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 74,
+  "notes": "Red Bull Husqvarna rider whipping mid-air against a hillside; the red front number board is rotated ~90 degrees by the whip. Rotated upright it is unambiguously a single italic 1 (MOTOREX/Husqvarna decals confirm the orientation). The mark on the airbox shroud is the Husqvarna H logo, not a digit.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_54467424c939.jpg",
+  "numbers": [
+   "73"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 63,
+  "notes": "Purple Yamaha coming at the camera, 73 large and sharp on the front number board. Two more riders far in the background are completely motion-blurred, no readable numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_549aca0daaa3.jpg",
+  "numbers": [
+   "105"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 80,
+  "notes": "ADAC MX Masters livestream banner; single rider cornering. Rear side plate on the red bike reads 105 unambiguously (white digits, some mud specks). Front number board is completely caked in mud and illegible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_5543c24140fe.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: portrait of a young woman in a cowboy hat sitting on a rock by a stream; no bike and no digits in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_5596afa8c9b6.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "KTM press-style action shot of one rider carving a berm; the front number board is large and in focus but completely blank white (only a KTM sticker), so no rider number exists in the frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_56ac6cbb0341.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Husqvarna head-on on a dusty UK track (Stebbings banner). Front number board is completely caked in dried mud, no digits show at all. Two more riders in the background are small, blurred and equally muddy. The 01553 number on the sponsor banner is a phone number, not a race number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_56d88bcd5840.jpg",
+  "numbers": [
+   "1"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Honda HRC rider (LAWRENCE on the jersey) cresting a berm, seen from behind; the blue 1 on the jersey back is large and unambiguous (~128 px), but no number plate is visible - the front board faces away and the red side plate carries only a white swoosh decal, so plate_readable is none and digit_height_px is 0.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_58b2f2d4ac7e.jpg",
+  "numbers": [
+   "204",
+   "281",
+   "349",
+   "369",
+   "372",
+   "512",
+   "600"
+  ],
+  "uncertain_numbers": [
+   "102",
+   "202",
+   "502"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 30,
+  "notes": "Wide shot of ~10 minicross riders on a red-dirt berm. Front boards 349 and 372 (centre) and 600, 204 (right) are crisp; 369 (top), 512 (upper left, front board + side plate) and 281 (red side plate, far left rider) confirmed at 8-10x. The purple/orange rider on the right shows an upside-down 202/205/502 - too ambiguous to confirm; a blue Yamaha (~704) and one white front plate are unreadable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_58f3ad10877c.jpg",
+  "numbers": [
+   "238",
+   "239",
+   "243",
+   "245"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 123,
+  "notes": "Mass start of an extreme-enduro race. Front boards: '245' (orange KTM 300 EXC left, confirmed by its side plate), '239' (centre dark bike, confirmed by its side plate), '238' (white-bodied bike behind) and '243' (blue bike lower right). Other riders in the pack are turned away or occluded.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_5c7b402b4db2.jpg",
+  "numbers": [
+   "47"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 80,
+  "notes": "Single rider railing a sand berm on a Yamaha MX2; front number board is rotated ~90 deg by the bike lean and reads 47 after de-rotation; far-side plate behind the boot shows the matching 4.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_5cb0b0d9ae9f.jpg",
+  "numbers": [
+   "21"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 90,
+  "notes": "Dispute 27 vs 21 on the muddy Kawasaki side plate (rider J.PRIETO). Zoomed 4x and de-rotated +/-30 deg: the second glyph is a slanted 1 with only a small flag at its top-left and no top bar reaching left, so it is not a 7. Reads 21. Distant rider on the track has no legible number.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_5cb9241e7649.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Studio product photo of a Risk Racing practice start gate with callout labels (GATE HOOP, RESET PEDAL, etc.); no bike, no rider, no number plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_5d37aa2df84c.jpg",
+  "numbers": [
+   "132",
+   "173",
+   "505",
+   "8",
+   "83",
+   "909"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 84,
+  "notes": "Pack of riders on a dusty straight. All six numbers are on front number boards: 173 (leading blue Yamaha), 909 (KTM), 132, 8 (red on white), 505 (blue plate), 83 (background rider, small but crisp). Other background bikes show no legible plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_5d6351a4d414.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "7"
+  ],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Yamaha scrubbed flat sideways, underside of the bike toward camera: the front number board is seen from behind (black, no digits) and no side plate is visible. A white 7-shaped glyph sits on the rider's chest and another 7-like graphic on the pant leg, but neither is verifiable as the race number and further digits could be hidden by his arm.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_5d87b668cb17.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "64"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 190,
+  "notes": "Celebration shot: rider on a Kawasaki plus a man holding champagne; the front number board sits at the very bottom edge and the digits are cut by the frame, only the top ~70% visible - reads as 64 (6 has a closed lower counter, the 4 crossbar is not visible).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_6099445742bc.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "4"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 23,
+  "notes": "Single 'Team Germany' quad (ATV motocross) seen from the rear three-quarter. The front hood number panel is almost edge-on: a yellow-outlined glyph that looks like a 4 (possibly 44 or 41) is visible but cannot be resolved even de-rotated/stretched. Chest and rear-fender numbers are equally illegible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_61a34541e793.jpg",
+  "numbers": [
+   "13"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 118,
+  "notes": "Sidecar motocross outfit (driver plus passenger on one machine) power-sliding; large black '13' on the yellow front number board under 'TEAM HODGES' is unmistakable. One race number for the crew, so multi_rider false.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_61d8fcfa17b7.jpg",
+  "numbers": [
+   "34"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 79,
+  "notes": "Single rider on a red bike; blue '34' on the white front number board, and the '4' of the same number visible on the right side plate behind the rider's leg. Sponsor banner text (GOSSIMLINE, Raadhuisplein 1) is not a number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_621957e9c49f.jpg",
+  "numbers": [
+   "33",
+   "35"
+  ],
+  "uncertain_numbers": [
+   "12R",
+   "299",
+   "57"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": true,
+  "digit_height_px": 115,
+  "notes": "Dispute: plate_readable none (A) vs partial (B), and which uncertain reads. Both agree on chest numbers 33 and 35 (clear). Zoom shows the edge-on white board with a fully formed ~115 px '9' glyph (probably the last digit of 299), so a plate is partly legible: partial. Uncertain: 57 on the black/white jersey (out of focus, first digit behind glove), 299 printed on the helmet peak of the rider behind that board, 12R on the far-right helmet (helmet only, Suzuki side plate is blurred). Dropped B's bare '9' since it is a fragment, not a number.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_634e2fa364fd.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: coastal beach scene with sunbathers, umbrellas and a coast highway. No bike, no plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_657d2e277fe7.jpg",
+  "numbers": [
+   "202"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 159,
+  "notes": "Black Yamaha wheelie/scrub, single rider. 202 is large and unambiguous on the front number board and repeated on the front fender plate. No other riders in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_65fb3d6586bf.jpg",
+  "numbers": [
+   "16",
+   "517",
+   "72",
+   "79"
+  ],
+  "uncertain_numbers": [
+   "62"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 88,
+  "notes": "Dispute: red bike board 46 uncertain (A) vs 16 confident (B). 4x zoom shows an unmistakable '16' (flag-serif 1, closed 6) on the MX2 board: B is right. 79 and 517 confirmed clear. Both labelers missed the orange KTM at far left: its board reads 72 legibly despite foreshortening, added. Blue Yamaha board reads '?2' with the first digit foreshortened (6 or 8), kept as uncertain 62. Far-left Husqvarna and far-right white bike boards unreadable. Largest legible digits are the 16 board at ~88 px (79 is ~68 px).",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_66c6d128f893.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "38"
+  ],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Post-race celebration in a stadium: rider shouting behind his Yamaha's ProTaper bar pad. No number board or side plate visible on the bike. The LED fence behind reads DEEGAN #38, but that is a stadium banner, not a plate, so it is excluded per the labeling rule.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_68084b35134a.jpg",
+  "numbers": [
+   "84"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 79,
+  "notes": "Single rider berm-turning a Honda CRF. 84 in big black digits on the front number board, rotated ~70 deg by the lean; unambiguous after de-rotating the crop.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_683c711e5832.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: group of teenagers in prom formalwear on a marble staircase; no bike, no plate, no numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_693c2c18b3bf.jpg",
+  "numbers": [
+   "7"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 95,
+  "notes": "Young rider on a green Kawasaki at a practice start gate, man with gate remote at right. White '7' on the black front number board and the same '7' on the left side plate, both confirmed at 6x. Sponsor decals (RISK, UNI, ACERBIS) are not numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_693c50ab7c31.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: sepia/black-and-white mirror selfie of a person holding a compact camera in front of their face indoors; no bike, no legible digits.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_698618db4ade.jpg",
+  "numbers": [
+   "32"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 75,
+  "notes": "Single rider, side-on profile of a Monster Yamaha on hard-pack. Left side plate shows a large unambiguous 32 (name 'Cooper' above). The small 41 in the plate corner is a decal, not the race number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_6a90eea22ba7.jpg",
+  "numbers": [
+   "41"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 55,
+  "notes": "Multi-panel social-media collage (P2 MX1 Ottobiano) of one Triumph rider; 41 is legible on the front number board in the top-left panel and on the side plate in the bottom-right panel, plus on the jersey back top-right. Same rider in every panel, so not multi-rider.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_6af4d36fdf60.jpg",
+  "numbers": [
+   "38"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 100,
+  "notes": "Single Kawasaki rider (purple gear) cresting a jump. Blue front number board reads 38 in large white digits; the side plate shows the same 38. Only spectators otherwise.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_6b161c4026f8.jpg",
+  "numbers": [
+   "18"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 128,
+  "notes": "Single Husqvarna rider railing a sand berm; large white '18' on the black front number board (FIETEN OLIE / Duntep sponsors), facing the camera, unambiguous.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_6bf4527aa180.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: youth softball teams (Tribe and Vipers) posing with championship signs and rings; the 13/5/52/18 etc. are softball jersey numbers, not motocross rider numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_6c561d2365a9.jpg",
+  "numbers": [
+   "29",
+   "43",
+   "772"
+  ],
+  "uncertain_numbers": [
+   "2",
+   "94"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 90,
+  "notes": "Dispute was whether 43 on the shadowed Yamaha front board is confident. Gamma-boosted 5x zoom: the 4 is complete; the second digit has its verticals on the right in both upper and lower halves with an open left side, so it is a 3 (not 5, 2 or 8); the board surface right of the 3 is bare blue with no white glyph, so no third digit is hidden. 43 goes in numbers. 772 (KTM side plate) and 29 (red bike) are sharp. The lone 2 at the far right edge is heavily defocused and a leading digit could hide behind the boot, and 94 on a jersey shoulder is fabric-distorted and not verifiable, so both stay uncertain. 772 digits are ~90 px tall.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_6ccb2a922c6b.jpg",
+  "numbers": [
+   "142",
+   "172",
+   "200",
+   "309",
+   "31",
+   "311",
+   "63",
+   "72",
+   "8",
+   "84"
+  ],
+  "uncertain_numbers": [
+   "189",
+   "25",
+   "33",
+   "68",
+   "85",
+   "91"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 30,
+  "notes": "Dispute: A had only 309/63/200 certain with 172/84/8 uncertain; B added 77, 311, 72 and promoted 172/84/8 but dropped 200. Zoomed crops: side plates 309, 311, 63, 72 all unambiguous; jersey backs 84, 172, 8 and 200 all sharp and clear, so both omissions were misses. B's 77 does not exist - the orange KTM rider's back number reads 142. Added 31 (red jersey, hazy through dust but digit shapes unambiguous). Partly hidden or blurred backs go to uncertain: 68 (teal), 33 (orange, top), 85 (green FXR), TOM 189 (16 px digits, last digit 9 vs 8), 91 and 25 (blurred). Largest plate digit is on 309 (~30 px); jersey digits on 84/172 are larger (~55 px).",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_6d3139d5332e.jpg",
+  "numbers": [
+   "2"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 46,
+  "notes": "Supercross whip over the finish line, one rider. Red front number board shows a white 2; the rear/side plate also shows 2. Both confirmed at 8x.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_6d54c4d81a18.jpg",
+  "numbers": [
+   "44"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 65,
+  "notes": "Single rider jumping a KTM; muddy front number board reads 44 in white digits with the rider name printed underneath.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_6dabee6e038f.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Single rider airborne over a jump shot from the landing. Front number board is plain blue with only RFN and KTM stickers, no race number applied; side plates hidden behind the rider's legs. Nothing legible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_6dc047716867.jpg",
+  "numbers": [
+   "10",
+   "84",
+   "92"
+  ],
+  "uncertain_numbers": [
+   "131",
+   "517",
+   "91"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 20,
+  "notes": "Wide holeshot shot: side plates read 84 (Herlings KTM, ~20 px) and 92 (Guillod Honda, ~13 px), both confirmed by matching jersey numbers; 10 is on Vlaanderen's jersey back (plate not visible); the Kawasaki jersey shows 9? (Seewer, second digit behind his arm) and a Yamaha jersey 51 or 517; a far-right jersey shows 13? and the trailing red Honda's side plate (24?) is too blurred to read.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_6f80b68b7a34.jpg",
+  "numbers": [
+   "31",
+   "38",
+   "57"
+  ],
+  "uncertain_numbers": [
+   "69"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 127,
+  "notes": "Three Star Racing Yamaha riders sitting on the gate, shot from behind. Each number appears twice and agrees: 57 (jersey 'THRASHER' + rear side plate), 38 (jersey 'DEEGAN' + yellow side plate), 31 (jersey 'SMITH' + side plate). Large and sharp. Uncertain: a background Kawasaki rider's back number reads '69' but is well out of focus; the jersey number at the extreme left edge is blurred and cut by the frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_704a367e629c.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "ADAC MX Masters Reutlingen 2021 podium ceremony: three riders and hostesses on stage holding 'Winner 2021' Red Bull Holeshot posters. No race bike in frame; the poster bikes are stock white Husqvarna enduros with blank plates, and the '1' on a rider's t-shirt is a champion-shirt graphic, not a race number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_704af159d935.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "777"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 101,
+  "notes": "Low, tightly cropped action shot of a red Honda CRF (Risk Racing branding, holeshot device on the ground) leaving a dirt start; only the rider's leg and boot are in frame. The left rear side plate at the frame edge shows two complete large '7's plus the diagonal tail of a third digit cut off by the left image border, so the number is three digits and almost certainly 777, but the first digit is not verifiable. A second rider's boot and blue wheel are just visible bottom-left with no readable number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7094dcb8b64f.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Real MX action: single KTM rider whipping the bike almost vertical over a jump against bare winter trees, seen from below/front-left. Zoomed the front board area, the shroud/side-plate area, the rear fender/exhaust and the underside - only forks, front fender, radiator shroud, skid plate, exhaust and boots are visible. Front board and both side plates face away or are hidden by the rider; no digits anywhere, and the jersey shows no number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_713e2eef200e.jpg",
+  "numbers": [
+   "122",
+   "134",
+   "149",
+   "177",
+   "212",
+   "234",
+   "251",
+   "26",
+   "278",
+   "347",
+   "441",
+   "681",
+   "727",
+   "8",
+   "85",
+   "899",
+   "911",
+   "92",
+   "928",
+   "93",
+   "94",
+   "970"
+  ],
+  "uncertain_numbers": [
+   "50",
+   "501",
+   "89"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 13,
+  "notes": "Wide overview of an ADAC MX Masters start gate; ~30 riders in one row across the lower third. Plates are tiny (11-15 px digits) but legible after 4-8x LANCZOS zoom; front boards and side plates both used. '89' is a side plate mostly hidden behind the neighbouring bike (could be a longer number), and the blue Yamaha front board reads '50' plus a digit wrapping over the plate edge (likely 501).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_724325500b8e.jpg",
+  "numbers": [
+   "221",
+   "42",
+   "524",
+   "60"
+  ],
+  "uncertain_numbers": [
+   "10"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 25,
+  "notes": "Dispute: A nothing confident (221, 524 uncertain) vs B 42 and 60 confident (221 uncertain). At 8x with light sharpening all four plates resolve unambiguously: green Kawasaki side plate 221 (~25 px digits, all three glyphs distinct), blue/white front plate 42 and yellow enduro plate 60 (~12 px), and the blue Yamaha front plate 524 (~12 px, 5 has a flat top bar and left stem, not 6). Pink front plate on the dark centre bike looks like 10 but white-on-pink contrast is too low to verify: uncertain. Far-back boards illegible. Plates are fully visible and unoccluded, so clear, but digits are tiny (12-25 px).",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_72b0f98378a6.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Disagreement: A said none/0px, B said partial/35px; both agreed no number is readable. Adjudicated as none/0. Zoomed the yellow nose plate to 12x with per-channel, HSV-value and luminance-threshold views: three glyph-sized dark patches (~35 px tall) exist but mud and black paint are indistinguishable, so not a single digit can be identified, not even as a probable guess. The right rear fender side plate is edge-on and ~6 px tall, three rounded blobs, unreadable. Background quads far too small. plate_readable measures readability and digit_height_px counts legible digits, so with zero legible digits the correct values are none and 0, not partial/35.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_75931c40e1bb.jpg",
+  "numbers": [
+   "99"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 733,
+  "notes": "Not an action photo: a vendor artwork proof (Black Diamond MX) for a KTM vented front number plate. The plate graphic itself shows 99 in huge black digits with the rider name 'Jax Baker' above it, so the number is unambiguous even though no bike is present.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_75e015c28cb9.jpg",
+  "numbers": [
+   "1"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 160,
+  "notes": "MXGP broadcast frame; Red Bull rider on a red bike with a large white plate showing a single 1 (repeated on the rear fender). A second rider in red gear at far left is completely motion-blurred and carries no readable number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_762c90ea3820.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Real MX action: rider on a yellow Suzuki RM-Z jumping, clean left-side view with a white van and cars behind. Both the front number board and the rear side plate are large and in focus but BLANK - they carry only MOTUL / Rockstar star / BRAKING / MAXIMA sponsor stickers and no rider number. Verified by 3x zoom on both plates plus the shroud area. Practice bike without race numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_76b945a0f03c.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Wide interior shot of an indoor motocross hall (Fox/KTM banners, jumps). One distant rider is seen from behind in the mid-ground; no front board or side plate is visible, so no number can be read.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_770c0150a9df.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Spectator panorama of an empty arenacross track in a stadium; no bikes or riders on the track, only marshals and sponsor banners. No number plate anywhere.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7738426bc29b.jpg",
+  "numbers": [
+   "338"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 225,
+  "notes": "Single GEICO Honda railing a sand berm; front number board is turned almost sideways to the camera and mud-flecked, but after de-rotating it reads 338 (third digit shows two counters).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_77c5815a5b0b.jpg",
+  "numbers": [
+   "94"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 137,
+  "notes": "Red Bull KTM rider whipping mid-air against blue sky. Side/rear plate, rotated ~115 deg, reads '94' unambiguously; front board shows the '9' with the '4' curving out of view behind the fork.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_77f9c8d96450.jpg",
+  "numbers": [
+   "5"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 88,
+  "notes": "Single young rider on a KTM 65 in red gear. Red/white front number board shows a single large 5; the left side plate repeats 5. No other riders in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7807edf50b06.jpg",
+  "numbers": [
+   "22",
+   "37",
+   "39",
+   "47",
+   "52",
+   "54",
+   "59",
+   "65",
+   "67",
+   "77",
+   "82",
+   "84",
+   "88"
+  ],
+  "uncertain_numbers": [
+   "71",
+   "96"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": true,
+  "digit_height_px": 16,
+  "notes": "Dispute: A listed 71/96/39 as uncertain and called the tiny side plates 'partial' (20 px); B listed no uncertain numbers and said no plate is readable ('none', 0 px). Zoomed every plate and the three contested jerseys at 8-12x. The 12 agreed jersey numbers all confirm. 39: the right-edge rider's jersey reads 39 unambiguously (closed round top on the 9, not a 5) so it is promoted to confident. 96: the jersey's second digit is under the arm and the side plate (~12 px, half behind the boot) reads 96 only after sharpening - stays uncertain. 71: jersey shows two slanted strokes (71 or 11); the ~12 px side plate reads 71 (top bar + long diagonal on the first glyph) - probable, stays uncertain. B's 'none' is contradicted by the pixels: the 88 side plate (digits ~16 px, rows 1195-1210) and the 59 side plate (~10 px) show full numbers legibly, the 67 plate is mostly visible; the rest are blocked by legs. 'partial' follows the round's precedent (ADJ_18: gate shot from behind, numbers from jersey backs, tiny plates). digit_height_px 16 from the 88 side plate, not A's 20 or B's 0.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_782b0326517d.jpg",
+  "numbers": [
+   "132",
+   "198",
+   "24",
+   "516",
+   "517",
+   "79",
+   "80",
+   "93",
+   "96"
+  ],
+  "uncertain_numbers": [
+   "511"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 44,
+  "notes": "Dispute: A put 132 in uncertain (blur on middle digit), B put it in numbers. Zoomed 5x crop of the blue Yamaha front plate shows 1-3-2 unambiguously (the 3 has both bowls resolved), so 132 goes in numbers. 511 stays uncertain as both labelers had it: front plate shows 51 plus a truncated third stroke at the plate edge, and the side panel digits are white-on-white with a bolt over the middle digit, so the third digit cannot be verified. Leftmost plate (only a 2 visible) and rightmost plate are cut by the frame and excluded. Digit height measured on the 80 plate: ~44 px (y 891-934).",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_78714756af30.jpg",
+  "numbers": [
+   "1"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 100,
+  "notes": "Static shot of a race quad (Yamaha YFZ ATV) in grass, no rider. Front bumper plate reads 1 (GNCCRACING.com above, WALKER FOWLER below) and the same 1 is repeated on the front fender. Quad/ATV rather than a motocross bike, but the plate is unambiguous.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_788750d112d4.jpg",
+  "numbers": [
+   "17"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 108,
+  "notes": "Triumph race bike on a stand in the pits, no rider; large 17 on the left side number plate, the front board seen edge-on shows the same 17.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_78d68178e5f6.jpg",
+  "numbers": [
+   "122",
+   "19",
+   "33",
+   "83"
+  ],
+  "uncertain_numbers": [
+   "193",
+   "240"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 44,
+  "notes": "Holeshot out of the start gate, ~10 riders side by side. Fully legible side plates: 19 (COENEN 19 jersey matches) and 122 (jersey 122 matches); the white/red bike at left resolves to 83 only after contrast enhancement (8/6 shape, two counters visible => 8). Blue jersey KAREGEMAKERS 33 is crisp. Leftmost jersey COENEN 193 is cut by the frame edge and the 240 jersey is partly hidden by an arm, so both are uncertain.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_78e0b026a198.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "40"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 103,
+  "notes": "ClubMX Yamaha rider roosting a berm. The front number board is edge-on and cut by the front fender: the second digit is clearly 0, the first digit is only partly visible and looks like a 4 (could be 6 or 8). No other plate visible, jersey shows only sponsors.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_78e9a5075ace.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Studio product shot of a red GasGas MC 300 motocross bike on white, no rider. Number boards/plates are blank; the only text is branding and the MC300 model name, which is not a rider number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7963f9bc2ae9.jpg",
+  "numbers": [
+   "7"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 92,
+  "notes": "Single Red Bull KTM rider (blue gear) railing a sand berm, bike leaned hard so the front board is rotated ~60 deg. After de-rotating, the white board carries one black 7 filling the whole plate. The side plate number is dark-red-on-red and unreadable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7a6062e8c6f5.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Stadium wide shot: colour guard and national anthem before a supercross main, pyro firing. No bikes or riders in frame; the only numbers are stadium ring-of-honour names (74 Bob Lilly, 43 Don Perkins) and a clock, none of them rider numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7ae46c8b48be.jpg",
+  "numbers": [
+   "1",
+   "185",
+   "300",
+   "33",
+   "41",
+   "59",
+   "84",
+   "91",
+   "99"
+  ],
+  "uncertain_numbers": [
+   "152",
+   "566"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 117,
+  "notes": "Dispute was 189 (A, uncertain) vs 185 (B) on the HSF Logistics plate. 4x crop shows a clear 5 (flat top bar, closed lower bowl, no upper loop) -> 185 confident, siding with B. The other eight boards (59, 84, 1, 41, 300, 33, 91, 99) both agreed on and verify. Two motion-blurred plates top-left read 152 and 566 but cannot be verified -> uncertain. A plate showing only a '5' behind the Arai helmet is omitted.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_7bc5f351d6ba.jpg",
+  "numbers": [
+   "73"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 90,
+  "notes": "Single rider roosting on a dusty track; front number board faces the camera and reads 73 unambiguously in black on white (Impulse bike, AMSOIL banners).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7bddb1ff0e49.jpg",
+  "numbers": [
+   "100",
+   "13",
+   "351",
+   "414",
+   "45",
+   "454",
+   "505",
+   "592",
+   "710",
+   "79"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 24,
+  "notes": "Start straight, 10 riders head-on; every front number board read from 6-12x crops, left to right: 414, 45, 505, 710, 100, 13, 79, 592, 454, 351. Rightmost (351) is smallest/blurriest; last glyph has the italic '1' foot, not a '7'.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7bfc13c91f41.jpg",
+  "numbers": [
+   "27"
+  ],
+  "uncertain_numbers": [
+   "21"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 25,
+  "notes": "Rider introductions: Husqvarna rider wheelies out of the tunnel, front board reads 27 (LED ribbon behind repeats 'Malcolm Stewart' and 27). A staged bike back in the tunnel has a yellow front plate reading 21, but it is small, dark and could be 27, so it is uncertain.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7d36c0f102bd.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Stock/AI motocross image (Vecteezy watermark), three riders on a dirt track. Lead bike has an orange headlight mask, not a number board; 3x crop shows only mud and a garbled smudge, no digits. The two other riders are motion-blurred with no legible plates.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7d3fce435ebb.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Indoor portrait of a photographer shooting with a Canon DSLR and white telephoto lens; no motorcycle, no number plate anywhere.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7d6364028ba0.jpg",
+  "numbers": [
+   "226"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 132,
+  "notes": "Single KTM rider carving a sand berm. Front board rotated ~80 deg; de-rotated it reads '226' with TOM KOCH beneath; jersey number and side plate agree.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7e2f0bff2c02.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "489"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 70,
+  "notes": "Single rider cornering on an orange KTM in sand; front number board (dark navy, white digits, name 'JENS WALVOORT', MX2 sticker) reads 4-8-?. Only the top ~40% of the third digit is visible - the orange fork guard covers the rest - and its top counter fits either 8 or 9, so 489 is a best guess (488 possible).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7e7110fb64eb.jpg",
+  "numbers": [
+   "108",
+   "777"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 76,
+  "notes": "Two riders side by side over a jump above a crowd: red Honda front board 777, orange KTM front board 108 (0 and 8 clearly distinct at 5x). A third rider enters at the bottom edge, Red Bull helmet only, no plate or number visible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7fa4bef5f6bd.jpg",
+  "numbers": [
+   "1"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 133,
+  "notes": "Night supercross mud race; lead KTM's white front number board reads a clean black '1'. The pink rider (left), yellow rider (right) and the two riders far right have completely mud-caked plates - no digits at all.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_7fc7a4b7d2de.jpg",
+  "numbers": [
+   "751"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 133,
+  "notes": "Single rider cornering a Honda; front number board tilted ~50 deg by the lean and reads 751 clearly after de-rotation.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_801b0479d0e4.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "55"
+  ],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "KTM rider landing off a sand jump; the front number board is completely caked in mud - no digits at all. The jersey shows 'GABRIEL' with '55' below it, but the area right of the 55 is hidden by the bike so a third digit cannot be excluded. Two distant riders in the background have no legible numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_81566bb6484b.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "4"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 96,
+  "notes": "Side-on shot of a factory Honda CRF250R; front number board is nearly edge-on and only the trailing digit 4 is visible (any leading digit is hidden behind the fork/plate curve); side plate hidden behind the rider's leg; 93.67 on the silencer is a sponsor sticker.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_818e785f2598.jpg",
+  "numbers": [
+   "108",
+   "226"
+  ],
+  "uncertain_numbers": [
+   "22"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 70,
+  "notes": "Three riders in a berm: leading Husqvarna front board reads 108 (muddy, each digit verified at 7x; first digit is a flagged 1), KTM alongside reads 226 on a clean white board; the bike at the far-left frame edge shows only '22' with its left side cut off, so leading digits may be missing.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_830718dd5dd3.jpg",
+  "numbers": [
+   "11",
+   "20",
+   "22",
+   "25",
+   "33",
+   "50",
+   "61",
+   "75",
+   "81",
+   "95"
+  ],
+  "uncertain_numbers": [
+   "7"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 35,
+  "notes": "Start-gate drop with a full row of riders; front boards and side plates readable left-to-right as 20, 81, 61, 95, 75, 33, 25, 22, 11, 50; a further plate at the extreme left frame edge shows 7 but is cut by the frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_834d218f9a73.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: high-school softball team (GLEN ROSE) celebrating at home plate. Jersey numbers such as 10 and 11 are visible but are not rider race numbers, so nothing is labelled.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_839dc95e5a1b.jpg",
+  "numbers": [
+   "2"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 141,
+  "notes": "Youth rider on a blue Yamaha 65 in a turn; single-digit 2 large and sharp on both the front number board and the left side plate, with the name TATE beside it. A marshal stands far in the background with no legible number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_85038350dc3c.jpg",
+  "numbers": [
+   "5"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 151,
+  "notes": "Red Bull KTM rider railing a berm toward camera; front number board shows one very large dark-navy 5 on white. Single digit, no second digit hidden.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_85792132c825.jpg",
+  "numbers": [
+   "7"
+  ],
+  "uncertain_numbers": [
+   "65"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 34,
+  "notes": "Indoor arenacross, lead yellow Suzuki in a berm plus a pack of riders behind. The lead bike's plate is hidden behind the rider/helmet (the white panel there is the helmet with an ARENACROSS visor sticker). Background red Honda front board reads a clean single 7. Green Kawasaki board reads 65 (first digit 6, open at top right) but digits are only ~21 px, so uncertain. Two other Honda boards (~133?, ~77?) and an orange bike (~107?) are too small/blurred to call.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_85cbfa7f30d1.jpg",
+  "numbers": [
+   "3"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 91,
+  "notes": "Night supercross, rider on a Red Bull KTM greeting fans; left side plate reads a single 3 (name TOMAC printed above it). Plate is steeply tilted and crossed by an orange strap, so I deskewed the crop (-18 deg) to confirm the 3; a boot covers the far left edge of the plate but the digit itself is complete and centred.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8605f8098efc.jpg",
+  "numbers": [
+   "15",
+   "17"
+  ],
+  "uncertain_numbers": [
+   "4"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 41,
+  "notes": "Supercross gate drop, full row of ~15 bikes. Only the two nearest front boards are unambiguous: 17 (green Kawasaki) and 15 (red Honda). A green Kawasaki mid-row shows a clear 4 but the left half of its plate is behind the fork tube so a leading digit could be hidden; the remaining plates down the row are too small, angled or blocked to read.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_88357795c839.jpg",
+  "numbers": [
+   "1",
+   "10",
+   "2",
+   "20",
+   "22",
+   "4",
+   "70",
+   "93"
+  ],
+  "uncertain_numbers": [
+   "1975"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 21,
+  "notes": "MXGP legends/parade line-up of 13 bikes on the start straight, all front plates facing the camera but small (digits under 20 px). Three bikes carry number 1 (yellow Suzuki, red Honda, white Yamaha at the right end); two plates are blank. The green plate on the vintage Suzuki at the far left reads 1975, a year rather than a rider number, so it is listed as uncertain only.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_885c6928f4b1.jpg",
+  "numbers": [
+   "1"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 65,
+  "notes": "Vintage (1970s/80s) Yamaha ridden side-on past a crowd. Round yellow side plate shows a single black 1; the front board is edge-on and unreadable. Only spectators otherwise.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8961fbe05359.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Honda CRF rider berm-turning right-to-left; the front number board is seen almost edge-on from behind (only blue/white graphics visible, zero digits), the rear fender carries an FMF sticker not a plate, and the second rider in the background is far too motion-blurred to read any plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_89cd7f5f3153.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "99"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 160,
+  "notes": "Single rider shredding a berm; bike leaned hard so the dark blue front number board is rotated ~35 deg. Second digit is unambiguously 9; the first digit's bottom is hidden behind the front fender, so it is 9 or 8 (99 vs 89). No side plate visible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8ab4ce54a194.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Wide landscape shot of one rider mid-air on a green Kawasaki; the front board is only about 36x28 px in the original and even at 16x with sharpening the 2-3 characters smear together, so no digit can be read.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8b9e60c5abfb.jpg",
+  "numbers": [
+   "787"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "MX pit/staging area: rider seen from behind under an umbrella, personalised jersey reads JEFFERIS 787 (verified at 3x crop, first digit is a 7, not a 1); his orange Honda's plates are out of frame and the background bikes' plates are badly out of focus, so no plate is legible. Jersey digits are ~370 px tall in the original.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8be0bc494321.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Red Bull KTM rally bike (rider name ANTOINE MEO on the fairing) roosting sand. Fairing, rear tail and side panel checked at high zoom: only sponsor logos (KTM, KARCHER, MOTOREX, WP) and the rider name, no number plate or digits visible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8c8a59fe9a6b.jpg",
+  "numbers": [
+   "777"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 72,
+  "notes": "Paddock shot: one rider sitting on a red/white Honda CRF next to a Risk Racing awning. Side number plate reads 777 in black, rider name 'James Burry' printed under it; no other bike numbers in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8cc1d9d3941b.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: speedway/flat-track on a dirt oval, two riders sliding. Speedway bikes carry no number plates; the only text is the bib 'Puchar Europy 85cc Rybnik 2023' (class + year, not a rider number) and sponsor logos on the fence.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8cd25fe41a87.jpg",
+  "numbers": [
+   "107",
+   "473"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 237,
+  "notes": "Paddock/pit shot inside a KTM team awning, no riders on the bikes; foreground factory KTM front board and side plate read 107, the bike behind it reads 473 on both front board and side plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8ced7205a0b0.jpg",
+  "numbers": [
+   "54"
+  ],
+  "uncertain_numbers": [
+   "22",
+   "408",
+   "418"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 16,
+  "notes": "Sidecar-cross (zijspancross) start at Meijel, 6+ outfits; all plates are small and slightly soft. Yellow front board on the right outfit reads 54 (~15 px digits). Uncertain: yellow board at x~1445 reads 22 (~12 px) and the leading outfit's yellow front and rear plates read 408 (middle digit could be 1 or 4).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8d9467d86edf.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Studio side-on product shot of a Husqvarna TC 85 on white, no rider and no race numbers; the only digits are the model designation 'TC 85' on the side panel, which is a model name, not a rider number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8dc3c00c0e9c.jpg",
+  "numbers": [
+   "730",
+   "834"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 35,
+  "notes": "Event poster (Trophee France Lartigot, 14 mai 2023) whose top photo shows a pack of racers, not a standalone race photo. Orange KTM front board 834 and blue bike front board 730 are legible at 8x; a green bike shows only a partial 6 with the rest of the board hidden, and two other bikes' boards are illegible. Poster text 2023 / 250 / 58 / 10 EUR are dates, class and price, not rider numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8dec0e141137.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "1"
+  ],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Podium shot: rider kneeling with the 450SX trophy, holding a cardboard placard reading 1 / 2026 / AMA SUPERCROSS CHAMPION. No motorcycle and no number plate in frame; the 1 is a championship board (and 2026 is a year), so it is only listed as uncertain.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8e13a8d84c4e.jpg",
+  "numbers": [
+   "4"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 98,
+  "notes": "Red Bull KTM rider pointing skyward mid-jump at a night supercross. Large white front number board with a black 4, fully legible; side plate not visible from this angle.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8ec5a7c4e02b.jpg",
+  "numbers": [
+   "314"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 56,
+  "notes": "Four riders in sand at Meijel; only the leading orange KTM's front board is legible and reads 314 in black on white. The right-hand KTM's board is mostly hidden behind the rider's leg with just one digit (a 6) showing, so its full number is unknown; the two riders in the dust have no visible plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_8ecdafe3375b.jpg",
+  "numbers": [
+   "213"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 58,
+  "notes": "Single KTM rider jumping towards the camera; white front number board reads 213 in large black digits, only lightly crossed by a brake line. No other rider in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_9006d5bb76ee.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Studio product shot of a red Risk Racing bike lift/stand on white background; no bike, rider or number plate anywhere.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_9037ceece4ba.jpg",
+  "numbers": [
+   "259"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 40,
+  "notes": "Single rider whipping a Yamaha off a jump. Left side plate reads 259 after 7-8x zoom; the front board is edge-on and shows only a partial 2, so the side plate is the source.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_904fe027b1a0.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Backlit rear view of one rider sitting on a Honda CRF; only rear fender (Honda wing) and exhausts visible - front board faces away and both side plates are hidden by the rider, so no number at all.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_90b572bd9604.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Single Suzuki rider roosting through a muddy rut. The front number board is completely caked in mud - no digit outlines survive - and the side plate area is hidden behind the radiator shroud/exhaust. Jersey shows only sponsor logos (Shiro, Afimo).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_933db2c478e3.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "ADJUDICATED. Dispute: A listed 18, 38, 99 as clear numbers plus 66 uncertain with multi_rider true; B listed nothing. Both agree it is vector product art ('LINES FOR PROTECTION ONLY' watermark, 'NAME AND NUMBER FONT INCLUDED'): four Kawasaki-style plate designs with sample numbers over 'NAME' / 'RIDER NAME'; no bike, no physical plate, no rider. Resolved for B under LABELS.md rules 3 and 5 and the poster/flyer precedent; four sample plates are also not four riders, so multi_rider false. For the record the glyphs zoom-verify as 18, 66, 38, 99 (the 66 is unambiguous: closed lower loop with counter, slot opening top-right, continuous left flank, i.e. 6 not 5); tallest 557 px. Candidate for removal from the bench set (not a photograph).",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_94c2e6ea10db.jpg",
+  "numbers": [
+   "23"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 98,
+  "notes": "Studio product photo of a Cobra CX65 minicycle on a white background, no rider; side number plate reads 23 (the CX65 on the fork guard is the model name, not a number).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_954fca0ccfe9.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Backlit sunset silhouette of a rider doing a wheelie; bike and rider are pure black shapes. Brightened crops show no plate detail at all.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_95f961b88bce.jpg",
+  "numbers": [
+   "84"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 64,
+  "notes": "Single Honda CRF (HRC/Petronas) roosting through a sand berm, bike leaned ~40 deg; front number board reads 84 unambiguously after de-rotating the crop. Left side plate is edge-on and unreadable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_969ae4bbc311.jpg",
+  "numbers": [
+   "16",
+   "27"
+  ],
+  "uncertain_numbers": [
+   "33"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 69,
+  "notes": "Junior/amateur MX corner. Leading Husqvarna's red front plate reads 27; the rider cut off at the left frame edge has a complete red plate reading 16. Two more plates are visible but motion-blurred beyond safe reading: a blue Yamaha behind (maybe 83/33) and an orange KTM at the right edge (maybe 25/26) - both left out deliberately.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_970b1225e1b6.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not a photo: a vector sample sheet of a racing number font (white/red 3D digits 0-9 on white). No bike, no rider, no plate - the 0123456789 is a font specimen, not a rider number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_9a60b4b12e63.jpg",
+  "numbers": [
+   "666"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 33,
+  "notes": "Single KTM 450 quad (ATV) roosting across grass in the paddock. The yellow hood number panel reads 666 but is steeply foreshortened; the rider's helmet plate shows 666 unambiguously, which confirms it. The rear-fender plate is motion-blurred. Nearby '450' and 'LS4/JSR' are model/sponsor marks, not numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_9b75bbbf6c53.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Studio product photo of a Kawasaki KX85 on a white background; no rider and no number board fitted; the '85' on the shroud is the model designation, not a race number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_9d58be48b6bd.jpg",
+  "numbers": [
+   "3"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 119,
+  "notes": "Vintage KTM in a rutted corner; yellow side plate carries a single dark 3, and the helmet repeats 3; no other rider in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_9d72a81a2a17.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Aerial drone overview of a whole motocross track; the handful of riders are only a few pixels tall, so no plate or number is legible anywhere.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_9dbb1bcda580.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Night Supercross mud race, single rider wheelie-ing a completely mud-caked bike; front number board, side plates and jersey are all buried under mud - no digits anywhere after zooming the whole front end.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_9e20abd324c4.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: senior/portrait photo of a woman holding a bouquet in a field at sunset. No bike, no plate, no digits (only a photographer watermark).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_9f005e2c6f98.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Single rider power-sliding a red/white bike. The front number board is visible but angled away and completely mud-caked; only a sponsor decal and mud blobs are left, no digit shape can be resolved even at 7x. Side plates are hidden by the rider's body.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_9f0f374df6f4.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "10",
+   "7"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 58,
+  "notes": "Single orange KTM nose-up against clouds. The only plate visible is the left side plate, seen almost edge-on, upside down relative to the frame and smeared with mud; rotated 180 deg it shows a diagonal stroke plus an oval, most likely 10 but could be 40/70 and a partly hidden extra digit cannot be ruled out. Front number board is not visible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_9fa6e169130b.jpg",
+  "numbers": [
+   "31"
+  ],
+  "uncertain_numbers": [
+   "2"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 90,
+  "notes": "Muddy race, four bikes. Foreground blue bike: 31 large and legible on the left side plate; its front board is completely caked in mud. Red Honda at right shows one dark digit (a 2) on a yellow side plate with any further digit hidden; the bike cut off at the left frame edge has no readable digits.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_9ff0beeb389d.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Press/marketing style shot of a young rider on a stock blue Yamaha minicycle in a pine forest. Front board and side plates are plain OEM blue plastic with no number applied; verified at 7x.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a074f16ba86c.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "45L"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 18,
+  "notes": "Mud-covered ATV/quad (GNCC-style off-road race), not a motocross bike. The hood number panel is small, steeply angled and mud-spattered; at 18x it reads 45L (letter L suffix) but the middle glyph could be 5 or S, so not verifiable. No other number panel visible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a1364302d4cb.jpg",
+  "numbers": [
+   "1"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 73,
+  "notes": "Sand/beach race, single Honda rider; large black '1' on the white front number board, confirmed by the matching '1' on the jersey bib. The yellow '20'/'TWENTY' on the fork guards and shroud is the Twenty MX sponsor graphic, not a race number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a19826d85bcf.jpg",
+  "numbers": [
+   "26"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 92,
+  "notes": "Side-on product shot of a parked Koshine XN85 pit bike against a concrete wall, no rider. Large black '26' on the white rear side number plate, fully legible at zoom. 'XN85' is the model name, not a rider number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a1b999e113a0.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Parked Orion pit bike on a driveway, no rider and no race number; the '85' on the side shroud is model/engine-size branding ('ORION 85'), not a rider number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a1d964c61660.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Whip shot from below against a stormy sky; the bike's underside faces the camera. The yellow front number board shows its blank rear face and both side plates are turned away, so no digits exist in the frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a303d8a9b73d.jpg",
+  "numbers": [
+   "21",
+   "301",
+   "95"
+  ],
+  "uncertain_numbers": [
+   "199"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 162,
+  "notes": "Five-panel composite banner of women motocross racers, not a single race photo. Panel 3 green Kawasaki front board 21, panel 4 blue front board 301, panel 5 orange Honda front board 95 - all crisp. Panel 2 shows a Yamaha side plate reading 199 whose last digit is clipped by the panel border, so it is uncertain. Panel 1 is a portrait with no number. Sticker text 2023 / 2024 / 42 / 05 MINI O's is event and award branding, not rider numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a3aa87b6d008.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "518"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 51,
+  "notes": "Single KTM rider whipping the bike against the sky; front number board is rotated ~125 deg and reads 51 plus a third character partly hidden by the radiator shroud - most likely 518, but 51B (trailing letter) cannot be ruled out; no side plate visible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a3b1db72d999.jpg",
+  "numbers": [
+   "2"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 98,
+  "notes": "Supercross night race, single Red Bull KTM rider whipping over a jump; the left side plate carries a single large black 2 on white. No other rider's number in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a4137c203235.jpg",
+  "numbers": [
+   "494"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 52,
+  "notes": "Single rider on a blue Yamaha in woods, head-on; front number board reads 494 in black on white, fully legible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a5d93adc42bc.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Single rider on an orange KTM coming head-on over a jump face at a practice track. The front number board is mounted but completely blank white (only a small sponsor sticker); the chest protector and gear carry no number either, so there is no rider number to read.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a63530dee924.jpg",
+  "numbers": [
+   "810"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 88,
+  "notes": "Blue Yamaha whipping over a jump against blue sky; front number board is rotated near-90 deg in frame and reads 810 in white on blue (verified in a de-rotated 5x crop; the trailing 0 is slightly overlapped by the front fender but its closed oval is visible). Rider's side plate behind the boot shows the same digits partially.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a64fe5be6603.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "KTM press/promo shot: two riders roosting a berm seen from behind; both bikes wear plain blank orange number plates with no digits at all.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a7b0d00dbccb.jpg",
+  "numbers": [
+   "64"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 94,
+  "notes": "Vintage Maico mid-jump, side view; 64 in black on the yellow front side plate and again in black on the round cream rear number plate. Both fully legible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a7c7c349c76f.jpg",
+  "numbers": [
+   "31",
+   "33",
+   "39",
+   "4",
+   "42",
+   "43",
+   "54"
+  ],
+  "uncertain_numbers": [
+   "236",
+   "336"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 74,
+  "notes": "Vintage black-and-white start in front of a crowd. Old-style oval plates carry a class/region letter prefix that I stripped: H-4 (left frame edge), H-31, D-54, H-33, B-43, B-42, plus a plain 39 on the Husqvarna in the centre. One round plate right of centre reads 336 but is blurred. Another plate reading 'H ·' has its digits hidden behind the rider's arm, and an 'H 2..' at the far right is cut off and unreadable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_a95dc5f3494a.jpg",
+  "numbers": [
+   "461"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 105,
+  "notes": "Dispute: 463 (A) vs 461 (B) on the third digit of the front board. Leveled 4x crop of the front plate shows the third glyph as a single stem with a top-left flag and no lower bar or right-side connector, i.e. a stylised 1, not a 3. The side plate shows 46 plus the flag-top of a third digit, again consistent with 1 (boot hides the rest). The small 63 on the Alpinestars jersey is a brand graphic (founding year), not the race number. Resolved 461.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_a9bbb96c5f50.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "ADJUDICATED. Dispute: A listed the placeholder '22' as a clear plate number, B listed nothing. Same Etsy template-listing family ('ALL FONTS PICTURED INCLUDED'): four black-and-white plate outlines each showing 'YOUR NAME' and the sample number 22 in a different font; no bike, no physical plate, no rider. Resolved for B under LABELS.md rules 3 and 5 and the poster/flyer precedent: a sample number on product art is not a rider number. Zoom confirms 22 on all four; tallest glyphs 614 px on the bottom-right script-font plate. Candidate for removal from the bench set (not a photograph).",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_aaacc2265987.jpg",
+  "numbers": [
+   "84"
+  ],
+  "uncertain_numbers": [
+   "1"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 90,
+  "notes": "Start gate line-up at a Dutch Masters race. Nearest KTM front number board reads 84 sharply. The blue Yamaha next to it shows a single italic '1' on its front board, but the board is angled/partly behind the KTM so a hidden second digit cannot be ruled out. All other bikes' boards are occluded by the bike in front.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_abfb187a330a.jpg",
+  "numbers": [
+   "7"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 88,
+  "notes": "Single rider on a green Kawasaki jumping; front number board (tilted, seen from the right) carries a large white stylised 7 above the name sticker 'Stephen Sword'; only that one digit on the board.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_ae633598ecaa.jpg",
+  "numbers": [
+   "18"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 100,
+  "notes": "Scanned event poster ('EK zijspannen, 13 oktober, OSS'), not a shoot photo. Disagreement was policy only: both labelers read '18' unambiguously on the Yamaha side plate in the left inset; B demoted it to uncertain because it is a printed reproduction. Verified at 4x: tilted '1' and two-lobed '8' are unmistakable, so it is a legible plate number by the definitions and goes in numbers with plate_readable clear. Right inset sidecar board shows only sponsor text; red mark on left rider's shoulder is a logo; '13' and '2018' are date/year text, not rider numbers.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_aea176358c42.jpg",
+  "numbers": [
+   "24"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 150,
+  "notes": "Paddock shot: rider stands behind a Husqvarna TC125; front number board reads 24 in white (~120 px digits), the black side plate repeats 24 in a stylized outline font (~160 px).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_af01566d3fcc.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Wide atmosphere shot of a supercross stadium (Daytona speedway grandstand, fireworks, empty track). No bike or rider in frame at all.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_af8749ce807e.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: portrait of a young woman in a blue sequin gown on a marble staircase. No bike, no plate, no digits anywhere.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_afa4b52af762.jpg",
+  "numbers": [
+   "10",
+   "16",
+   "26",
+   "30",
+   "40"
+  ],
+  "uncertain_numbers": [
+   "134",
+   "23",
+   "29",
+   "3",
+   "92"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 60,
+  "notes": "Pro Motocross first-turn holeshot with ~25 riders. Sharp side plates: 16 (Red Bull KTM), 30 (Honda), 10 (Honda), 26 (Kawasaki) and front plate 40. Uncertain: 29 (dirt-covered orange side plate, only legible after rotating), 134 and 92 (small and motion-blurred), and 3 on a white Yamaha plate that is mostly hidden behind the foreground rider so a leading digit could be cut off. Many other plates in the pack are too small, blurred or mud-covered to read.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_b109400d0ef1.jpg",
+  "numbers": [
+   "231"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 30,
+  "notes": "Dispute: A read an uncertain 251, B said nothing was legible. Cropping both plates at 10-12x and counter-rotating them 25-35 deg makes the number readable: the rear side plate reads 231 cleanly (the 1 is full digit height, same baseline and spacing, with a base foot, separate from the plate edge highlight), and the front board reads the same 231 with the 1 partly crossed by a brake line. Second digit is a 3 (open left side, two bowls), not a 5. Two independent plates agreeing settles it as 231; digits are small (~28-30 px) but unambiguous once de-rotated.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_b145b5cf203b.jpg",
+  "numbers": [
+   "10",
+   "14",
+   "2",
+   "20",
+   "24",
+   "6"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 88,
+  "notes": "Vintage b/w motocross pack shot, 8 riders. Front boards read '-24', side plate '20', 'E10' (side plate confirms 10), 'D6', 'E14', 'B2' (side plate confirms B2); class letters E/D/B stripped. Two riders far back in the dust have illegible plates.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_b2a52aaf020f.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Stock/AI motocross image (Vecteezy watermark), pack of riders in mud. 3x crop of the lead bike shows a mud-caked headlight mask with no number board and no digits; trailing riders are blurred beyond reading.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_b2b2de4571a0.jpg",
+  "numbers": [
+   "101",
+   "243",
+   "3",
+   "80",
+   "84",
+   "959"
+  ],
+  "uncertain_numbers": [
+   "1"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 58,
+  "notes": "MXGP Darwin Australia 2025 promo poster (composite of race photos, not a single action shot). Legible front boards: Yamaha 959 (also on its side plate), Kawasaki 3, Honda 243, Red Bull KTM 84, KTM 80, Husqvarna 101 (read after rotating the crops). The red GasGas at bottom centre shows a white '1' on a board partly covered by the 'AUSTRALIA' headline, so 1 is uncertain.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_b3777ed0039f.jpg",
+  "numbers": [
+   "74"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 98,
+  "notes": "Husqvarna MXGP rider wheelying over a bump; 74 in dark blue on the white front board, large and perfectly sharp. Spectators and a photographer in the background carry no race numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_b40f86391750.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Coarse newspaper halftone clipping of a vintage rider head-on in front of a crowd; the round front plate is blank/washed out and the small chest bib is pure halftone noise - no digit recoverable at any zoom.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_b46b4c45bca2.jpg",
+  "numbers": [
+   "1"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 144,
+  "notes": "Paddock celebration under an awning: two riders plus two supporters with two KTMs. Both front number boards carry the same large 1 with a KAMPIOEN INTERS 250CC 2019 champion decal, so 1 is the number displayed on the plates. The 'KUPPENS 75 BETEMO' strip is a sponsor decal (identical on both bikes), and 250CC / 2019 are class and year.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_b4c4b2a331d6.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: an American-football player (white Washington jersey, number 8) on the sideline. No motorcycle and no race number plate, so the jersey 8 is not a rider number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_b52c368baa76.jpg",
+  "numbers": [
+   "77"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 158,
+  "notes": "Ducati rider whipping the bike sideways in mid-air. Left side number plate (red, DUCATI CORSE) is rotated about 75 degrees in frame; after de-rotating the crop it clearly reads two white sevens, '77' (at low zoom it can be mistaken for 71 - the second digit is definitely a 7).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_b54592b3e83a.jpg",
+  "numbers": [
+   "204",
+   "239"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 155,
+  "notes": "Dispute: whether the 204 bike at the left frame edge counts. Front board 239 (Campionato Italiano Enduro Estremo, BRONZE CLASS) is unambiguous. The left bike is not riderless: a gloved hand is on its grip, so a rider is aboard but cut off by the frame; its front plate 204 is fully legible and the bike fills most of the left edge (whole front wheel, fender, plate), not a fragment. Both numbers confident, multi_rider true. Digit height: 239 ~155 px, 204 ~130 px.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_b5681fd75ef8.jpg",
+  "numbers": [
+   "11",
+   "198",
+   "319",
+   "44",
+   "47",
+   "516",
+   "72",
+   "73",
+   "74",
+   "80",
+   "96"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 47,
+  "notes": "MXGP/MX2 start gate (Frauenfeld 2024), ~14 riders lined up facing left with front number boards toward the camera. Left to right: 74 (Husqvarna, also on side plate), 516 (GasGas), 96 (Husqvarna, also on side plate), 72 (KTM), 80 (KTM, also on side plate), 44, 11, 47 (Yamahas), 198 (Yamaha), 319, 73 (Honda). The 2-3 riders at the far right have no visible board. MX2 class tags and sponsor banners are not numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_b6c5fdf5a34a.jpg",
+  "numbers": [
+   "94"
+  ],
+  "uncertain_numbers": [
+   "404"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 73,
+  "notes": "Start gate at MC Genthin, ~10 bikes lined up. Nearest bike (red GasGas) reads 94 on the left side plate, confirmed by the same 94 on its right-side plate. The other 9 bikes are heavily motion/compression blurred and oblique; one front board might be 40 and another 8, but none is legible enough to label.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_b82fa54aa7ab.jpg",
+  "numbers": [
+   "14",
+   "17",
+   "172",
+   "191",
+   "199",
+   "46",
+   "7",
+   "80"
+  ],
+  "uncertain_numbers": [
+   "18"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 41,
+  "notes": "Arenacross start straight, nine riders abreast with all front number boards facing the camera. Left to right: leftmost red bike reads 18 but is small, angled and partly cropped (uncertain); then 46 (Yamaha, also on its side plate), 172 (Honda, also on its side plate), 199 (KTM), 7 (KTM), 80 (Honda), 17 (KTM), 14 (Honda), 191 (Husqvarna).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_b8fdf34b330b.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "AI-generated single rider jumping an orange dune bike. Front board is seen edge-on and blank apart from one meaningless dark smear; 3x crops of the front board and side panel show no digits.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_bab774e7fd6c.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "38"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 70,
+  "notes": "Kawasaki railing a rut, front number board turned toward the camera but caked in mud and tilted ~20 deg. Two white digits on red; the second is fairly clearly an 8, the first is ambiguous (3/6/8/9) under the mud clods, so the whole number is only a guess.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_baf0b3e34434.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Empty motocross track: sand whoops/ruts with an 'MX vs ATV' banner top right. No bike, no rider, no plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_bb09aca92a93.jpg",
+  "numbers": [
+   "188",
+   "189",
+   "28",
+   "401",
+   "411",
+   "417",
+   "438",
+   "474",
+   "484",
+   "518",
+   "556",
+   "592",
+   "637",
+   "740"
+  ],
+  "uncertain_numbers": [
+   "58"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 30,
+  "notes": "Dispute: A kept only 28/484 and pushed everything else to uncertain; B had nine confident plates. Zoomed 6-10x: 411, 401, 740, 474, 556, 592, 188 are cleanly legible, so B was right on those. Both labelers doubted 518 and 417 but at 8x the Husqvarna's third digit shows a full double-loop 8 behind the bracket edge and the Yamaha's third digit has a top bar plus diagonal (a 7, cable only crosses it). 438 (B's 138-or-438) reads 438 at 10x; 637 is fully visible when cropped and the rider's sleeve shows '37'; 189 side plate is small but distinct. Only 58 stays uncertain: the 8 is half under an orange sleeve and a third digit could be hidden. A's 139/355 do not exist as plates (139 is the 438 plate).",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_bb7d77aa3cc1.jpg",
+  "numbers": [
+   "133",
+   "15",
+   "17",
+   "85"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 93,
+  "notes": "Arenacross start-gate line-up, six-plus bikes. Front boards legible: 133 (orange KTM, name ASH GREEDY), 85 (green Kawasaki, second digit wraps the plate edge but top bar plus lower bowl confirm a 5), 15 (orange KTM, ST. BLAZEY MX), 17 (white plate, far right). The yellow Suzuki's and the middle purple bike's boards are hidden behind forks/riders. A small shroud graphic on the far-left KTM reads 'BRIGGS' with a two-digit number under it, but at 20x it is too blurred to tell 2/7 from 1/4, so it is left out entirely.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_bd98cf1093a8.jpg",
+  "numbers": [
+   "108"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 67,
+  "notes": "Single rider whipping a yellow Suzuki over a jump; black '108' on the white front number board (ADAC sticker above) and the same '108' on the mud-covered left side plate. No other riders in focus.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_bdbfb50cf34c.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Mud race: rider and bike are completely caked in mud and blasting through a puddle. The front number board area is solid mud with no digit edges at all; nothing readable at 4x.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_bdc5fa417360.jpg",
+  "numbers": [
+   "18",
+   "30",
+   "48",
+   "96"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 58,
+  "notes": "Four Honda riders side by side on a sand berm; all four front number boards fully legible left-to-right: 30, 96, 18, 48 (48 partly crossed by a brake line but unambiguous).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_be087d0bfe0c.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Vintage black-and-white motocross photo (1960s), one rider wheeling past a rope line of boys. The front number board is seen edge-on/from behind and is blank white; no side plate or other number is visible anywhere on the bike.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_be470ce8fbeb.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "17"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 150,
+  "notes": "Vintage black-and-white motocross print: rider sliding through a rut in front of a crowd. The round side plate shows two dark digits that read '17' after contrast boost and ~20 deg de-rotation, but the print is soft and the plate is partly hidden by the rider's arm, so the first digit could be a 7 - kept uncertain.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_be647021f4f6.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: American-football portrait on a road, boy in a red jersey holding a football. The partly visible jersey digit is a football number; no bike and no plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_c1cf7a506f9c.jpg",
+  "numbers": [
+   "432"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 78,
+  "notes": "Single MX2 rider railing a berm on a KTM; black front number board with large white 432, sharp and fully visible (MX2 sticker on the plate). No other riders in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_c22b38761994.jpg",
+  "numbers": [
+   "19"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 74,
+  "notes": "Single Red Bull KTM MX2 rider railing a sand berm; left side plate (Motorex MX2 backing) reads 19 unambiguously though tilted ~90 degrees. Front board not visible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_c235ef51b116.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Muddy race: red Honda/GasGas-kitted rider cornering. Front number board is completely caked in mud (zoomed 4x: only mud, no digits); side plate hidden behind the rider's leg. Background Kawasaki's yellow front plate is mud-covered and motion-blurred beyond reading; a third bike at the far right edge is out of focus.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_c30fde2b4086.jpg",
+  "numbers": [
+   "211",
+   "27",
+   "408",
+   "440",
+   "5",
+   "52"
+  ],
+  "uncertain_numbers": [
+   "195",
+   "313"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 60,
+  "notes": "Disagreement was 211 vs 20 on the teal bike, whether 52 is legible, and digit height. Zoomed crops: the teal plate shows a sharp 2 followed by two separate slanted bars with plate white between them and no top/bottom stroke, so it is 211 (not a blurred 0). The 52 first digit is open at the lower-left between the middle bar and bottom stroke, ruling out a 6, so 52 goes in numbers despite the background blur. 195 stays uncertain: the third digit is part-occluded (5, possibly 9). Added 313 as uncertain (both labelers missed it): rotating the red bike's plate upright shows 13 clearly and the right half of a 3-like first glyph whose left half is hidden by the 440 rider's arm, so 8 cannot be excluded. Sliver plate behind 408 has no legible digit. Digit height measured on upright 440/408 crops is about 60 px (A's 75 was high).",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_c3b25bebcc61.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not a race photo: a product listing sheet of 12 number-plate graphic TEMPLATES ('YOUR NAME', INSTANT DOWNLOAD / PNG / SVG / EPS) on a blue background. No bike or rider, so nothing to file; the placeholder digits on the templates (363, 619, 12, 7, 25, 86, 049, 22, 86, 86, 77, 021) are design samples, not rider numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_c44ca72b07aa.jpg",
+  "numbers": [
+   "21"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 60,
+  "notes": "Single rider whipping a Kawasaki over a jump, seen from the side; left side plate reads 21 (rider name KALEIGH STALLINGS printed above). The front number board is edge-on and not readable. No other riders in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_c4c02a071cdc.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Event poster (Motocross 24 mars 2024, Yssingeaux) with one whipping rider on a blue Sherco/Yamaha. Front board is turned away, the side shroud carries only ACADEMY/MOTUL/KENNY sponsor decals, the rear fender is caked in mud, and the jersey back has no number. All poster digits (24, 2024, 250CC, 125cc, 8 EUR, 43) are dates, classes, price and department code.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_c5b7ae8c5373.jpg",
+  "numbers": [
+   "163"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 55,
+  "notes": "Indoor supercross pan-blur shot of a Monster Yamaha; red side/airbox plate reads white 163 sharply. Front number board is motion-blurred and unreadable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_c60a9dd06519.jpg",
+  "numbers": [
+   "28"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 131,
+  "notes": "Rockstar Husqvarna rider (CRAIG on jersey) sitting, side-on, in front of the pit crowd; rear side plate reads 28 clearly. Jersey number is obscured by the rider's arm.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_c7455e305d3d.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Top-down aerial of an empty sand motocross track; no bikes, riders or plates in the frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_c7db93b39152.jpg",
+  "numbers": [
+   "2",
+   "4"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 125,
+  "notes": "AMA Supercross event promo poster with two riders side by side. Blue Yamaha front number board reads 2; orange KTM front number board reads 4. Both boards are fully visible and unambiguous.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_c81c96179e84.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Rider jumping through dust against the sky. The front number board is plain dark plastic with no number on it, and the side plate area is fully covered by the rider's leg and boot. Nothing to read.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_c8d117508d41.jpg",
+  "numbers": [
+   "2"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 108,
+  "notes": "Husqvarna roosting out of a corner; the front board is tilted toward the camera and shows a single dark 2 beside an ADAC sticker; the blurred person bottom-left is a spectator, not a rider.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_c929baf2a1ca.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Single GEICO Honda jumping, seen from the left rear; the side plate shows only the yellow GEICO decal with the number hidden behind the rider's boot and leg, and the front board is edge-on/blank from this angle.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_ca84275f8918.jpg",
+  "numbers": [
+   "10"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 26,
+  "notes": "Sidecar-cross outfit (driver plus passenger, one entry) roosting a berm; competition number 10 sits on a small white square plate on the sidecar body next to the 'Girl Riders' graphics. The bike's front headlight-style board is blank white.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_cb0c7800d174.jpg",
+  "numbers": [
+   "17"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 135,
+  "notes": "Single Triumph rider in fluoro yellow leaning through a sandy turn; 17 on the front number board (mud-flecked but legible) and again clearly on the rear side plate and the jersey sleeve.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_cd83c10883a2.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Podium celebration: rider holding a Nashville trophy guitar, no bike and no race number anywhere on the jersey. Only text is event/sponsor branding.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_cddc80c1ad80.jpg",
+  "numbers": [
+   "9"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 59,
+  "notes": "Sidecarcross rig airborne over a jump (FIM WSC). Single black '9' on the yellow front number board, large and sharp; the same '9' repeats on the sidecar wheel disc. Only one outfit in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_cf74ec27a11c.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: couple portrait in a grass field at sunset. No bike, no plate, no digits.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_cfc434a84c50.jpg",
+  "numbers": [
+   "7"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 92,
+  "notes": "Rider on a green Kawasaki on a starting-gate practice rig; left side plate clearly shows a single '7' (rider name CORBIN BURNS under it). Front board faces away/covered by RISK sponsor graphics; the man standing at right is a mechanic, not a rider.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d04341b59d2a.jpg",
+  "numbers": [
+   "247",
+   "882"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": true,
+  "digit_height_px": 0,
+  "notes": "Pit/paddock scene, riders sitting on bikes seen from behind. Numbers come from jersey backs with rider surnames above them: AAGAARD 247 (Kawasaki) and KRISTENSEN 882. No number plate is visible on any bike, so plate_readable is none.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d0a2b8ec8e43.jpg",
+  "numbers": [
+   "28"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 90,
+  "notes": "Young rider on a 50cc bike in a sandy corner; front number board reads 28 in hand-drawn dark digits on a dirty white plate, confirmed at 3x crop. Helmet graphic is a stylised logo, not a number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d0d5a187e56b.jpg",
+  "numbers": [
+   "15"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 106,
+  "notes": "Person in a jacket and mask riding a red Honda across a supercross track; large white front number board with black 15, fully unobstructed and sharp.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d0efbe70155a.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Single completely mud-caked KTM (Celestini Racing shroud) jumping at Teutschenthal; both side plate and front board are buried under mud and the gear shows only brand graphics, so no number is legible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d17ca288f8a8.jpg",
+  "numbers": [
+   "100",
+   "101",
+   "278"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 290,
+  "notes": "Studio product photo of three oval 'La Poderosa' race number boards on a white surface (no bike, no rider); black digits 278, 101 and 100 are perfectly legible - three different numbers, so no single rider folder applies.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d28f70ef2004.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Beach quad race, tight side-on pan of a row of quads at speed. Quad number plates face forward, so no plate is visible; only sponsor text and blurred jersey graphics. Nothing legible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d37988ee9a8e.jpg",
+  "numbers": [
+   "44"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 91,
+  "notes": "Single Yamaha rider blitzing a sand turn toward the camera; white front number board reads 44 in large dark digits, unambiguous even with a cable crossing the plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d460df6eb27d.jpg",
+  "numbers": [
+   "99"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 98,
+  "notes": "Single young rider on a red GasGas 65 in wet sand; front number board shows a large black-on-white '99', and the rear side plate shows a matching '9' partly hidden by the rider's boot.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d4bb67234732.jpg",
+  "numbers": [
+   "27"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 127,
+  "notes": "Vintage red Honda rolling across the track; white oval side plate shows 27 in black script, and the helmet repeats 27.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d4bea02f272f.jpg",
+  "numbers": [
+   "787"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 175,
+  "notes": "Studio-style promo shot of a parked EBR Performance KTM two-stroke on a Risk stand, no rider. Left side plate reads '787' in large clean white digits; rear fender carries the rider name 'TRIP REXROAT'.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d5a4a1dea8f6.jpg",
+  "numbers": [
+   "100"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 106,
+  "notes": "Yamaha rider in purple/yellow FXR gear coming down a wooded track; yellow front board reads 100 (Demyan van Loon named under it). Two blurred background riders have no legible numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d74f01ffca04.jpg",
+  "numbers": [
+   "5"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 57,
+  "notes": "Dirt-track/flat-track pack in a panning shot. Lead bike's blue side plate reads a single white 5 (no hidden digit to its left). The lead bike's front board and all four trailing bikes are motion-blurred beyond reading.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d7dce63816e8.jpg",
+  "numbers": [
+   "32"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 134,
+  "notes": "Parked Star Racing Yamaha YZ450F on a stand in the pits, side-on; side shroud plate reads 32, confirmed by the 32 on the bike stand and on the toolbox (MIKEY GERMAIN X 32). No rider on the bike. The 450F on the shroud is the engine size, not a number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d7fd7e949c12.jpg",
+  "numbers": [
+   "815B"
+  ],
+  "uncertain_numbers": [
+   "963"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 105,
+  "notes": "Sand/GNCC start, three bikes. Green Kawasaki side plate reads 815B (same number, mud-covered, on its front board) - clear. Blue Yamaha (name KRUPINSKI) side plate is steeply foreshortened with a brake line across the last digit; reads 963 but not verifiable. Third rider (orange KTM) shows no number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d804d62e34c6.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Studio product shot: a hand squeezing the trigger/handle of a Risk Racing stand on white background; no motorcycle or plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d837130e4385.jpg",
+  "numbers": [
+   "26"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 59,
+  "notes": "Single rider on a blue Yamaha YZ85 in a rut; white-on-red side plate reads '26' and the jersey back also shows 26.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_d8833c6c2fcf.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "101"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 98,
+  "notes": "MXGP rider on a Monster Yamaha roosting through a sand berm; the black front number board (MX2 top-left, YAMAHA top-right) faces the camera edge-on and rotated ~50deg. After de-rotating, the first two digits read '1' and '0' but a third digit at the right of the plate is buried under mud and crossed by the brake line, so the full number is not determinable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_da80b825d592.jpg",
+  "numbers": [
+   "29"
+  ],
+  "uncertain_numbers": [
+   "88"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 525,
+  "notes": "Paddock close-up of a front number board: huge, unambiguous 29 (MX Open / Agard-Michelsen). Bike behind shows 88 but is out of focus and cut by the right frame edge, so a further digit could be off-frame. Red 'AA2' sticker on the fender is a sponsor decal, not a number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_da986b9f1701.jpg",
+  "numbers": [
+   "3",
+   "84"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 60,
+  "notes": "Dispute: whether the Kawasaki's '3' is confirmed or could be a hidden two-digit number behind the KTM front tyre. Resolved for B (3 confirmed): the side-plate '3' sits centered with red plate visible on both sides before the tyre, and the same lone '3' is unoccluded on the front number board and on the pants. KTM '84' on white rear side plate undisputed, ~60px digits. Rest of the gate row too small/occluded.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_daec584922c6.jpg",
+  "numbers": [
+   "101"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 80,
+  "notes": "Single rider on a Husqvarna in a sandy berm, near head-on. Front number board reads 101 large and sharp; the left side plate is mostly hidden behind the rider's leg and shows only a partial 10.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_db18034b1562.jpg",
+  "numbers": [
+   "1",
+   "12",
+   "13",
+   "15",
+   "16",
+   "19",
+   "28",
+   "30",
+   "37",
+   "42"
+  ],
+  "uncertain_numbers": [
+   "64",
+   "7"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 31,
+  "notes": "Sidecarcross start, many outfits. Yellow front boards clearly readable: 37, 28, 13, 15, 16, 12 (Latvia, repeated on the sidecar wheel disc), 19, 30 and 42 in the background; '1' on the red board of the orange TeamNL rig. Uncertain: the France rig's board shows a '7' whose right side is hidden by the sidecar, and a small yellow board at right that looks like '64' is only ~10 px tall.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_dbcbd71405f8.jpg",
+  "numbers": [
+   "23"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 105,
+  "notes": "Red Honda railing an outdoor berm. Front number board is steeply angled: the 2 is large and obvious, the second digit is partly rolled out of view but a 23 decal on the rear hub confirms the number is 23.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_dc1e2f110001.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Empty city park lawn with trees and parked cars in the distance; not motocross, no bike or plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_dc44b07c65a7.jpg",
+  "numbers": [
+   "3"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 141,
+  "notes": "MXGP Kawasaki rider cornering; single-digit 3 on the white front number board (MXGP/Motorex plate), fully legible, no second digit on the board.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_dcd82a0059b0.jpg",
+  "numbers": [
+   "28",
+   "47",
+   "7",
+   "83"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 30,
+  "notes": "Dispute: A trusted only 83; B added 28 and 7 and leaned 44 for the top rider. At 14x the second digit of 28 has a small low-left counter and a wider bottom loop (an 8 with the brake cable across its upper counter, not a 0/6). The Kawasaki plate is one centred white 7 on a mud-caked black board with no trace of another glyph, so 7 stands. Top rider's yellow board: second glyph has a wide top bar and a steep leg with no right-hand stem or crossbar, so it is 47, not 44 (A's reading). Nothing left unverifiable.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_df7b4329021c.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Two men in black t-shirts posing in front of an empty motocross/pump track; no bikes, no plates, no numbers anywhere in the frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_dfe6f5712a1c.jpg",
+  "numbers": [
+   "20",
+   "543",
+   "587",
+   "644",
+   "78",
+   "79",
+   "97"
+  ],
+  "uncertain_numbers": [
+   "42",
+   "473",
+   "573"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 64,
+  "notes": "Amateur/club race first corner, ~15 riders. Sharp front boards: 79 (blue Husqvarna, left), 543 (orange KTM), 587 (leading Honda, Swedish flag, 'BACKSTEDT'), 644 (green Kawasaki), 97 and 78 (blue boards, right). '20' is the chest/jersey number of the FXR rider in the middle, not a plate. 573 (far right, blurred and crossed by a cable) and 42 (out-of-focus KTM upper left, right edge of board hidden by the rider's arm) are probable but not verifiable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_dff4657ddc2a.jpg",
+  "numbers": [
+   "132",
+   "299"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 122,
+  "notes": "Event POSTER (Motocross & Quadcross, Gueugnon 11 Oct 2020), not a race photo. Bike front board '132' fully legible; quad front plate '299' legible under mud. Poster text numbers (11, 2020, 71, 12 EUR, 16 ans, 52) are not rider numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_e02589aeca38.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not a race photo: a vendor's 'PLATE STYLE' catalogue graphic showing 8 blank number-board templates (Yamaha/Kawasaki/KTM/Retro/Honda/Husqvarna/Suzuki/Generic) on brushed metal. The digits 84, 82, 125, 297, 100, 510, 333, 880 are sample placeholders next to 'YOUR NAME', not any rider's number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_e10b41a7d3a3.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "41"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 135,
+  "notes": "Same purple bike/rider as web_3a1d7240ca1b, railing a berm toward camera, with a blue graphic line overlaid on the frame. Front board shows a large clear '4'; the second digit sits on the foreshortened right edge under the blue line and reads like '1' but is not verifiable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_e240459ca090.jpg",
+  "numbers": [
+   "99"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 148,
+  "notes": "Single rider on a Yamaha landing off a hill jump; red front number board with white 99 (verified by rotating the crop upright - both glyphs are 9s, not 6s). A second rider far in the background is too small and blurred to read.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_e29d20ee390a.jpg",
+  "numbers": [
+   "74"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 98,
+  "notes": "Husqvarna Nestaan MX2 rider laid over in a rut; left side plate is rotated ~45 degrees but reads 74 unambiguously after rotating the crop (name 'De Wolf' printed on the plate).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_e2dec6767afc.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Yamaha press/promo style action photo; the front number board and both side plates are plain blue with no numbers applied at all.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_e3eaebe882eb.jpg",
+  "numbers": [
+   "228"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 55,
+  "notes": "Single rider whipping a blue Yamaha against clouds; rear side plate reads 228 in white on dark, sharp and unobstructed (name CONTE above it).",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_e3f721cad82d.jpg",
+  "numbers": [
+   "3",
+   "56",
+   "8",
+   "819"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 250,
+  "notes": "Practice/start line-up panning shot. Blue Yamaha in front: 819 on the front board and side plate. Leftmost bike front board 56. A blue bike shows 3 on both a front board and a rear plate; the right-hand bike carries 8 on its black rear side panel with the following bike showing 3 (COLIN CONDUIT) on its shroud. Background bikes are motion-blurred beyond reading.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_e4a94f3403c4.jpg",
+  "numbers": [
+   "91"
+  ],
+  "uncertain_numbers": [
+   "24",
+   "61"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 43,
+  "notes": "Start-gate line-up of 5-6 bikes, tight side view. Only the left bike's side/rear plate is fully legible: 91 (Swiss flag). Red Honda front board shows a clear 2 plus a second digit largely hidden behind a strap/plate edge (probably 24, not verifiable); green Kawasaki's front board is cut by the fork tube.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_e51b7b5c9838.jpg",
+  "numbers": [
+   "94"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 111,
+  "notes": "Outdoor MX, yellow Suzuki cornering in the foreground; large red/white side plate reads 94 unambiguously (repeated small on the rider's pant leg). Background riders are heavily motion-blurred, no plate there legible enough to guess.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_e57c1f57e60d.jpg",
+  "numbers": [
+   "141",
+   "262",
+   "408",
+   "470",
+   "474",
+   "511",
+   "57",
+   "612",
+   "75",
+   "83"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 133,
+  "notes": "ADAC MX Masters holeshot, ~12 bikes abreast. Front boards read 408, 57, 83, 141, 75 (Bradley Mesters), 612, 511 (KRUG), 470, 474, 262; the deeper ones (57, 141, 612, 474, 262) are motion-blurred but still unambiguous. Riders further back in the dust were not readable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_e5ffc850e674.jpg",
+  "numbers": [
+   "1",
+   "24",
+   "243",
+   "259",
+   "41",
+   "84",
+   "91",
+   "959"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 59,
+  "notes": "MXGP holeshot, eight bikes abreast, all front number boards facing camera: 24 (Honda), 41 (Honda), 959 (Yamaha), 259 (white bike), 91 (Kawasaki), 1 (GasGas), 84 (KTM behind), 243 (Honda right). The 243 last digit is crossed by a brake line but resolves as 3 in a de-rotated 10x crop.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_e6bfb0b55b3a.jpg",
+  "numbers": [
+   "29",
+   "47"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 188,
+  "notes": "Pit awning with Pro Circuit Kawasakis on stands. Foreground bike shows 29 on both the side plate and the front board; the bike behind shows 47 on its side plate - defocused but the glyphs are unambiguous. Team stand placard text ('#20') is signage, not a plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_e73c36df8faf.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "ADJUDICATED. Dispute: A listed the placeholder '22' as a clear plate number, B listed nothing. Both agree the image is an Etsy decal-template listing (SVG/EPS/PDF/PNG rail, 'ALL FONTS PICTURED INCLUDED'): three flat vector front-board mockups with 'NAME' and sample digits 22; no bike, no physical plate, no rider. Resolved for B: by LABELS.md rule 3 (none = no bike / not a motocross photo), rule 5 (printed graphics are distractors) and the poster/flyer precedent (wm_17162360, wm_137520437), sample digits on template art are not a rider number. Zoom confirms the glyphs are 22 in all three plates, tallest 507 px; recorded here only so an OCR hit on this negative can be explained. Candidate for removal from the bench set entirely (not a photograph).",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_e88893b8f8f0.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Wide stadium supercross shot with pyro flame; the whole gate pack is only a few pixels tall even at 6x zoom, no plate digit resolvable. Only banner/sponsor text is readable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_e90fc519b67a.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Supercross podium/family celebration photo. The Yamaha in the foreground shows only 'YZ450F' (model), 'WEBB' (rider name) and 'PROGRESSIVE' - no race number plate is visible. The big '1' on the board is an 'AMA Supercross Champion 2025' award plaque, not a bike number plate, so it is excluded.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_ea3052b8af83.jpg",
+  "numbers": [
+   "127",
+   "21",
+   "7"
+  ],
+  "uncertain_numbers": [
+   "455"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 108,
+  "notes": "WMX first-turn pack: red Honda front board 7 (blue plate), orange KTM front board 127, green Kawasaki front board 21 - all crisp. Far-left bike's plate is motion-blurred with its third digit clipped by the fork; first two are 4 and 5, so 455 is likely but not verifiable.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_ec458655c89d.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Watermarked stock image (Vecteezy/Freepik) of a single rider blasting through mud; front number board and side plates are completely caked in mud, no digit of any kind present.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_ed2758fe01a9.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Wide landscape of an empty, freshly prepped outdoor track at dawn with one person walking; no bikes and no number plates anywhere.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_eea3b09a265d.jpg",
+  "numbers": [
+   "7"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 108,
+  "notes": "Single rider on a green Kawasaki coming head-on over a crest; front number board carries a single large blue 7 on white under a www.MXTRYOUT sticker. No side plate visible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_f1b87be165a8.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Product photo of a Risk Racing 'Holeshot Starting Gate' cardboard box on white. The only motocross imagery is the printed box artwork, where the bike's front number board is covered by the 'STARTING GATE' headline; no rider number anywhere.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_f2d29263010f.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Stock Honda CRF250R on display at a dealer/expo stand; number boards are blank red plastic. '250R' is the model designation, not a rider number; blurred red Hondas behind carry no numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_f41fd2bb4c28.jpg",
+  "numbers": [
+   "677"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 43,
+  "notes": "Quad/ATV cross, not solo bikes: foreground quad carries a yellow plate reading '677' on its rear fender; its front-left plate is completely caked in mud and unreadable, and the two other quads show no legible numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_f48ec65254cd.jpg",
+  "numbers": [
+   "239"
+  ],
+  "uncertain_numbers": [
+   "32"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 125,
+  "notes": "Enduro rider on a forest trail; the bronze/maroon rear side plate ('BRONZE CLASS') reads '239' - crisp once the crop is de-rotated ~72 deg. The front board is smeared by motion blur and unreadable; a second rider at the far right edge shows no plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_f7c93f44cfe8.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Portrait of a young woman in a floral dress in front of a waterfall; not motocross, no bike or plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_f7d337ab9e06.jpg",
+  "numbers": [
+   "1"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 40,
+  "notes": "Single Monster Energy Yamaha rider mid-jump against blue sky (same Brazilian event). Only the left rear side plate faces the camera; brightened and de-rotated it shows the complete white hexagonal plate with light-blue graphics and one dark numeral '1' (MX '1' with the flag serif), empty plate to both sides, so a single-digit number. Strongly foreshortened but unambiguous. Front board is edge-on; the rider's yellow chest number is too small/blurred to read.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_f873dc28679b.jpg",
+  "numbers": [
+   "21"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 105,
+  "notes": "Monster Energy Kawasaki rider jumping past a 2024 sponsor tower; the rear side plate shows a large dark 21 on white and the front number board repeats 21 in the same stylised font. The '2024' on the banner is a year, not a number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_f88fd2841b29.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Black-and-white sticker/decal artwork: two number-plate outlines with placeholder 321, YOUR NAME and JUST RIDE; product art, not a race photo, so 321 is not a rider number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_f89b76c7ebe3.jpg",
+  "numbers": [
+   "18"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 56,
+  "notes": "Single rider on a red Honda railing a sand berm; white '18' on the left side number plate below the HONDA decal is unambiguous at 4x zoom; rider's back jersey also shows 18. Front number board is angled away and illegible.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_f8bb087b5388.jpg",
+  "numbers": [
+   "21"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 288,
+  "notes": "Monster Kawasaki KX450 in the pits (name ANDERSON on the front fender): 21 on the front board and 21 again on the left side plate, both sharp. '244' on the fork guard and '450SR' on the shroud are not rider numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_f9a68f787b1e.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "63"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 46,
+  "notes": "Three riders in heavy dust. The foreground blue Yamaha's front plate is dark/blank with no number. The yellow Yamaha behind has a white plate whose digits survive only as ghost outlines and read '63', but the YAMAHA text on that plate appears mirrored, so we may be seeing the back of the plate and the true number could be its mirror - not verifiable. The KTM at bottom-left shows only graphics, no readable number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_f9eeb29ff079.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "1"
+  ],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Podium celebration - no bike and no number plate in frame. Rider holds a champion plaque reading 1 (AMA Supercross 250 West Champion) and wears a champion jersey printed 1W; 250 and 2026 are class and year. Listed 1 as uncertain only because it is a champion designation, not a race plate.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_fa1a22c18099.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "19"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 143,
+  "notes": "Vintage Kawasaki rider, side view; left side oval plate is caked in mud - first digit reads 1, second is a round digit most likely 9 but could be 8 or 0; helmet also carries a 1 which is likely graphics, not the race number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_fa2d6f597ee9.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Promo-style action shot of one rider jumping a blue Yamaha; front number board and side plates are plain blue with no number applied at all (verified at 5x). Jersey carries only logos.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_fa850e121a15.jpg",
+  "numbers": [
+   "2",
+   "4"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 100,
+  "notes": "Two supercross riders in a rut. Orange KTM front number board reads a black '4' on white; blue Yamaha front board reads a white '2' on red (confirmed again on the rear plate). Both unambiguous.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_fa8c0b2bdab0.jpg",
+  "numbers": [
+   "189",
+   "33",
+   "72"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 130,
+  "notes": "MX2 Lommel 2015, three riders. '33' on the blue Yamaha side plate and '189' on the KTM side plate are large and unambiguous. '72' is read from the light-blue rider's jersey shoulder (verified by de-rotating the crop); that bike's front board is edge-on and not readable on its own.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_fb812a000379.jpg",
+  "numbers": [
+   "103"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 108,
+  "notes": "Dispute was clear vs partial (both agreed 103). Zoomed: front board reads 103 but the 1 and the left half of the 0 are washed out by sky glare (1-stroke luminance ~190 vs ~240 board; 0 left arc ~239, i.e. background level) so only the 3 is strong; rear side plate shows a crisp 03 with the 1 hidden behind the boot. No single plate shows the full number unambiguously at native contrast -> partial. 103 itself is confident: faint 1 + half 0 + strong 3, corroborated by the off-centre 03 on the rear plate. digit_height_px measured on the rear-plate 0 (connected component y 1762-1869 = 108 px; rear 3 = 101 px, front 3 ~95 px).",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_fbe3d81b89b6.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "62"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 110,
+  "notes": "Supercross start-gate line-up shot along the row, ~8 bikes; all number boards are edge-on and everything but the two nearest bikes is out of focus. The white board at x~500 reads 62 (could be 52) but is badly defocused; the Red Bull KTM board is nearly edge-on and unreadable. The 6 shapes on helmets are graphics, not plates.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_fbfd0006e385.jpg",
+  "numbers": [
+   "93"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 100,
+  "notes": "MXGP rider whipping a blue Yamaha mid-air; the bike is rotated ~80 degrees so the side plate reads sideways in the frame. De-rotated it is unmistakably 93 (repeated on the rear fender). Only rider in frame.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_fc90212c17d3.jpg",
+  "numbers": [
+   "16"
+  ],
+  "uncertain_numbers": [],
+  "plate_readable": "clear",
+  "multi_rider": false,
+  "digit_height_px": 180,
+  "notes": "Red Bull KTM parked on a stand in the awning/pit; large white '16' on the front number board and again on the left side plate (also on the tool cabinet and bike stand). No other rider numbers; the '128' on a parts box on the bench is not a race number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_fd6333fcd1c7.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Not motocross: an American-football player (Washington jersey 99) walking across the field. No bike, no number plate; the jersey 99 is not a rider race number.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_fd7c52137a64.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "KTM enduro bike blasting through a mud rut; the front carries a headlight mask instead of a number board and the side plates are hidden behind the rider and mud. No digits anywhere.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_fd7dec2848d7.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "425",
+   "625"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 63,
+  "notes": "Single rider whipping a Husqvarna high over a jump; front number board faces the camera but is small (~60 px digits), muddy and in a heavily slanted stylised font. Second and third glyphs read 2 and 5 confidently; the first is most likely 6 but could be 0/8, so 625 is listed as uncertain.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_fd856512483f.jpg",
+  "numbers": [
+   "32",
+   "50",
+   "60"
+  ],
+  "uncertain_numbers": [
+   "55"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 70,
+  "notes": "Dispute was 322 (A, uncertain) vs 32 (B) on the mid-frame oval plate. 5x crop shows exactly two digits '32' inside the oval; the marks to its right are outside the plate on the fender -> 32 confident, siding with B. 60 (far left, plate complete) and 50 verified. The oval plate behind 32's rider shows a 5 plus a second digit occluded by the fork/cable; its visible flat top bar looks more like 55 than B's 52, but it cannot be verified -> uncertain 55. The big H on the lead rider's jersey is the Husqvarna logo.",
+  "verified": true,
+  "agreement": "adjudicated"
+ },
+ {
+  "file": "web_fdce9ef8207f.jpg",
+  "numbers": [],
+  "uncertain_numbers": [],
+  "plate_readable": "none",
+  "multi_rider": false,
+  "digit_height_px": 0,
+  "notes": "Baseball game at Las Vegas Ballpark seen from the stands at dusk; no motocross bike. Distant outfield-wall distances (340/380/415) and sponsor text are not rider numbers.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_fdde881e90df.jpg",
+  "numbers": [],
+  "uncertain_numbers": [
+   "26",
+   "96"
+  ],
+  "plate_readable": "partial",
+  "multi_rider": false,
+  "digit_height_px": 86,
+  "notes": "Honda CRF rider mid-air (yellow/green gear, Red Bull helmet). Front board number is a stylized graffiti-italic script crossed by the brake hose; the left side plate is half hidden by the rider's boot. Second digit is definitely '6'; after rotating the crop upright the first digit reads as '2', but '9' cannot be fully excluded, so 26 is listed as uncertain.",
+  "verified": true,
+  "agreement": "both"
+ },
+ {
+  "file": "web_fecebe9fd5ad.jpg",
+  "numbers": [
+   "3"
+  ],
+  "uncertain_numbers": [
+   "625"
+  ],
+  "plate_readable": "clear",
+  "multi_rider": true,
+  "digit_height_px": 48,
+  "notes": "Kids' riding school, several small bikes lined up; green Kawasaki KX65 centre-right shows a clean white side plate with a single black 3. Far-left pink/blue bike has a blurred, steeply angled side plate that most likely reads 625 (could be 825/62S), so uncertain. Other bikes' plates hidden by riders or blank.",
+  "verified": true,
+  "agreement": "both"
+ }
+]

@@ -1,7 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "MX Sorter",
-  "version": "0.1.0",
   "identifier": "com.mxsorter.app",
   "build": {
     "frontendDist": "../frontend"
@@ -25,10 +24,6 @@
   },
   "bundle": {
     "active": true,
-    "targets": [
-      "app",
-      "dmg"
-    ],
     "category": "Photography",
     "resources": {
       "../../models/ch_PP-OCRv4_det_infer.onnx": "models/ch_PP-OCRv4_det_infer.onnx",
@@ -45,8 +40,6 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "macOS": {
-      "minimumSystemVersion": "11.0"
-    }
+    "targets": "all"
   }
 }

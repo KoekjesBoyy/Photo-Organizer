@@ -1,6 +1,5 @@
 {
   "name": "mx-sorter",
-  "version": "0.1.0",
   "private": true,
   "description": "MX Sorter desktop app shell (Tauri 2, static frontend, no bundler)",
   "scripts": {
