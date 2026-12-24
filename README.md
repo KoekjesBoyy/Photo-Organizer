@@ -37,7 +37,7 @@ the installers also need Node 18 or newer and what
 
 ```bash
 cargo test --profile ci --workspace                                     # all tests of the Rust side
-node app/tests/numbers.test.mjs                                          # start lists as people write them
+node app/tests/numbers.test.mjs                                         # start lists as people write them
 cargo run --profile ci -p mxsort-cli -- analyze photo.jpg                # what is read in a photo
 cargo run --profile ci -p mx-sorter                                      # the app
 cargo run --profile ci -p mx-sorter --example browser -- 8765 "/photos"  # the app in a browser
