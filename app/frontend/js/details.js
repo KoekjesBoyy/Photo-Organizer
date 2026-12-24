@@ -1,7 +1,7 @@
 // The panel about the chosen photos: their numbers, up close, and what else is known.
 
 import { ask, picture } from './backend.js';
-import { h, fill, button, plate } from './dom.js';
+import { h, fill, button, plate, place, folderName } from './dom.js';
 import { icon } from './icons.js';
 import { t, num, photos, exactClock, day } from './i18n.js';
 import { trouble } from './widgets.js';
@@ -44,7 +44,7 @@ export const sureness = (p) => t(p >= 0.7 ? 'sure.likely' : p >= 0.35 ? 'sure.ma
 
 /** Numbers to choose from, each with a reason. */
 export function suggestions(photo, race, pick, { skip = [] } = {}) {
-  const read = photo.candidates.filter((c) => !skip.includes(c.number)).slice(0, 4).map((c) => ({ number: c.number, why: sureness(c.score), at: photo.candidates.indexOf(c) }));
+  const read = photo.candidates.filter((c) => !skip.includes(c.number)).slice(0, 4).map((c) => ({ number: c.number, why: !race.isUnlisted(c.number) ? sureness(c.score) : t(race.riders.has(c.number) ? 'sure.rider' : 'sure.unlisted'), at: photo.candidates.indexOf(c) }));
   const near = race.around(photo).filter((n) => !skip.includes(n.number) && !read.some((r) => r.number === n.number))
     .map((n) => ({ number: n.number, why: t(n.ms < 0 ? 'near.before' : 'near.after', { n: Math.max(1, Math.round(Math.abs(n.ms) / 1000)) }) }));
   const list = [...read, ...near];
@@ -89,9 +89,9 @@ export class Details {
       h('div', { class: 'side-part' },
         h('h3', null, one ? t('details.numbers') : t('details.several', { photos: photos(list.length) })),
         this.field,
+        one ? this.origin(photo) : null,
         h('p', { class: 'small faint' }, t(one ? 'details.hint' : 'details.hint.several')),
         one && suggestions(photo, this.race, (n) => this.save(list, [...photo.numbers, n]), { skip: photo.numbers }),
-        one ? this.origin(photo) : null,
         list.some((p) => p.open || p.numbers.length) && button(t('do.noNumber'), () => this.noNumber(list), { look: 'wide quiet line', icon: 'noNumber' })),
       one && h('div', { class: 'side-part' }, h('h3', null, t('details.photo')), h('dl', { class: 'facts' },
         h('dt', null, t('details.name')), h('dd', { class: 'cut selectable', 'data-tip': photo.name }, photo.name),
@@ -113,8 +113,9 @@ export class Details {
   overview() {
     const { info, counts, numbers } = this.race;
     const row = (k, v) => [h('dt', null, k), h('dd', null, v)];
-    const folder = (label, path, which) => h('div', { class: 'stack' }, h('span', { class: 'small faint' }, label), h('span', { class: 'cut', 'data-tip': path }, path),
-      button(t('do.open'), () => ask('open_folder', { run_id: info.run_id, which }).catch(trouble), { look: 'quiet line', icon: 'open' }));
+    const folder = (label, path, which) => h('div', { class: 'stack' }, h('span', { class: 'small muted' }, label),
+      h('div', { class: 'folder-name', 'data-tip': path }, h('b', { class: 'cut' }, folderName(path)), h('small', { class: 'cut faint' }, place(path, { parent: true }))),
+      button(t('do.openFolder'), () => ask('open_folder', { run_id: info.run_id, which }).catch(trouble), { look: 'quiet line', icon: 'open' }));
     fill(this.body, h('div', { class: 'side-part' }, h('h3', null, info.name),
       h('dl', { class: 'counts' }, row(t('overview.photos'), num(counts.all)), row(t('overview.riders'), num(numbers.length)), row(t('overview.sorted'), num(counts.all - counts.open - counts.none)), row(t('overview.open'), num(counts.open)))),
     h('div', { class: 'side-part' }, folder(t('overview.to'), info.output, 'race'), folder(t('overview.from'), info.source, 'source')),

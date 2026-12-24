@@ -22,6 +22,8 @@ struct Item {
     id: String,
     src: String,
     files: Vec<usize>,
+    /// The entries as the program made them itself, before anyone changed something.
+    found: Vec<usize>,
 }
 
 pub struct Race {
@@ -41,11 +43,14 @@ impl Race {
         let mut by_src: HashMap<&str, usize> = HashMap::new();
         for (i, e) in manifest.entries.iter().enumerate() {
             let k = *by_src.entry(e.src.as_str()).or_insert_with(|| {
-                items.push(Item { id: photo_id(Path::new(&e.src)), src: e.src.clone(), files: Vec::new() });
+                items.push(Item { id: photo_id(Path::new(&e.src)), src: e.src.clone(), files: Vec::new(), found: Vec::new() });
                 items.len() - 1
             });
             if !e.gone {
                 items[k].files.push(i);
+            }
+            if e.reason != Reason::Manual {
+                items[k].found.push(i);
             }
         }
         let name = |i: &Item| Path::new(&i.src).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
@@ -91,13 +96,16 @@ impl Race {
     fn describe(&self, item: &Item) -> Option<Photo> {
         let entries: Vec<&Entry> = item.files.iter().map(|f| &self.manifest.entries[*f]).collect();
         let first = entries.first()?;
-        let by_hand = entries.iter().any(|e| e.reason == Reason::Manual) || first.resolved;
+        // A change that was taken back leaves no trace: the photo is as the program left it.
+        let found: Vec<&Entry> = item.found.iter().map(|f| &self.manifest.entries[*f]).collect();
+        let untouched = found.len() == entries.len() && found.iter().all(|f| entries.iter().any(|e| e.number == f.number));
+        let by = if untouched && !first.resolved { found[0].reason } else { Reason::Manual };
         Some(Photo {
             id: item.id.clone(),
             name: Path::new(&first.dst).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
             time: first.timestamp.clone(),
             numbers: entries.iter().filter_map(|e| e.number.clone()).collect(),
-            by: if by_hand { Reason::Manual } else { first.reason },
+            by,
             open: first.is_open(),
             candidates: first.candidates.clone(),
             error: first.error.clone(),
@@ -274,7 +282,8 @@ mod tests {
 
     fn fixture(mode: FileMode, folders: &[&[&str]]) -> Fixture {
         let tmp = tempfile::tempdir().unwrap();
-        let (source, output) = (tmp.path().join("src"), tmp.path().join("out"));
+        let source = tmp.path().join("Halle");
+        let output = source.join("Gesorteerd");
         std::fs::create_dir_all(&source).unwrap();
         let mut cfg = RunConfig { file_mode: mode, ..RunConfig::default() };
         cfg.source = source.to_string_lossy().into_owned();
@@ -412,6 +421,61 @@ mod tests {
             assert!(!f.output.join("450").exists());
             assert_eq!(f.race().photos(), race.photos());
             f.undo_and_check(3);
+        }
+    }
+
+    #[test]
+    fn a_change_that_is_taken_back_leaves_no_trace() {
+        let f = fixture(FileMode::Move, &[&["18"], &[], &["67", "68"]]);
+        let mut race = f.race();
+        let before = race.photos();
+        assert_eq!(f.set(&mut race, 0, &["81"]).by, Reason::Manual);
+        assert_eq!(f.set(&mut race, 2, &["67"]).by, Reason::Manual);
+        assert_eq!(f.set(&mut race, 1, &[]).by, Reason::Manual); // looked at
+        for (i, numbers) in [(0, &["18"][..]), (1, &[]), (2, &["67", "68"])] {
+            let numbers: Vec<String> = numbers.iter().map(|n| n.to_string()).collect();
+            race.set_numbers(&f.id(i), &numbers, false).unwrap();
+        }
+        for photos in [race.photos(), f.race().photos()] {
+            for (now, then) in photos.iter().zip(&before) {
+                assert_eq!((&now.id, now.by, now.open), (&then.id, then.by, then.open));
+                assert_eq!(now.numbers.len(), then.numbers.len());
+                assert!(then.numbers.iter().all(|n| now.numbers.contains(n)));
+            }
+        }
+        f.undo_and_check(3);
+    }
+
+    /// Another name for the folder of the race, another disk, or a copy of it all.
+    #[test]
+    fn a_race_goes_along_with_its_folder() {
+        for mode in [FileMode::Move, FileMode::Copy] {
+            let mut f = fixture(mode, &[&["18"], &[], &["67", "68"]]);
+            f.set(&mut f.race(), 1, &["7"]);
+            let old = f.source.clone();
+            f.source = old.with_file_name("2026-09-20 Halle");
+            f.output = f.source.join("Gesorteerd");
+            std::fs::rename(&old, &f.source).unwrap();
+
+            let mut race = f.race();
+            assert_eq!(race.file(&f.id(0)).unwrap(), f.output.join("18/p0.jpg"));
+            assert_eq!(race.photo(&f.id(1)).unwrap().numbers, ["7"]);
+            f.set(&mut race, 0, &["81"]);
+            f.set(&mut race, 1, &["7", "9"]);
+            assert_eq!((f.on_disk(0), f.on_disk(1)), (vec!["81/p0.jpg".to_string()], vec!["7/p1.jpg".into(), "9/p1.jpg".into()]));
+            assert!(!old.exists(), "nothing goes to where the race was");
+
+            // Only the journal is left, and the folder moves once more.
+            let run = format!("run-{}.json", f.run_id);
+            std::fs::remove_file(f.output.join(".mxsorter").join(run)).unwrap();
+            let before = f.race().photos().into_iter().map(|p| (p.name, p.numbers)).collect::<Vec<_>>();
+            let second = f.source.clone();
+            f.source = second.with_file_name("Klaar");
+            f.output = f.source.join("Gesorteerd");
+            std::fs::rename(&second, &f.source).unwrap();
+            assert_eq!(f.race().photos().into_iter().map(|p| (p.name, p.numbers)).collect::<Vec<_>>(), before);
+            f.undo_and_check(3);
+            assert!(!old.exists() && !second.exists());
         }
     }
 

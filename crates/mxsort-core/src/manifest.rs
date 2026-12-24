@@ -91,7 +91,60 @@ pub struct Planned {
     pub error: Option<String>,
 }
 
+/// The folder of a run has another name or place than at the time: how its paths change.
+struct Moved {
+    /// Folders as they were, in parts, and where they are now.
+    folders: Vec<(Vec<String>, PathBuf)>,
+}
+
+/// The folders and the name in a path, also in one from another kind of computer (a race on
+/// an external disk).
+fn parts(path: &str) -> Vec<&str> {
+    let windows = path.starts_with(r"\\") || path.as_bytes().get(1) == Some(&b':');
+    path.split(|c| c == '/' || (windows && c == '\\')).filter(|p| !p.is_empty()).collect()
+}
+
+impl Moved {
+    /// `None` when the run in `run` still is where it was.
+    fn find(run: &Manifest, output: &Path) -> Option<Self> {
+        let owned = |path: &str| -> Vec<String> { parts(path).into_iter().map(str::to_string).collect() };
+        let (was, now) = (owned(&run.output), owned(&output.to_string_lossy()));
+        if was.is_empty() || was == now {
+            return None;
+        }
+        let mut folders = vec![(was.clone(), output.to_path_buf())];
+        // The sorted folder is usually inside the one with the photos, so that one moved too.
+        let source = owned(&run.source);
+        if was.starts_with(&source) {
+            if let Some(up) = output.ancestors().nth(was.len() - source.len()) {
+                folders.push((source, up.to_path_buf()));
+            }
+        }
+        Some(Self { folders })
+    }
+
+    fn follow(&self, path: &mut String) {
+        let old = parts(path);
+        for (was, now) in &self.folders {
+            if old.len() >= was.len() && old.iter().zip(was).all(|(a, b)| a == b) {
+                let mut new = now.clone();
+                new.extend(&old[was.len()..]);
+                *path = new.to_string_lossy().into_owned();
+                return;
+            }
+        }
+    }
+}
+
 impl Entry {
+    fn follow(&mut self, moved: &Moved) {
+        moved.follow(&mut self.src);
+        moved.follow(&mut self.dst);
+        if let Some(from) = &mut self.from {
+            moved.follow(from);
+        }
+    }
+
     /// In the unknown folder, and nobody has looked at it yet.
     pub fn is_open(&self) -> bool {
         self.number.is_none() && !self.resolved && !self.gone
@@ -198,12 +251,19 @@ impl Manifest {
     }
 
     /// Load a run: the `.json` file completed with what only the journal knows. A missing or
-    /// unreadable `.json` is no problem, the journal is enough.
+    /// unreadable `.json` is no problem, the journal is enough. The folder may have got another
+    /// name or place since the run: every path in what comes back is one of today.
     pub fn load(output: &Path, run_id: &str) -> Result<Self> {
         validate_run_id(run_id)?;
+        let output = &std::path::absolute(output).unwrap_or_else(|_| output.to_path_buf());
         let path = manifest_path(output, run_id);
-        let json = if path.exists() { Some(Self::load_path(&path)) } else { None };
-        let journal = read_journal(&journal_path(output, run_id));
+        let mut json = if path.exists() { Some(Self::load_path(&path)) } else { None };
+        if let Some(Ok(m)) = &mut json {
+            if let Some(moved) = Moved::find(m, output) {
+                m.follow(&moved);
+            }
+        }
+        let journal = read_journal(output, run_id);
         match (json, journal) {
             (Some(Ok(m)), None) => Ok(m),
             (Some(Ok(mut m)), Some(j)) => {
@@ -228,6 +288,14 @@ impl Manifest {
             bail!("manifest {} was written by a newer version ({})", path.display(), m.version);
         }
         Ok(m)
+    }
+
+    fn follow(&mut self, moved: &Moved) {
+        for path in [&mut self.source, &mut self.output, &mut self.config.source, &mut self.config.output] {
+            moved.follow(path);
+        }
+        self.entries.iter_mut().for_each(|e| e.follow(moved));
+        self.failed.iter_mut().for_each(|f| moved.follow(&mut f.file));
     }
 
     fn from_journal(j: JournalData) -> Self {
@@ -505,7 +573,7 @@ struct Finished {
     cancelled: bool,
 }
 
-/// Everything read back from a journal file.
+/// Everything in a journal file.
 #[derive(Debug, Clone, Default)]
 struct JournalData {
     header: Option<Manifest>,
@@ -513,6 +581,60 @@ struct JournalData {
     events: Vec<Event>,
     failed: Vec<FailedFile>,
     finished: Option<Finished>,
+}
+
+impl JournalData {
+    fn follow(&mut self, moved: &Moved) {
+        self.header.iter_mut().for_each(|h| h.follow(moved));
+        self.plan.iter_mut().flatten().for_each(|p| moved.follow(&mut p.src));
+        for e in &mut self.events {
+            match e {
+                Event::Entry(e) => e.follow(moved),
+                Event::Gone(path) | Event::Seen(path, _) => moved.follow(path),
+            }
+        }
+        self.failed.iter_mut().for_each(|f| moved.follow(&mut f.file));
+    }
+
+    /// Replace the journal by one with what is in here.
+    fn write(self, path: &Path) -> Result<()> {
+        let mut text = Vec::new();
+        let mut add = |line: JournalLine| -> Result<()> {
+            serde_json::to_writer(&mut text, &line).context("serializing journal line")?;
+            text.push(b'\n');
+            Ok(())
+        };
+        if let Some(run) = self.header {
+            add(JournalLine::Header { run })?;
+        }
+        if let Some(photos) = self.plan {
+            add(JournalLine::Plan { photos })?;
+        }
+        for event in self.events {
+            add(match event {
+                Event::Entry(entry) => JournalLine::Entry { entry },
+                Event::Gone(dst) => JournalLine::Gone { dst },
+                Event::Seen(src, seen) => JournalLine::Seen { src, seen },
+            })?;
+        }
+        for FailedFile { file, message } in self.failed {
+            add(JournalLine::Failed { file, message })?;
+        }
+        if let Some(Finished { finished_at, cancelled }) = self.finished {
+            add(JournalLine::Finished { finished_at, cancelled, stats: Stats::default() })?;
+        }
+        write_atomic(path, &text)
+    }
+}
+
+/// Where the run was when this journal was started.
+fn started_in(journal: &Path) -> Option<Manifest> {
+    let mut line = String::new();
+    std::io::BufReader::new(std::fs::File::open(journal).ok()?).read_line(&mut line).ok()?;
+    match serde_json::from_str(&line).ok()? {
+        JournalLine::Header { run } => Some(run),
+        _ => None,
+    }
 }
 
 /// `true` for an empty file or one whose last byte is `\n`.
@@ -527,9 +649,11 @@ fn ends_with_newline(path: &Path) -> bool {
     f.seek(SeekFrom::End(-1)).is_ok() && f.read_exact(&mut last).is_ok() && last[0] == b'\n'
 }
 
-/// Read a journal; a truncated or corrupt line (crash mid-write) is skipped with a
-/// warning. `None` when the file does not exist or cannot be read.
-fn read_journal(path: &Path) -> Option<JournalData> {
+/// Read the journal of a run, with paths of today; a truncated or corrupt line (crash
+/// mid-write) is skipped with a warning. `None` when the file does not exist or cannot be
+/// read.
+fn read_journal(output: &Path, run_id: &str) -> Option<JournalData> {
+    let path = &journal_path(output, run_id);
     let file = std::fs::File::open(path).ok()?;
     let mut data = JournalData::default();
     for (n, line) in std::io::BufReader::new(file).lines().enumerate() {
@@ -555,13 +679,16 @@ fn read_journal(path: &Path) -> Option<JournalData> {
             Err(e) => log::warn!("{}: skipping line {}: {e}", path.display(), n + 1),
         }
     }
+    if let Some(moved) = data.header.as_ref().and_then(|h| Moved::find(h, output)) {
+        data.follow(&moved);
+    }
     Some(data)
 }
 
 /// The plan of a run, when it got as far as making one.
 pub fn read_plan(output: &Path, run_id: &str) -> Option<Vec<Planned>> {
     validate_run_id(run_id).ok()?;
-    read_journal(&journal_path(output, run_id))?.plan
+    read_journal(output, run_id)?.plan
 }
 
 /// Append-only record of a run's file operations (see the module docs).
@@ -592,6 +719,12 @@ impl Journal {
             std::fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
         }
         let existed = path.exists();
+        // One journal, one set of paths: what follows has those of today.
+        if started_in(&path).is_some_and(|run| Moved::find(&run, Path::new(&manifest.output)).is_some()) {
+            if let Some(old) = read_journal(Path::new(&manifest.output), &manifest.run_id) {
+                old.write(&path)?;
+            }
+        }
         // A crash mid-write leaves a torn last line without a newline; terminate it so
         // the next record does not get glued to it (both would be unreadable).
         let torn = existed && !ends_with_newline(&path);
@@ -695,6 +828,32 @@ mod tests {
             size: Some(4),
             mtime_ms: Some(1_757_332_800_000),
         }
+    }
+
+    #[test]
+    fn paths_follow_a_folder_that_moved() {
+        let run = |source: &str, output: &str| {
+            let mut m = Manifest::new("20260908-120000-ab12", &RunConfig::default(), "Onbekend");
+            (m.source, m.output) = (source.into(), output.into());
+            m
+        };
+        let follow = |m: &Manifest, to: &str, path: &str| {
+            let mut path = path.to_string();
+            Moved::find(m, Path::new(to)).expect("moved").follow(&mut path);
+            path.replace('\\', "/")
+        };
+        let m = run("/foto/Halle", "/foto/Halle/Gesorteerd");
+        assert!(Moved::find(&m, Path::new("/foto/Halle/Gesorteerd")).is_none());
+        // The race has another name, and so has the folder in it.
+        assert_eq!(follow(&m, "/foto/2026 Halle/Klaar", "/foto/Halle/Gesorteerd/18/a.jpg"), "/foto/2026 Halle/Klaar/18/a.jpg");
+        assert_eq!(follow(&m, "/foto/2026 Halle/Klaar", "/foto/Halle/a.jpg"), "/foto/2026 Halle/a.jpg");
+        // Only what was inside goes along.
+        assert_eq!(follow(&m, "/schijf/Halle/Gesorteerd", "/foto/Halle 2/a.jpg"), "/foto/Halle 2/a.jpg");
+        assert_eq!(follow(&run("/kaart/DCIM", "/foto/Halle"), "/schijf/Halle", "/kaart/DCIM/a.jpg"), "/kaart/DCIM/a.jpg");
+        // An external disk that was sorted on a Windows computer.
+        let m = run(r"E:\Halle", r"E:\Halle\Gesorteerd");
+        assert_eq!(follow(&m, "/Volumes/Schijf/Halle/Gesorteerd", r"E:\Halle\Gesorteerd\18\a.jpg"), "/Volumes/Schijf/Halle/Gesorteerd/18/a.jpg");
+        assert_eq!(follow(&m, "/Volumes/Schijf/Halle/Gesorteerd", r"E:\Halle\a.jpg"), "/Volumes/Schijf/Halle/a.jpg");
     }
 
     #[test]

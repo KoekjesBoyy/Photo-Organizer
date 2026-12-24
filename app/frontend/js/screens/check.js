@@ -159,7 +159,7 @@ export function check(root, race, queue, start, back) {
     leave();
     el.remove();
     back();
-    toast(left ? t('check.end.left', { n: left }) : t('check.end'), { look: left ? '' : 'good', stay: 9000 });
+    if (left) toast(t('check.end.left', { n: left }), { stay: 9000 });
   }
 
   function close() {

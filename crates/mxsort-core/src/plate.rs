@@ -320,13 +320,12 @@ impl PlateAnalysis {
         self.reason = reason;
     }
 
-    /// The best `n` candidates as UI/manifest candidates. `w` and `h` are the photo size:
-    /// the place of the number is given as a share of it.
-    pub fn to_candidates(&self, n: usize, w: u32, h: u32) -> Vec<Candidate> {
+    /// The candidates as they are kept and shown. `w` and `h` are the photo size: the place
+    /// of the number is given as a share of it.
+    pub fn to_candidates(&self, w: u32, h: u32) -> Vec<Candidate> {
         let share = |v: f32, of: u32| (v / of.max(1) as f32).clamp(0.0, 1.0);
         self.candidates
             .iter()
-            .take(n)
             .map(|c| {
                 let xs = c.quad.map(|p| share(p[0], w));
                 let ys = c.quad.map(|p| share(p[1], h));
@@ -346,14 +345,16 @@ fn status_for(numbers: usize) -> PlateStatus {
     }
 }
 
-/// Decide for one photo.
+/// Decide for one photo. Every number that gets the photo is a candidate, and so is every
+/// number that would have had it when it was on the start list.
 pub fn analyze(reading: &Reading, opts: &PlateOptions, start_list: Option<&StartList>) -> PlateAnalysis {
     let rules = Rules { letters: opts.allow_letters, list: start_list };
+    let matters = |s: &score::Scored| s.p >= opts.threshold || (start_list.is_some_and(|l| !l.contains(&s.number)) && s.p >= score::unlisted(opts.threshold));
     let candidates = score::numbers(reading, &rules)
         .into_iter()
         .filter(|s| s.p >= MIN_CANDIDATE.min(opts.threshold))
         .enumerate()
-        .take_while(|(i, s)| *i < MAX_CANDIDATES || s.p >= opts.threshold)
+        .filter(|(i, s)| *i < MAX_CANDIDATES || matters(s))
         .map(|(_, s)| ScoredCandidate { number: s.number, score: s.p, quad: s.quad, source_text: s.text, conf: s.conf })
         .collect();
     let mut a = PlateAnalysis { candidates, ..PlateAnalysis::unknown() };
@@ -458,8 +459,8 @@ mod tests {
     #[test]
     fn candidates_carry_their_place_as_a_share_of_the_photo() {
         let a = PlateAnalysis { candidates: vec![candidate("67", 0.5), candidate("68", 0.4)], ..PlateAnalysis::unknown() };
-        let c = a.to_candidates(1, 100, 200);
-        assert_eq!(c.len(), 1);
+        let c = a.to_candidates(100, 200);
+        assert_eq!(c.len(), 2);
         for (got, want) in c[0].area.unwrap().iter().zip([0.1, 0.1, 0.2, 0.1]) {
             assert!((got - want).abs() < 1e-6);
         }

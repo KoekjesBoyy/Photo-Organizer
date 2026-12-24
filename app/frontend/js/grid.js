@@ -75,7 +75,6 @@ export class Grid {
     this.tile = Math.floor((width - GAP * (this.columns - 1)) / this.columns);
     this.high = Math.round(this.tile * 0.7) + this.caption();
     this.row = this.high + GAP;
-    this.sheet.classList.toggle('narrow', this.tile < 7.5 * this.caption());
     this.sheet.style.height = `${Math.ceil(this.items.length / this.columns) * this.row + 2 * EDGE - GAP}px`;
     this.sheet.style.setProperty('--tile', `${this.tile}px`);
     this.sheet.style.setProperty('--high', `${this.high}px`);

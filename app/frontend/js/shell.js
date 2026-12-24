@@ -11,7 +11,7 @@ const MENUS = {
   file: ['new', 'open', 'folder', null, 'home', 'settings', null, 'quit'],
   edit: ['undo', 'redo', null, 'number', 'noNumber', null, 'selectAll', 'selectNone', null, 'reveal'],
   view: ['grid', 'large', 'check', null, 'bigger', 'smaller', null, 'marks', 'panels'],
-  race: ['check', 'folder', null, 'again', 'putBack', 'forget'],
+  race: ['check', 'unlisted', 'folder', null, 'again', 'putBack', 'forget'],
   help: ['help', 'manual', 'shortcuts', null, 'about'],
 };
 const CHECKED = ['grid', 'large', 'check', 'marks', 'panels'];

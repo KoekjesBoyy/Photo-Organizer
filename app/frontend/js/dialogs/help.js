@@ -29,7 +29,7 @@ function shortcuts() {
   return [
     table(t('keys.check'), [[['0–9'], t('keys.type')], [k('Enter'), t('keys.save')], [[keyText('Shift+Enter')], t('keys.series')], [['−'], t('do.noNumber')], [['↑', '↓'], t('keys.ideas')], [['←', '→'], t('keys.around')], [k('Esc'), t('keys.back')]]),
     table(t('keys.race'), [[['0–9'], t('keys.type.many')], [k('grid'), t('do.grid')], [k('large'), t('do.large')], [k('check'), t('do.check')], [k('undo'), t('do.undo')], [k('redo'), t('do.redo')], [k('selectAll'), t('do.selectAll')], [k('bigger', 'smaller'), t('keys.size')], [k('marks'), t('do.marks')], [k('panels'), t('do.panels')]]),
-    table(t('keys.app'), [[k('new'), t('do.new')], [k('open'), t('do.open.race')], [k('folder'), t('do.folder')], [k('settings'), t('do.settings')], [k('help'), t('do.help')]]),
+    table(t('keys.app'), [[k('new'), t('do.new')], [k('open'), t('do.open')], [k('folder'), t('do.folder')], [k('settings'), t('do.settings')], [k('help'), t('do.help')]]),
   ];
 }
 

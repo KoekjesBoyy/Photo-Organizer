@@ -20,6 +20,9 @@ const CLEAR_READ: f32 = 0.9;
 /// number is on it that says nothing. Others are late entries at best.
 const LISTED_MAX: f32 = 1.5;
 const UNLISTED: f32 = -4.0;
+/// However clear such a number is, a person says whether that rider took part: this is less
+/// than any photo is sorted by.
+const UNLISTED_MAX: f32 = 0.5;
 /// One in fifty riders is not on the list.
 const ON_THE_LIST: f32 = 0.98;
 /// Share of the votes an unlisted number keeps when a listed one was read at the same spot.
@@ -127,16 +130,24 @@ pub fn done_riders(r: &Reading, rules: &Rules, enough: f32, looks: usize) -> Vec
 }
 
 fn probability(p: &Plate, rules: &Rules) -> f32 {
-    let mut z: f32 = p.features.iter().zip(&WEIGHTS).map(|(f, w)| f * w).sum();
-    if let Some(list) = rules.list {
-        z += if list.contains(&p.number) { (ON_THE_LIST / list.share(&p.number)).ln().clamp(0.0, LISTED_MAX) } else { UNLISTED };
+    let z: f32 = p.features.iter().zip(&WEIGHTS).map(|(f, w)| f * w).sum();
+    match rules.list {
+        None => sigmoid(z),
+        Some(list) if !list.contains(&p.number) => sigmoid(z + UNLISTED).min(UNLISTED_MAX),
+        Some(list) => {
+            let v = sigmoid(z + (ON_THE_LIST / list.share(&p.number)).ln().clamp(0.0, LISTED_MAX));
+            v.min(if p.corrected { CORRECTED_MAX } else { 1.0 })
+        }
     }
-    let v = 1.0 / (1.0 + (-z).exp());
-    if p.corrected {
-        v.min(CORRECTED_MAX)
-    } else {
-        v
-    }
+}
+
+fn sigmoid(z: f32) -> f32 {
+    1.0 / (1.0 + (-z).exp())
+}
+
+/// What a number that is not on the start list scores when it would have had `p` without one.
+pub fn unlisted(p: f32) -> f32 {
+    sigmoid((p / (1.0 - p)).ln() + UNLISTED)
 }
 
 /// The best number in a text and how literally it was read (1, or less when letters had to
@@ -217,16 +228,20 @@ fn plate(r: &Reading, group: &[&Spot], rules: &Rules) -> Option<Plate> {
         let w = weight(*crop) * read.conf;
         total += w;
         let Some((number, factor)) = number_in(&read.text, rules.letters) else { continue };
-        let listed = rules.list.is_none_or(|l| l.contains(&number));
-        let vote = w * factor * if listed { 1.0 } else { UNLISTED_VOTE };
         let i = all.iter().position(|v| v.number == number).unwrap_or_else(|| {
             all.push(Votes { number, votes: 0.0, text: String::new(), conf: -1.0, low: 0.0 });
             all.len() - 1
         });
         let v = &mut all[i];
-        v.votes += vote;
+        v.votes += w * factor;
         if read.conf * factor > v.conf {
             (v.text, v.conf, v.low) = (read.text.clone(), read.conf * factor, read.low * factor);
+        }
+    }
+
+    if let Some(list) = rules.list.filter(|l| all.iter().any(|v| l.contains(&v.number))) {
+        for v in all.iter_mut().filter(|v| !list.contains(&v.number)) {
+            v.votes *= UNLISTED_VOTE;
         }
     }
 
@@ -403,11 +418,15 @@ mod tests {
         let n = found(&r, &rules);
         assert_eq!(n[0].0, "18");
         assert!(n[0].1 <= CORRECTED_MAX);
-        // Clearly 16: a late entry, or a mistake in the list.
+        // Clearly 16: a late entry, or a mistake in the list. It is as clear as without a list,
+        // but a person decides here as well.
         r.spots[0] = plate_of(0, 0, 0.999, ["16"; 4]);
-        let n = found(&r, &rules);
-        assert_eq!(n[0].0, "16");
-        assert!(n[0].1 < found(&r, &Rules::default())[0].1);
+        let (with, without) = (found(&r, &rules), found(&r, &Rules::default()));
+        assert_eq!(with[0].0, "16");
+        assert!((with[0].1 - unlisted(without[0].1)).abs() < 1e-4 && with[0].1 <= UNLISTED_MAX, "{with:?} {without:?}");
+        // Unless one of the reads was of a number on the list.
+        r.spots[0] = plate_of(0, 0, 0.999, ["16", "16", "18", "16"]);
+        assert_eq!(found(&r, &rules)[0].0, "18");
         // A listed number is surer than without a list.
         r.spots[0] = plate_of(0, 0, 0.9, ["42"; 4]);
         assert!(found(&r, &rules)[0].1 > found(&r, &Rules::default())[0].1);

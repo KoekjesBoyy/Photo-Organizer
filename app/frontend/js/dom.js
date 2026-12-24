@@ -46,6 +46,19 @@ export function pressed(e) {
   return (mod ? 'Mod+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey && /^[A-Z]$|^.{2,}$/.test(key) ? 'Shift+' : '') + key;
 }
 
+/**
+ * A folder the way Office shows it, `Afbeeldingen › 2026 › Halle`: without what every folder
+ * of this person starts with, and only its last part when it is long.
+ */
+export function place(path, { most = 3, parent = false } = {}) {
+  const parts = path.split(/[\\/]/).filter(Boolean);
+  const start = [/^[A-Z]:\\Users\\[^\\]+/i, /^\/(Users|home|media)\/[^/]+/, /^\/run\/media\/[^/]+/, /^\/Volumes/].map((r) => path.match(r)?.[0]).find(Boolean);
+  if (start) parts.splice(0, start.split(/[\\/]/).filter(Boolean).length);
+  if (parent) parts.pop();
+  return (parts.length > most ? '… › ' : '') + parts.slice(-most).join(' › ');
+}
+export const folderName = (path) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
+
 export const isTyping = (el = document.activeElement) => !!el && (el.tagName === 'INPUT' ? el.type !== 'range' : el.tagName === 'TEXTAREA');
 
 /** A button with text: `button('Save', save, { look: 'primary', icon: 'check' })`. */

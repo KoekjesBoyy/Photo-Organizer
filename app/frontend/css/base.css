@@ -9,13 +9,15 @@
   /* The narrow bold digits of a number plate. */
   --font-plate: "Bahnschrift SemiBold Condensed", "Bahnschrift", "DIN Condensed", "Roboto Condensed", "Ubuntu Condensed", "Liberation Sans Narrow", "Arial Narrow", sans-serif;
 
-  --canvas: #1b1b1b;
+  --page: #1e1e1e; /* where there is text */
+  --canvas: #1b1b1b; /* where there are photos */
   --bar: #303030;
   --panel: #2a2a2a;
   --cell: #262626;
   --field: #1d1d1d;
   --popup: #353535;
   --line: #171717;
+  --rule: #333;
   --edge: #4d4d4d;
   --edge-strong: #6e6e6e;
   --hover: #3a3a3a;
@@ -48,6 +50,7 @@
 }
 
 :root[data-theme="light"] {
+  --page: #fff;
   --canvas: #d6d6d6;
   --bar: #f3f3f3;
   --panel: #fafafa;
@@ -55,6 +58,7 @@
   --field: #fff;
   --popup: #fff;
   --line: #c9c9c9;
+  --rule: #e2e2e2;
   --edge: #b9b9b9;
   --edge-strong: #8a8a8a;
   --hover: #e6e6e6;
@@ -205,6 +209,7 @@ textarea.field { height: auto; padding-block: calc(7 * var(--u)); resize: none; 
 .switch[aria-checked="true"] i::after { transform: translateX(calc(14 * var(--u))); }
 .switch small { display: block; color: var(--text-3); font-size: calc(12.5 * var(--u)); margin-top: 1px; }
 
+input[type="checkbox"] { flex: none; width: calc(17 * var(--u)); height: calc(17 * var(--u)); margin: 0; accent-color: var(--accent); }
 input[type="range"] { -webkit-appearance: none; appearance: none; width: calc(120 * var(--u)); height: calc(20 * var(--u)); background: none; }
 input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--edge-strong); }
 input[type="range"]::-webkit-slider-thumb {
@@ -242,6 +247,7 @@ input[type="range"]:hover::-webkit-slider-thumb { background: var(--text); }
 .menu button .icon { width: calc(17 * var(--u)); color: var(--text-2); }
 .menu button .mark { width: calc(17 * var(--u)); flex: none; display: inline-flex; }
 .menu button .keys { margin-left: auto; padding-left: calc(22 * var(--u)); color: var(--text-3); }
+.menu:focus { outline: none; }
 .menu button:focus { background: var(--accent); color: #fff; outline: none; }
 .menu button:focus .icon, .menu button:focus .keys { color: #fff; }
 .menu hr { margin: calc(5 * var(--u)) 0; border: 0; border-top: 1px solid var(--line); }

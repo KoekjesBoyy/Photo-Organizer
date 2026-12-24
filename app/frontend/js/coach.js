@@ -3,16 +3,9 @@
 
 import { h, fill, button } from './dom.js';
 import { t } from './i18n.js';
+import { markSeen, wasSeen } from './prefs.js';
 
 let tour = null;
-
-const seen = (name) => {
-  try {
-    return localStorage.getItem('tour.' + name) === 'seen';
-  } catch {
-    return true;
-  }
-};
 
 export function endTour() {
   tour?.stop();
@@ -21,14 +14,12 @@ export function endTour() {
 
 /** Show the tour `name` when it was not seen before. `stops`: `[[text key, () => element], …]`. */
 export function firstTour(name, stops) {
-  if (!seen(name)) setTimeout(() => startTour(name, stops), 400);
+  if (!wasSeen('tour.' + name)) setTimeout(() => startTour(name, stops), 400);
 }
 
 export function startTour(name, stops) {
   endTour();
-  try {
-    localStorage.setItem('tour.' + name, 'seen');
-  } catch { /* it comes again next time */ }
+  markSeen('tour.' + name);
   const there = stops.map(([key, find]) => [key, find()]).filter(([, el]) => el?.isConnected && el.offsetWidth > 0);
   if (!there.length || document.querySelector('dialog[open]')) return;
   const ring = h('div', { class: 'coach-ring' });

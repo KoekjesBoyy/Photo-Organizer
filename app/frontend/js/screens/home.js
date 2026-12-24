@@ -1,18 +1,19 @@
 // The start screen: a new race, or one of the earlier ones.
 
 import { ask, picture } from '../backend.js';
-import { h, fill, button, tool } from '../dom.js';
+import { h, fill, button, tool, place } from '../dom.js';
 import { icon } from '../icons.js';
 import { t, num, shortDay, clock } from '../i18n.js';
 import { store, on, go } from '../store.js';
 import { run } from '../commands.js';
 import { meter, openMenu, trouble } from '../widgets.js';
 import { setStep } from '../shell.js';
-import { forget, putBack } from '../actions.js';
+import { findRace, forget, putBack } from '../actions.js';
 
 export function home(root) {
   setStep(0);
   const main = h('main', { class: 'home-main' });
+  let live = null; // shows how far the race is that is being sorted
   root.append(
     h('nav', { class: 'home-side' },
       button(t('home.new'), () => run('new'), { look: 'primary large wide', icon: 'plus' }),
@@ -33,7 +34,7 @@ export function home(root) {
     }
   }
   load();
-  const off = [on('finished', load), on('progress', (p) => p === null && load())];
+  const off = [on('finished', load), on('progress', (p) => (p ? live?.(p) : load()))];
 
   // ---- the first time ----
 
@@ -63,13 +64,20 @@ export function home(root) {
 
   function unfinished(r) {
     const busy = store.progress?.run_id === r.run_id;
-    const part = r.total ? r.done / r.total : 0;
+    const text = h('p', { class: 'muted' });
+    const bar = meter();
+    live = null;
+    const show = (key, { done, total }) => {
+      fill(text, t(key, { done, total }));
+      bar.set(total ? done / total : 0);
+    };
+    if (busy) {
+      live = (p) => show(p.phase === 'recognizing' ? 'home.busy.text' : 'phase.' + p.phase, p);
+      live(store.progress);
+    } else show(!r.reachable ? 'home.away' : r.state === 'moving' ? 'home.unfinished.moving' : 'home.unfinished.text', r);
     return h('section', { class: 'unfinished' },
-      h('div', { class: 'grow' },
-        h('h2', null, busy ? t('home.busy', { name: r.name }) : t('home.unfinished', { name: r.name })),
-        h('p', { class: 'muted' }, r.reachable ? t(r.state === 'moving' ? 'home.unfinished.moving' : 'home.unfinished.text', { done: r.done, total: r.total }) : t('home.away')),
-        meter(part)),
-      button(busy ? t('home.look') : t('home.goOn'), () => goOn(r), { look: 'primary', icon: busy ? null : 'play', disabled: !r.reachable }),
+      h('div', { class: 'grow' }, h('h2', null, busy ? t('home.busy', { name: r.name }) : t('home.unfinished', { name: r.name })), text, bar),
+      r.reachable ? button(busy ? t('home.look') : t('home.goOn'), () => goOn(r), { look: 'primary', icon: busy ? null : 'play' }) : button(t('do.find'), () => findRace(r, load)),
       !busy && tool('more', t('home.more'), (e) => openMenu(e.currentTarget, [{ text: t('do.forget'), action: async () => (await forget(r)) && load() }], { side: 'right' })));
   }
 
@@ -80,7 +88,7 @@ export function home(root) {
         : r.open ? h('span', { class: 'to-do' }, t('home.toCheck', { n: r.open }))
           : h('span', { class: 'all-done' }, icon('check'), t('home.done'));
     const more = (at, side) => openMenu(at, [
-      { text: undone ? t('do.again') : t('home.openRace'), disabled: !r.reachable, action: () => open(r) },
+      { text: !r.reachable ? t('do.find') : undone ? t('do.again') : t('home.openRace'), action: () => open(r) },
       { text: t('do.folder'), disabled: !r.reachable, action: () => ask('open_folder', { run_id: r.run_id, which: undone ? 'source' : 'race' }).catch(trouble) },
       null,
       { text: t('do.putBack'), disabled: !r.reachable || undone, action: async () => (await putBack(r)) && load() },
@@ -90,10 +98,10 @@ export function home(root) {
       e.preventDefault();
       more({ x: e.clientX, y: e.clientY });
     } },
-    h('button', { type: 'button', class: 'race-open', disabled: !r.reachable, onclick: () => open(r) },
+    h('button', { type: 'button', class: 'race-open', onclick: () => open(r) },
       h('span', { class: 'name' },
         h('span', { class: 'cover' }, r.cover && !undone ? h('img', { src: picture('thumb', r.run_id, r.cover), alt: '', onerror: (e) => e.currentTarget.remove() }) : icon('photo')),
-        h('span', { class: 'cut' }, h('b', { class: 'cut' }, r.name), h('small', { class: 'cut faint' }, r.source))),
+        h('span', { class: 'cut' }, h('b', { class: 'cut' }, r.name), h('small', { class: 'cut faint', 'data-tip': r.source }, place(r.source, { parent: true })))),
       h('span', { class: 'day' }, shortDay(r.started_at), h('small', { class: 'faint' }, clock(r.started_at))),
       h('span', { class: 'photos' }, num(r.total)),
       h('span', { class: 'riders' }, undone ? '–' : num(r.riders)),
@@ -102,7 +110,8 @@ export function home(root) {
   }
 
   function open(r) {
-    if (r.state === 'undone') go('new', { path: r.source, config: r.config });
+    if (!r.reachable) findRace(r, load);
+    else if (r.state === 'undone') go('new', { path: r.source, config: r.config });
     else go('race', { id: r.run_id });
   }
 

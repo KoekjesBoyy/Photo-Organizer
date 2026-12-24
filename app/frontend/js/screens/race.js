@@ -15,8 +15,10 @@ import { Grid } from '../grid.js';
 import { Strip } from '../strip.js';
 import { Viewer } from '../viewer.js';
 import { Details } from '../details.js';
+import { unlistedDialog } from '../dialogs/unlisted.js';
 import { check } from './check.js';
 import { readNumbers } from '../numbers.js';
+import { markSeen, wasSeen } from '../prefs.js';
 import { firstTour, startTour } from '../coach.js';
 
 const SIZES = [110, 340];
@@ -165,19 +167,24 @@ function opened(root, race, params) {
         order = v;
         refresh();
       }, { look: 'quiet', label: t('race.order') }),
-      button(t('race.openFolder'), () => openFolder(...(what[0] === '#' ? ['rider', what.slice(1)] : [['open', 'none'].includes(what) ? 'unknown' : 'race'])), { icon: 'open', 'data-tip': t('race.openFolder.tip') }));
+      button(h('span', { class: 'label' }, t('race.openFolder')), () => openFolder(...(what[0] === '#' ? ['rider', what.slice(1)] : [['open', 'none'].includes(what) ? 'unknown' : 'race'])), { icon: 'open', 'aria-label': t('race.openFolder'), 'data-tip': t('race.openFolder.tip') }));
   }
 
   function drawNotice() {
     const c = race.counts;
+    const late = wasSeen('unlisted.' + race.id) ? 0 : race.unlisted().length;
     const close = () => {
       shut = true;
       drawNotice();
     };
-    fill(notice, shut ? null
+    fill(notice, shut || (what === 'open' && !c.open) ? null
       : race.failed.length ? message('bad', t('notice.failed', { n: race.failed.length }), [[t('notice.failed.show'), showFailed]], close)
-        : c.open ? message('attention', t('notice.open', { n: c.open }), [[t('notice.open.check'), startCheck, 'primary']], close)
-          : message('good', t('notice.done', { n: race.numbers.length }), [[t('do.folder'), () => openFolder('race')]], close));
+        : late ? message('info', t('notice.unlisted', { n: late }), [[t('notice.unlisted.show'), addUnlisted, 'primary']], () => {
+          markSeen('unlisted.' + race.id);
+          drawNotice();
+        })
+          : c.open ? message('attention', t('notice.open', { n: c.open }), [[t('notice.open.check'), startCheck, 'primary']], close)
+            : message('good', t('notice.done', { n: race.numbers.length }), [[t('do.folder'), () => openFolder('race')]], close));
     setStep(c.open ? 3 : 4);
   }
 
@@ -233,25 +240,55 @@ function opened(root, race, params) {
 
   // ---- changing ----
 
+  /** Do something with photos; when it is about many, count along. */
+  async function counting(f) {
+    let busy = null;
+    try {
+      return await f((n, total) => {
+        if (total <= 15) return;
+        busy ??= toast('', { stay: 0 });
+        fill(busy.firstChild, t('saving', { n, total }));
+      });
+    } finally {
+      busy?.remove();
+    }
+  }
+
+  /** Change photos and say `text`, with a way back. True when all of it worked. */
+  async function change(changes, text) {
+    try {
+      await counting((progress) => race.change(changes, progress));
+      toast(text, { action: [t('do.undo'), () => step(true)] });
+      return true;
+    } catch (e) {
+      await trouble(e);
+      return false;
+    }
+  }
+
   /** Put photos in the folders of these numbers; none = looked at, no number to see. */
   async function save(list, numbers) {
     const changes = list.map((p) => ({ id: p.id, numbers, seen: true })).filter((c, i) => c.numbers.join() !== list[i].numbers.join() || list[i].open);
-    if (!changes.length) return grid.el.focus();
-    const busy = changes.length > 15 ? toast(t('saving', { n: 0, total: changes.length }), { stay: 0 }) : null;
-    try {
-      await race.change(changes, busy && ((n, total) => fill(busy.firstChild, t('saving', { n, total }))));
-      busy?.remove();
-      toast(numbers.length ? t('saved', { photos: photos(changes.length), numbers: numbers.join(', ') }) : t('saved.none', { photos: photos(changes.length) }), { action: [t('do.undo'), () => step(true)] });
-    } catch (e) {
-      busy?.remove();
-      await trouble(e);
-    }
+    if (changes.length) await change(changes, numbers.length ? t('saved', { photos: photos(changes.length), numbers: numbers.join(', ') }) : t('saved.none', { photos: photos(changes.length) }));
     (view === 'large' ? viewer.el : grid.el).focus();
+  }
+
+  const again = () => sortAgain(race.info, race.counts.manual, race.numbers.filter((n) => race.isUnlisted(n)));
+
+  /** Who took part without being on the start list? */
+  async function addUnlisted() {
+    const list = race.unlisted();
+    const numbers = await unlistedDialog(race);
+    markSeen('unlisted.' + race.id);
+    if (!numbers) return drawNotice();
+    const wanted = new Map();
+    for (const u of list.filter((u) => numbers.includes(u.number))) for (const p of u.photos) wanted.set(p, [...(wanted.get(p) ?? p.numbers), u.number]);
+    await change([...wanted].map(([p, all]) => ({ id: p.id, numbers: all, seen: true })), t('unlisted.saved', { photos: photos(wanted.size), n: numbers.length }));
   }
 
   async function step(back) {
     try {
-      const ids = await race.step(back);
+      const ids = await counting((progress) => race.step(back, progress));
       if (!ids.length) return;
       toast(t(back ? 'undone' : 'redone', { photos: photos(ids.length) }));
       const at = grid.items.findIndex((p) => p.id === ids[0]);
@@ -268,13 +305,8 @@ function opened(root, race, params) {
     const { numbers, wrong } = readNumbers(answer);
     if (wrong.length || !numbers.length) return toast(t('wrongNumber'), { look: 'bad' });
     const changes = list.map((p) => ({ id: p.id, numbers: [...new Set(p.numbers.flatMap((x) => (x === n ? numbers : [x])))], seen: true }));
-    try {
-      await race.change(changes);
-      toast(t('saved', { photos: photos(changes.length), numbers: numbers.join(', ') }), { action: [t('do.undo'), () => step(true)] });
-      if (what === '#' + n) setWhat('#' + numbers[0]);
-    } catch (e) {
-      trouble(e);
-    }
+    const here = what === '#' + n;
+    if (await change(changes, t('saved', { photos: photos(changes.length), numbers: numbers.join(', ') })) && here) setWhat('#' + numbers[0]);
   }
 
   const openFolder = (which, number) => ask('open_folder', { run_id: race.id, which, number }).catch(trouble);
@@ -296,7 +328,7 @@ function opened(root, race, params) {
   function riderMenu(n, at) {
     openMenu(at, [
       { text: t('race.show.rider', { number: n }), action: () => setWhat('#' + n) },
-      { text: t('do.open'), icon: 'open', action: () => openFolder('rider', n) },
+      { text: t('do.openFolder'), icon: 'open', action: () => openFolder('rider', n) },
       null,
       { text: t('renumber.menu'), icon: 'hand', action: () => renumber(n) },
     ]);
@@ -336,6 +368,7 @@ function opened(root, race, params) {
       grid: { run: () => setView('grid'), on: () => view === 'grid' },
       large: { run: () => setView('large'), on: () => view === 'large', off: () => !grid.items.length },
       check: { run: startCheck, off: () => !race.counts.open },
+      unlisted: { run: addUnlisted, off: () => !race.unlisted().length },
       bigger: () => (view === 'large' ? viewer.zoomTo(viewer.zoom * 1.5) : resize(size * 1.2)),
       smaller: () => (view === 'large' ? viewer.zoomTo(viewer.zoom / 1.5) : resize(size / 1.2)),
       marks: {
@@ -351,7 +384,7 @@ function opened(root, race, params) {
         }, on: () => panels,
       },
       folder: () => openFolder('race'),
-      again: () => sortAgain(race.info, race.counts.manual),
+      again,
       putBack: async () => (await putBack(race.info)) && go('home'),
       forget: async () => (await forget(race.info)) && go('home'),
       help: () => startTour('race', TOUR),
@@ -391,7 +424,9 @@ function opened(root, race, params) {
   if (grid.at < 0 && grid.items.length) grid.choose(0);
 
   const off = [on('race', () => {
-    if (!checking) refresh();
+    if (checking) return;
+    if (!isTyping()) details.photos = []; // what it says about them may be different now
+    refresh();
   })];
 
   if (params.finished) finished();
@@ -402,17 +437,20 @@ function opened(root, race, params) {
     const c = race.counts;
     const found = c.all - c.open - c.none;
     const bare = !race.info.config.start_list.length;
+    const late = race.unlisted().length;
     const rows = [['finished.sorted', found, 'number'], ['finished.riders', race.numbers.length, 'folder'], ['finished.open', c.open, 'question']];
+    if (late) rows.push(['finished.unlisted', late, 'list']);
     const next = await dialog({
       look: 'finished', title: t('finished.title'),
       body: [h('p', { class: 'muted' }, t('finished.text', { name: race.info.name })),
         h('ul', { class: 'result' }, rows.map(([key, n, sign]) => h('li', null, icon(sign), h('b', null, num(n)), h('span', null, t(key, { n }))))),
-        c.open > 0 && h('p', { class: 'muted' }, t(bare ? 'finished.open.list' : 'finished.open.text'))],
-      buttons: c.open ? [bare && ['list', t('finished.list'), 'aside'], ['look', t('finished.look.all')], ['check', t('finished.check'), 'primary']].filter(Boolean) : [['folder', t('do.folder')], ['look', t('finished.look.all'), 'primary']],
+        c.open > 0 && h('p', { class: 'muted' }, t(late ? 'finished.unlisted.text' : bare ? 'finished.open.list' : 'finished.open.text'))],
+      buttons: late ? [['look', t('finished.look.all')], ['late', t('finished.unlisted.look'), 'primary']] : c.open ? [bare && ['list', t('finished.list'), 'aside'], ['look', t('finished.look.all')], ['check', t('finished.check'), 'primary']].filter(Boolean) : [['folder', t('do.folder')], ['look', t('finished.look.all'), 'primary']],
     });
     if (next === 'check') startCheck();
+    else if (next === 'late') addUnlisted();
     else if (next === 'folder') openFolder('race');
-    else if (next === 'list') sortAgain(race.info, race.counts.manual);
+    else if (next === 'list') again();
     else {
       if (what === 'open') setWhat('all');
       firstTour('race', TOUR);

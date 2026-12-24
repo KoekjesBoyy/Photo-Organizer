@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- The front plate of a motocross bike. How to make all sizes from it: app/README.md. -->
+  <rect x="64" y="64" width="896" height="896" rx="196" fill="#232323"/>
+  <path d="M212 262h600l-34 392-150 118H396L246 654z" fill="#fff" stroke="#fff" stroke-width="72" stroke-linejoin="round"/>
+  <g fill="#141414" transform="translate(256 330) scale(22)">
+    <path d="M0 12V0h3l2.900 5.600L8.800 0h3v12H9V5.200L6.800 9.500H5L2.800 5.200V12z"/>
+    <path d="M12.500 12l3.600-6.100L12.700 0h3.200l2 3.700L19.900 0h3.200l-3.400 5.800L23.300 12h-3.200l-2.200-3.900L15.700 12z"/>
+  </g>
+</svg>

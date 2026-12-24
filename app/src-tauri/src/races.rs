@@ -167,11 +167,19 @@ impl Races {
         self.kept.races.iter().find(|r| r.run_id == run_id)
     }
 
-    /// Add a race, or replace what was known of it.
+    /// Add a race, or replace what was known of it. A race that was put back and sorted again
+    /// is on the list once.
     pub fn put(&mut self, race: RaceInfo) {
-        self.kept.races.retain(|r| r.run_id != race.run_id);
-        self.kept.races.push(race);
-        self.kept.races.sort_by(|a, b| b.run_id.cmp(&a.run_id)); // run ids start with the time
+        let races = &mut self.kept.races;
+        races.retain(|r| r.run_id != race.run_id);
+        races.push(race);
+        races.sort_by(|a, b| b.run_id.cmp(&a.run_id)); // run ids start with the time
+        let mut newer: Vec<String> = Vec::new();
+        races.retain(|r| {
+            let again = r.state == RaceState::Undone && newer.contains(&r.source);
+            newer.push(r.source.clone());
+            !again
+        });
         self.save();
     }
 
@@ -246,6 +254,24 @@ mod tests {
         std::fs::write(&file, "{ broken").unwrap();
         assert!(Races::load(&file).is_none());
         assert!(tmp.path().join("data/races.damaged.json").is_file());
+    }
+
+    #[test]
+    fn a_race_that_was_sorted_again_is_on_the_list_once() {
+        let tmp = tempfile::tempdir().unwrap();
+        let mut r = Races::new(&tmp.path().join("races.json"));
+        let ids = |r: &Races| r.all().into_iter().map(|r| r.run_id).collect::<Vec<_>>();
+        r.put(race("20260914-180000-0001"));
+        r.put(race("20260914-190000-0001"));
+        assert_eq!(ids(&r).len(), 2, "photos that were added later");
+        for id in ids(&r) {
+            r.change(&id, |r| r.state = RaceState::Undone);
+        }
+        let elsewhere = RaceInfo { source: "/photos/Halle".into(), ..race("20260914-200000-0001") };
+        r.put(elsewhere);
+        assert_eq!(ids(&r), ["20260914-200000-0001", "20260914-190000-0001"]);
+        r.put(race("20260914-210000-0001"));
+        assert_eq!(ids(&r), ["20260914-210000-0001", "20260914-200000-0001"]);
     }
 
     #[test]

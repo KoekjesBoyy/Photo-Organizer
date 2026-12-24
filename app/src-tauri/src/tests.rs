@@ -176,7 +176,7 @@ fn a_race_from_start_to_undo() {
 
     // The race on the screen.
     let open = desk.ok("open_race", json!({ "run_id": run_id }));
-    has(&open, "race photos failed");
+    has(&open, "race photos failed unlisted_from");
     let all = open["photos"].as_array().unwrap();
     all.iter().for_each(|p| has(p, PHOTO));
     let find = |name: &str| all.iter().find(|p| p["name"] == name).unwrap();
@@ -213,6 +213,18 @@ fn a_race_from_start_to_undo() {
     let races = desk.ok("list_races", json!({}));
     assert_eq!((races[0]["run_id"].as_str().unwrap(), &races[0]["unknown"], &races[0]["reachable"]), (run_id.as_str(), &json!(1), &json!(true)));
 
+    // The folder gets another name, and later its old one back: the race goes along.
+    let (old, new) = (tmp.path().join("2026-09-14 Lommel"), tmp.path().join("Zondag, Lommel"));
+    for (from, to) in [(&old, &new), (&new, &old)] {
+        std::fs::rename(from, to).unwrap();
+        assert_eq!(desk.ok("list_races", json!({}))[0]["reachable"], false);
+        assert_eq!(desk.no("open_race", json!({ "run_id": run_id })), "no_folder");
+        let race = desk.ok("add_race", json!({ "path": to.join("DCIM") }));
+        assert_eq!((&race["run_id"], &race["reachable"], &race["name"]), (&json!(run_id), &json!(true), &json!(to.file_name().unwrap().to_str().unwrap())));
+        let photos = desk.ok("open_race", json!({ "run_id": run_id }))["photos"].clone();
+        assert!(photos.as_array().unwrap().iter().all(|p| desk.picture(&format!("thumb/{run_id}/{}", p["id"].as_str().unwrap())).is_some()));
+    }
+
     // Everything back, once.
     let undone = desk.ok("undo_run", json!({ "run_id": run_id }));
     has(&undone, "run_id restored removed_copies failed");
@@ -231,10 +243,11 @@ fn a_race_from_start_to_undo() {
     assert_eq!(race["sorted"], 3);
     assert_eq!(reports.iter().map(|p| p["reused"].as_u64().unwrap()).max(), Some(4));
 
-    // Off the list and back on it.
+    // It is on the list once; off the list and back on it.
     let second = race["run_id"].clone();
-    desk.ok("forget_race", json!({ "run_id": second }));
     assert_eq!(desk.ok("list_races", json!({})).as_array().unwrap().len(), 1);
+    desk.ok("forget_race", json!({ "run_id": second }));
+    assert_eq!(desk.ok("list_races", json!({})).as_array().unwrap().len(), 0);
     assert_eq!(desk.ok("add_race", json!({ "path": source }))["run_id"], second);
     assert_eq!(desk.no("add_race", json!({ "path": tmp.path() })), "no_race");
 }

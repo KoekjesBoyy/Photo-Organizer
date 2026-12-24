@@ -41,8 +41,6 @@ const LONG_PAUSE: Duration = Duration::from_secs(60);
 const MANIFEST_SAVE_INTERVAL: Duration = Duration::from_secs(20);
 /// Attempts for the last save (another program may hold the file for a moment).
 const MANIFEST_SAVE_ATTEMPTS: u32 = 3;
-/// Guesses kept per photo for the review.
-const CANDIDATES_KEPT: usize = 4;
 /// Disk space that has to stay free.
 const SPARE_ROOM: u64 = 300_000_000;
 
@@ -184,7 +182,7 @@ impl<'a> Reporter<'a> {
         });
         let shown = show.and_then(|p| small_jpeg(p, SHOW_SIDE, 78).ok()).map(|jpeg| {
             self.watcher.preview(&id, jpeg);
-            let numbers = a.to_candidates(usize::MAX, o.width, o.height).into_iter().filter(|c| a.numbers.contains(&c.number)).collect();
+            let numbers = a.to_candidates(o.width, o.height).into_iter().filter(|c| a.numbers.contains(&c.number)).collect();
             Shown { id: id.clone(), name: name.clone(), status: o.status(), numbers }
         });
 
@@ -406,7 +404,7 @@ fn planned(o: &PhotoOutcome) -> Planned {
         numbers: a.numbers.clone(),
         confidence: a.confidence,
         reason: if a.status == PlateStatus::Unknown { Reason::Unknown } else { a.reason },
-        candidates: a.to_candidates(CANDIDATES_KEPT, o.width, o.height),
+        candidates: a.to_candidates(o.width, o.height),
         timestamp: o.meta.camera_time(),
         error: o.error.clone(),
     }

@@ -9,8 +9,10 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use mxsort_core::manifest::validate_run_id;
+use mxsort_core::plate::threshold_for_strictness;
 use mxsort_core::recognize::models_ok;
 use mxsort_core::scan::{self, MXSORTER_DIR};
+use mxsort_core::score::unlisted;
 use mxsort_core::types::{AppInfo, FailedFile, Photo, Platform, Progress, RunConfig, ScanResult, Settings, UndoResult};
 use mxsort_core::{cache, fileops, time};
 use serde::{Deserialize, Serialize};
@@ -199,24 +201,26 @@ pub async fn list_races<R: Runtime>(app: AppHandle<R>) -> Answer<Vec<RaceInfo>> 
     .await
 }
 
-/// Put the races that were sorted into `path` (or its usual subfolder) on the list. Gives the
-/// newest one.
+/// Put the races that were sorted into `path` (or a folder in it) on the list. Gives the newest
+/// one. A race that is on the list already may have moved: it is where it is found now.
 #[tauri::command(rename_all = "snake_case")]
 pub async fn add_race<R: Runtime>(app: AppHandle<R>, path: String) -> Answer<RaceInfo> {
     away(move || {
         let state = app.state::<AppState>();
         let dir = PathBuf::from(path.trim());
         let up = dir.parent().map(Path::to_path_buf);
-        let found = [Some(dir.clone()), Some(dir.join(state.output_subfolder())), up]
+        let inside = || std::fs::read_dir(&dir).into_iter().flatten().flatten().filter(|e| e.file_type().is_ok_and(|t| t.is_dir())).map(|e| e.path());
+        let found = [dir.clone(), dir.join(state.output_subfolder())]
             .into_iter()
-            .flatten()
+            .chain(inside())
+            .chain(up)
             .find(|d| d.join(MXSORTER_DIR).is_dir())
             .map(|d| races_in(&d))
             .filter(|r| !r.is_empty())
             .ok_or_else(|| Failure::new("no_race", format!("nothing was sorted in {}", dir.display())))?;
         let mut races = lock(&state.races);
         for r in &found {
-            if races.get(&r.run_id).is_none() {
+            if races.get(&r.run_id).is_none_or(|known| known.output != r.output) {
                 races.put(r.clone());
             }
         }
@@ -256,6 +260,8 @@ pub struct OpenRace {
     pub photos: Vec<Photo>,
     /// Photos that could not be moved; they are still where they were.
     pub failed: Vec<FailedFile>,
+    /// A number with this score that is not on the start list would have been sure without it.
+    pub unlisted_from: f32,
 }
 
 /// The race as its record says it is now, and that also on the list.
@@ -280,7 +286,9 @@ pub async fn open_race<R: Runtime>(app: AppHandle<R>, run_id: String) -> Answer<
         let sorted: Vec<&Photo> = photos.iter().filter(|p| !p.numbers.is_empty()).collect();
         let cover = sorted.get(sorted.len() / 2).copied().or(photos.first()).map(|p| p.id.clone());
         lock(&state.races).change(&run_id, |r| r.cover = r.cover.take().or(cover));
-        Ok(OpenRace { race: refresh(&state, &run_id)?, photos, failed })
+        let race = refresh(&state, &run_id)?;
+        let unlisted_from = unlisted(threshold_for_strictness(race.config.strictness));
+        Ok(OpenRace { race, photos, failed, unlisted_from })
     })
     .await
 }

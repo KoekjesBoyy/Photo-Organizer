@@ -21,3 +21,17 @@ export async function saveSettings(changes) {
   applySettings();
   if (language !== store.settings.language) emit('language');
 }
+
+/** Things that are shown once: the tours, and a message that was dealt with. */
+export const wasSeen = (name) => {
+  try {
+    return localStorage.getItem(name) === 'seen';
+  } catch {
+    return true;
+  }
+};
+export const markSeen = (name) => {
+  try {
+    localStorage.setItem(name, 'seen');
+  } catch { /* it comes again next time */ }
+};

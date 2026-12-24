@@ -1,7 +1,7 @@
 // A new race: which photos, where to, and how. Then: start.
 
 import { ask, picture } from '../backend.js';
-import { h, fill, button, plate } from '../dom.js';
+import { h, fill, button, plate, place, folderName } from '../dom.js';
 import { icon } from '../icons.js';
 import { t, num, bytes, duration, period, photos } from '../i18n.js';
 import { store, go } from '../store.js';
@@ -46,14 +46,14 @@ export function newRace(root, { path, config } = {}) {
   // ---- the folders ----
 
   function draw() {
-    fill(from, h('span', { class: 'route-label' }, t('new.from')), end(folder && { name: folder.path.split(/[\\/]/).filter(Boolean).at(-1), path: folder.path }, t('new.noFolder'), choose));
+    fill(from, h('span', { class: 'route-label' }, t('new.from')), end(folder && folder.path, t('new.noFolder'), choose));
     fill(how,
       segments([['move', t('new.move'), 'move'], ['copy', t('new.copy'), 'copy']], race.file_mode, (v) => {
         race.file_mode = v;
         draw();
       }, { label: t('new.how') }),
       h('p', { class: 'small faint' }, race.file_mode === 'move' ? t('new.move.hint') : t('new.copy.hint', { size: folder ? bytes(folder.total_bytes) : '' }).trim()));
-    fill(to, h('span', { class: 'route-label' }, t('new.to')), end(folder && { name: race.output.split(/[\\/]/).filter(Boolean).at(-1), path: race.output }, t('new.noFolder.to'), folder && chooseOutput));
+    fill(to, h('span', { class: 'route-label' }, t('new.to')), end(folder && race.output, t('new.noFolder.to'), folder && chooseOutput));
     const ready = folder && !looking && folder.photo_count > 0 && store.info.models_ok;
     startButton.disabled = !ready;
     fill(summary, ready && [
@@ -64,9 +64,9 @@ export function newRace(root, { path, config } = {}) {
     pictures();
   }
 
-  const end = (f, empty, change) => h('div', { class: 'route-folder' }, icon('folder'),
-    h('div', { class: 'grow' }, f ? [h('b', { class: 'cut' }, f.name), h('small', { class: 'cut faint', 'data-tip': f.path }, f.path)] : h('span', { class: 'faint' }, empty)),
-    change && button(f ? t('new.change') : t('new.choose'), change, { look: 'quiet' }));
+  const end = (path, empty, change) => h('div', { class: 'route-folder' }, icon('folder'),
+    h('div', { class: 'grow' }, path ? [h('b', { class: 'cut' }, folderName(path)), h('small', { class: 'cut faint', 'data-tip': path }, place(path, { parent: true }))] : h('span', { class: 'faint' }, empty)),
+    change && button(path ? t('new.change') : t('new.choose'), change, { look: 'quiet' }));
 
   function pictures() {
     if (looking) return fill(sheet, h('div', { class: 'empty' }, h('div', { class: 'spinner' }), h('p', { class: 'muted' }, t('new.looking'))));
@@ -158,12 +158,18 @@ export function newRace(root, { path, config } = {}) {
   async function keep(numbers) {
     const name = await askName(t('new.list.keep'), t('new.list.name'), folder?.name ?? '', t('save'));
     if (!name) return;
-    await saveSettings({ start_lists: [...store.settings.start_lists.filter((l) => l.name !== name), { name, numbers }] }).catch(trouble);
-    toast(t('new.list.kept', { name }), { look: 'good' });
+    const others = store.settings.start_lists.filter((l) => l.name !== name);
+    if (others.length < store.settings.start_lists.length && !(await confirm(t('new.list.replace', { name }), t('new.list.replace.text'), t('new.list.replace.yes')))) return;
+    try {
+      await saveSettings({ start_lists: [...others, { name, numbers }] });
+      toast(t('new.list.kept', { name }), { look: 'good' });
+    } catch (e) {
+      trouble(e);
+    }
     showList();
   }
   async function drop(l) {
-    if (!(await confirm(t('new.list.delete', { name: l.name }), t('new.list.delete.text'), t('delete')))) return;
+    if (!(await confirm(t('new.list.delete.title', { name: l.name }), t('new.list.delete.text'), t('delete')))) return;
     await saveSettings({ start_lists: store.settings.start_lists.filter((x) => x.name !== l.name) }).catch(trouble);
     showList();
   }

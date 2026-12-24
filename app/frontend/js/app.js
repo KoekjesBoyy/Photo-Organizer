@@ -7,7 +7,8 @@ import { applySettings } from './prefs.js';
 import { store, setNavigator, go, emit, on } from './store.js';
 import { provide, provideAlways } from './commands.js';
 import { shell } from './shell.js';
-import { closeMenu, confirm, dialog, toast, trouble } from './widgets.js';
+import { closeMenu, dialog, toast, trouble } from './widgets.js';
+import { openFolder } from './actions.js';
 import { endTour } from './coach.js';
 import { settingsDialog } from './dialogs/settings.js';
 import { aboutDialog, manualDialog, shortcutsDialog } from './dialogs/help.js';
@@ -39,19 +40,6 @@ function draw() {
   go(shown.name, typeof shown.params === 'function' ? shown.params() : shown.params);
 }
 
-/** Choose a folder with a race that was sorted before, or start one with it. */
-async function openFolder() {
-  try {
-    const path = await ask('pick_folder', { title: t('open.title'), start: store.settings.last_output });
-    if (!path) return;
-    const race = await ask('add_race', { path });
-    go('race', { id: race.run_id });
-  } catch (e) {
-    if (e.code !== 'no_race') return trouble(e);
-    if (await confirm(t('open.none.title'), t('open.none'), t('do.new'))) go('new', {});
-  }
-}
-
 async function quit() {
   if (store.progress && !(await askToStop())) return;
   ask('quit').catch(trouble);
@@ -64,7 +52,7 @@ const askToStop = () => dialog({
 
 provideAlways({
   new: () => go('new', {}),
-  open: openFolder,
+  open: () => openFolder(),
   home: () => go('home'),
   settings: () => settingsDialog(),
   quit,
@@ -117,7 +105,7 @@ async function start() {
   ]);
   on('language', draw);
 
-  store.progress = await ask('get_run_status');
+  [store.progress, store.races] = await Promise.all([ask('get_run_status'), ask('list_races').catch(() => [])]);
   shown.name = store.progress ? 'sorting' : 'home';
   draw();
   if (!store.info.models_ok) trouble({ code: 'no_models', message: store.info.models_dir });

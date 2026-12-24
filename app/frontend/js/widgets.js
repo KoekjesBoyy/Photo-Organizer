@@ -57,7 +57,7 @@ export function closeMenu() {
 export function openMenu(anchor, items, { side, closed } = {}) {
   closeMenu();
   const marks = items.some((i) => i && ('checked' in i || i.icon));
-  const el = h('div', { class: 'menu', role: 'menu' },
+  const el = h('div', { class: 'menu', role: 'menu', tabindex: -1 },
     items.map((item) => {
       if (!item) return h('hr');
       if (item.note) return h('p', null, item.note);
@@ -71,8 +71,8 @@ export function openMenu(anchor, items, { side, closed } = {}) {
         disabled: item.disabled, onclick: choose, onpointerenter: (e) => e.currentTarget.focus({ preventScroll: true }),
       }, marks && h('span', { class: 'mark' }, mark), h('span', null, item.text), item.keys && h('span', { class: 'keys' }, keyText(item.keys)));
     }));
-  document.body.append(el);
   const isEl = anchor instanceof Element;
+  ((isEl && anchor.closest('dialog')) || document.body).append(el); // a dialog is on top of the page
   const r = isEl ? anchor.getBoundingClientRect() : { left: anchor.x, right: anchor.x, top: anchor.y, bottom: anchor.y };
   const x = side === 'right' ? r.right - el.offsetWidth : r.left;
   const below = r.bottom + el.offsetHeight + 8 < innerHeight;
@@ -90,7 +90,7 @@ export function openMenu(anchor, items, { side, closed } = {}) {
     e.preventDefault();
     e.stopPropagation();
   });
-  (el.querySelector('[aria-checked="true"]') ?? el.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true });
+  (el.querySelector('[aria-checked="true"]') ?? el.querySelector('button:not(:disabled)') ?? el).focus({ preventScroll: true });
   return el;
 }
 
@@ -216,7 +216,10 @@ export function dialog({ title, body, buttons, look = '', setup }) {
     main?.focus();
     setup?.(el, main);
     el.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !main.disabled) main.click();
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+        e.preventDefault(); // or it would also press the button that gets the focus back
+        if (!main.disabled) main.click();
+      }
       e.stopPropagation();
     });
   });
@@ -256,13 +259,13 @@ let toasts = null;
 export function toast(text, { look = '', action, stay = 6000 } = {}) {
   toasts ??= h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' });
   document.body.append(toasts);
-  const el = h('div', { class: `toast ${look}` }, h('span', null, text),
+  const el = h('div', { class: `toast ${look} ${stay ? 'passing' : ''}` }, h('span', null, text),
     action && h('button', { type: 'button', onclick: () => {
       el.remove();
       action[1]();
     } }, action[0]),
     h('button', { type: 'button', class: 'shut', 'aria-label': t('close'), onclick: () => el.remove() }, icon('close')));
-  while (toasts.children.length > 1) toasts.firstChild.remove();
+  for (const old of toasts.querySelectorAll('.passing')) old.remove(); // what is done now matters
   toasts.append(el);
   if (stay) setTimeout(() => el.remove(), stay);
   return el;
