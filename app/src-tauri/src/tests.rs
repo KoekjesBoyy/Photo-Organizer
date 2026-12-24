@@ -315,6 +315,22 @@ fn closing_waits_for_the_run() {
     });
 }
 
+/// Whoever closes the app while photos are put back does not end up with half a race.
+#[test]
+fn closing_waits_for_photos_on_their_way() {
+    let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let tmp = tempfile::tempdir().unwrap();
+    let desk = Desk::new(&tmp.path().join("app"));
+    let state: &AppState = &desk.app.state::<AppState>();
+    let putting_back = state.race.lock().unwrap();
+    std::thread::scope(|s| {
+        let closing = s.spawn(|| runner::stop_and_wait(state, Duration::ZERO));
+        std::thread::sleep(Duration::from_millis(200));
+        assert!(!closing.is_finished(), "closed too soon");
+        drop(putting_back);
+    });
+}
+
 #[test]
 fn what_cannot_be_says_so() {
     let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());

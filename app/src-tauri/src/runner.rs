@@ -190,8 +190,9 @@ fn taskbar<R: Runtime>(app: &AppHandle<R>, percent: Option<u64>) {
     }
 }
 
-/// Stop the run and wait until it has written down where it was, at most `patience`. The menu
-/// and the window can both ask for this: the first to come back closes the app.
+/// Stop the run and wait until it has written down where it was, at most `patience`. Photos that
+/// are being put back or moved to another rider all go first. The menu and the window can both
+/// ask for this: the first to come back closes the app.
 pub fn stop_and_wait(state: &AppState, patience: Duration) {
     let start = Instant::now();
     let going_on = || {
@@ -202,4 +203,5 @@ pub fn stop_and_wait(state: &AppState, patience: Duration) {
     while going_on() && start.elapsed() < patience {
         std::thread::sleep(Duration::from_millis(20));
     }
+    drop(lock(&state.race));
 }

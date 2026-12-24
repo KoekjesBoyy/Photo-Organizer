@@ -113,6 +113,14 @@ pub fn build_app<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
                     api.prevent_close();
                     asked.get_or_insert_with(Instant::now);
                     let _ = window.emit(EVENT_CLOSING, ());
+                } else if state.race.try_lock().is_err() {
+                    // Photos are on their way back or to another rider.
+                    api.prevent_close();
+                    let app = window.app_handle().clone();
+                    std::thread::spawn(move || {
+                        runner::stop_and_wait(&app.state::<AppState>(), Duration::ZERO);
+                        app.exit(0);
+                    });
                 }
             }
         })

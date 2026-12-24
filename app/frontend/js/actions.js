@@ -6,15 +6,18 @@ import { t, photos } from './i18n.js';
 import { store, on, go } from './store.js';
 import { confirm, dialog, meter, showDialog, toast, trouble } from './widgets.js';
 
+const isCopied = (r) => r.config.file_mode === 'copy';
+
 /** Put all photos of a race back, with a bar while it takes long. */
 async function undo(r) {
   const bar = meter(null);
-  const text = h('p', { class: 'muted' }, t('putBack.busy'));
-  const box = h('dialog', { class: 'waiting', oncancel: (e) => e.preventDefault() }, h('div', { class: 'dialog-body' }, h('h2', null, r.name), text, bar));
+  const title = t(isCopied(r) ? 'putBack.busy.copies' : 'putBack.busy');
+  const text = h('p', { class: 'muted' }, r.name);
+  const box = h('dialog', { class: 'waiting', oncancel: (e) => e.preventDefault() }, h('div', { class: 'dialog-body' }, h('h2', null, title), text, bar));
   showDialog(box);
   const off = on('undoing', ({ done, total }) => {
     bar.set(done / Math.max(total, 1));
-    fill(text, t('putBack.count', { done, total }));
+    fill(text, t('putBack.count', { name: r.name, done, total }));
   });
   try {
     return await ask('undo_run', { run_id: r.run_id });
@@ -27,7 +30,7 @@ async function undo(r) {
 
 /** Ask, and put all photos of a race back where they were. True when that happened. */
 export async function putBack(r) {
-  const copied = r.config.file_mode === 'copy';
+  const copied = isCopied(r);
   if (!(await confirm(t('putBack.title', { name: r.name }), t(copied ? 'putBack.copies' : 'putBack.text', { n: r.total }), t('putBack.yes')))) return false;
   try {
     const u = await undo(r);
