@@ -1,6 +1,8 @@
 // The other side of the app: commands, events and pictures. The only file that knows Tauri;
 // docs/ARCHITECTURE.md describes everything that can be asked for.
 
+import { isMac } from './dom.js';
+
 const tauri = window.__TAURI__;
 const pictures = tauri.core.convertFileSrc('', 'photo');
 
@@ -24,6 +26,9 @@ export function onDrop({ over, drop, leave }) {
     else over();
   });
 }
+
+/** What the menu bar of a Mac is made with; nothing on other computers. */
+export const menuParts = isMac ? tauri.menu : undefined;
 
 /** Address of a picture, e.g. `picture('thumb', runId, photoId)`. */
 export const picture = (...parts) => pictures + parts.join('/');

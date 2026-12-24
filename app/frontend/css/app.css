@@ -198,7 +198,7 @@ body.dropping .stage::after {
 .list-part { display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
 .list-count { display: flex; flex-direction: column; gap: calc(7 * var(--u)); }
 .list-count:empty, .list-saved:empty { display: none; }
-.plates.wrap { flex-wrap: wrap; align-items: center; max-height: calc(92 * var(--u)); overflow: auto; }
+.plates.wrap { flex-wrap: wrap; align-items: center; max-height: calc(94 * var(--u)); padding-bottom: calc(2 * var(--u)); overflow: auto; }
 .list-saved { display: flex; flex-wrap: wrap; gap: calc(4 * var(--u)) calc(18 * var(--u)); }
 
 .foot { grid-column: 1 / -1; display: flex; align-items: center; gap: calc(10 * var(--u)); min-height: calc(62 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)); background: var(--bar); border-top: 1px solid var(--line); }
@@ -228,6 +228,7 @@ body.dropping .stage::after {
 .tile-time { margin-left: auto; font-size: calc(11.5 * var(--u)); }
 .open-sign { display: flex; align-items: center; gap: calc(5 * var(--u)); min-width: 0; color: var(--text-3); }
 .open-sign .icon { width: calc(15 * var(--u)); color: var(--attention); }
+.tile:is(.picked, .current, .also) :is(.faint, .open-sign, .maybe) { color: var(--text); }
 
 .strip { flex: none; height: calc(104 * var(--u)); overflow: auto hidden; background: var(--panel); border-top: 1px solid var(--line); }
 .strip-sheet { position: relative; height: 100%; }
@@ -305,7 +306,6 @@ body.dropping .stage::after {
 .grid .tile-text > * { align-items: center; max-width: 100%; height: calc(27 * var(--u)); line-height: calc(27 * var(--u)); }
 .grid .tile:hover { background: var(--hover); }
 .grid .tile.picked { background: var(--selected); }
-.grid .tile.picked .faint { color: var(--text-2); }
 .grid .tile.picked.current { outline: 2px solid var(--focus); outline-offset: -2px; }
 .large-view { position: absolute; inset: 0; display: flex; flex-direction: column; }
 
@@ -400,3 +400,10 @@ label > .field { margin-top: calc(5 * var(--u)); }
 .coach .btn.quiet { border-color: transparent; }
 .coach .btn:hover { background: rgb(255 255 255 / .18); }
 .coach :focus-visible { outline-color: #fff; }
+
+/* High contrast on Windows takes every background away. These tell something with theirs. */
+@media (forced-colors: active) {
+  .side-link[aria-current="true"], .rail-item[aria-current="true"], .segments [aria-checked="true"], :is(.menubar button, .tool)[aria-expanded="true"],
+  .menu button:focus, .tile.picked, .plate:not(.maybe), .now .step-sign, .meter, .switch i, .coach, .tip, .toast,
+  input:is([type="checkbox"], [type="range"]) { forced-color-adjust: none; }
+}

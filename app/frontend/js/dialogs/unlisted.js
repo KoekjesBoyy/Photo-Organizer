@@ -2,7 +2,7 @@
 // list that is not complete. A person who sees the plates knows who took part.
 
 import { picture } from '../backend.js';
-import { h, button, plate } from '../dom.js';
+import { h, button, pictureInList, plate } from '../dom.js';
 import { t, photos } from '../i18n.js';
 import { showDialog } from '../widgets.js';
 
@@ -46,9 +46,8 @@ export function unlistedDialog(race) {
       all.indeterminate = chosen.size > 0 && !all.checked;
     };
     const row = ({ number, photos: found }, i) => h('li', null, h('label', null, boxes[i], plate(number),
-      h('span', { class: 'plate-pictures' }, clearest(found, number).map((p) => h('img', {
-        src: picture('plate', race.id, p.id, p.candidates.findIndex((c) => c.number === number)), alt: '', loading: 'lazy', onerror: (e) => e.currentTarget.remove(),
-      }))),
+      h('span', { class: 'plate-pictures' }, clearest(found, number).map((p) => pictureInList(
+        picture('plate', race.id, p.id, p.candidates.findIndex((c) => c.number === number)), (e) => e.currentTarget.remove()))),
       h('span', { class: 'n' }, photos(found.length))));
     const el = h('dialog', { class: 'unlisted', 'aria-label': t('unlisted.title') },
       h('div', { class: 'dialog-body' }, h('h2', null, t('unlisted.title')), h('p', { class: 'muted' }, t('unlisted.text')),

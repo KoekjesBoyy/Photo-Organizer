@@ -35,6 +35,7 @@ export default {
   'menu.view': 'View',
   'menu.race': 'Race',
   'menu.help': 'Help',
+  'menu.window': 'Window',
   'menu.add': 'Also file under {number}',
   'do.new': 'New race…',
   'do.open': 'Open a sorted folder…',
@@ -65,6 +66,16 @@ export default {
   'do.manual': 'How it works',
   'do.shortcuts': 'Keyboard shortcuts',
   'do.about': 'About MX Sorter',
+  'mac.Hide': 'Hide MX Sorter',
+  'mac.HideOthers': 'Hide others',
+  'mac.ShowAll': 'Show all',
+  'mac.CloseWindow': 'Close window',
+  'mac.Cut': 'Cut',
+  'mac.Copy': 'Copy',
+  'mac.Paste': 'Paste',
+  'mac.Fullscreen': 'Full screen',
+  'mac.Minimize': 'Minimise',
+  'mac.Maximize': 'Zoom',
 
   // at the top
   'steps.all': 'Steps',
@@ -367,6 +378,7 @@ export default {
   'closing.text': 'If you stop now, what has been read is kept. Next time you continue where you left off.',
   'closing.stop': 'Stop and close',
   'closing.stay': 'Keep sorting',
+  'closing.wait': 'The last photos are being finished. Then MX Sorter closes by itself.',
 
   // settings
   'settings.look': 'Appearance',

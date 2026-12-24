@@ -116,7 +116,7 @@ impl AppState {
             sample: Mutex::new(Vec::new()),
             live: Shelf::new(4),
             views: Shelf::new(12),
-            plates: Shelf::new(60),
+            plates: Shelf::new(400),
             studio: Studio::new(3),
             closing: Mutex::new(None),
             drawn: AtomicBool::new(false),

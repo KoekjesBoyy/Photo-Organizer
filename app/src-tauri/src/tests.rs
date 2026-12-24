@@ -15,7 +15,7 @@ use tauri::{App, Listener, Manager, WebviewWindow, WebviewWindowBuilder};
 
 use crate::commands::EVENT_UNDO;
 use crate::pictures;
-use crate::runner::{EVENT_ERROR, EVENT_FINISHED, EVENT_PROGRESS};
+use crate::runner::{self, EVENT_ERROR, EVENT_FINISHED, EVENT_PROGRESS};
 use crate::state::AppState;
 
 /// The tests set environment variables, so they run one at a time.
@@ -287,6 +287,32 @@ fn a_stopped_race_goes_on() {
     assert_eq!((&race["run_id"], &race["state"], &race["sorted"]), (&run_id, &json!("done"), &json!(3)));
     assert!(reports.iter().any(|p| p["reused"].as_u64().unwrap() > 0));
     assert_eq!(desk.no("resume_run", json!({ "run_id": run_id })), "failed", "finished");
+}
+
+/// The menu and the window can both ask to close. Whoever comes back first closes the app, so
+/// by then the run has to be written down.
+#[test]
+fn closing_waits_for_the_run() {
+    let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let tmp = tempfile::tempdir().unwrap();
+    let source = tmp.path().join("Axel");
+    photos(&source);
+    let desk = Desk::new(&tmp.path().join("app"));
+    let mut slow = config(&source);
+    slow["threads"] = json!(1);
+    let run_id = desk.ok("start_run", json!({ "config": slow }))["run_id"].clone();
+    while desk.ok("get_run_status", json!({}))["done"].as_u64().unwrap_or(0) < 1 {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let state: &AppState = &desk.app.state::<AppState>();
+    std::thread::scope(|s| {
+        for _ in 0..2 {
+            s.spawn(|| {
+                runner::stop_and_wait(state, Duration::from_secs(60));
+                assert!(state.race_info(run_id.as_str().unwrap()).unwrap().done > 0, "closed too soon");
+            });
+        }
+    });
 }
 
 #[test]

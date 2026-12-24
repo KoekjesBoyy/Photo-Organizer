@@ -4,17 +4,9 @@ import { h, fill, tool } from './dom.js';
 import { icon, logo } from './icons.js';
 import { t, num } from './i18n.js';
 import { store, on, go } from './store.js';
-import { KEYS, canRun, isOn, run } from './commands.js';
+import { KEYS, MENUS, CHECKED, canRun, isOn, run } from './commands.js';
 import { closeMenu, openMenu, meter } from './widgets.js';
 
-const MENUS = {
-  file: ['new', 'open', 'folder', null, 'home', 'settings', null, 'quit'],
-  edit: ['undo', 'redo', null, 'number', 'noNumber', null, 'selectAll', 'selectNone', null, 'reveal'],
-  view: ['grid', 'large', 'check', null, 'bigger', 'smaller', null, 'marks', 'panels'],
-  race: ['check', 'unlisted', 'folder', null, 'again', 'putBack', 'forget'],
-  help: ['help', 'manual', 'shortcuts', null, 'about'],
-};
-const CHECKED = ['grid', 'large', 'check', 'marks', 'panels'];
 const STEPS = ['choose', 'sort', 'check', 'done'];
 
 let steps, busy, busyText, busyMeter;
@@ -52,12 +44,11 @@ export function shell() {
   busyText = h('span');
   busyMeter = meter();
   busy = h('button', { type: 'button', class: 'busy-run', hidden: true, 'data-tip': t('busy.tip'), onclick: () => go('sorting') }, busyText, busyMeter);
-  bar.append(
+  return fill(bar,
     h('button', { type: 'button', class: 'home-button', 'aria-label': t('do.home'), 'data-tip': t('do.home'), onclick: () => run('home') }, logo()),
-    menus, steps, h('div', { class: 'top-right' }, busy,
+    !store.macBar && menus, steps, h('div', { class: 'top-right' }, busy,
       tool('help', t('do.help'), () => run('help'), { keys: KEYS.help }),
       tool('settings', t('do.settings'), () => run('settings'), { keys: KEYS.settings })));
-  return bar;
 }
 
 /** Where in the work this screen is: 1 choose … 4 done; 0 = nowhere. */

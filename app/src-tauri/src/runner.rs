@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use mxsort_core::manifest::{new_run_id, now_rfc3339};
 use mxsort_core::recognize::models_ok;
@@ -23,6 +23,8 @@ pub const EVENT_ERROR: &str = "run://error";
 
 /// Photos that have to be read before the speed of the computer is remembered.
 const ENOUGH_TO_TELL: usize = 40;
+/// How far a race is, is written down after every so many photos that have been read.
+const WRITE_EVERY: usize = 50;
 
 /// Payload of `run://error`.
 #[derive(Debug, Clone, Serialize)]
@@ -117,17 +119,18 @@ impl<R: Runtime> Watcher for Relay<'_, R> {
     fn progress(&self, p: &Progress) {
         let state = self.app.state::<AppState>();
         let before = lock(&state.progress).replace(p.clone());
-        if before.as_ref().map(|b| b.phase) != Some(p.phase) {
-            log::info!("run {}: {:?}, {} photos", self.run_id, p.phase, p.total);
+        let part = |p: &Progress| (p.phase, if p.phase == Phase::Recognizing { p.done / WRITE_EVERY } else { 0 });
+        if before.as_ref().map(part) != Some(part(p)) && matches!(p.phase, Phase::Recognizing | Phase::Moving) {
             // What the start screen shows after a power cut.
             lock(&state.races).change(self.run_id, |r| {
-                if matches!(p.phase, Phase::Recognizing | Phase::Moving) {
-                    r.total = p.total;
-                }
+                (r.done, r.total) = (p.done, p.total);
                 if p.phase == Phase::Moving {
                     r.state = RaceState::Moving;
                 }
             });
+        }
+        if before.as_ref().map(|b| b.phase) != Some(p.phase) {
+            log::info!("run {}: {:?}, {} photos", self.run_id, p.phase, p.total);
             if let Some(b) = before.filter(|b| b.phase == Phase::Recognizing && b.per_sec > 0.0 && b.done - b.reused >= ENOUGH_TO_TELL) {
                 lock(&state.races).set_secs_per_photo(1.0 / b.per_sec);
             }
@@ -187,12 +190,16 @@ fn taskbar<R: Runtime>(app: &AppHandle<R>, percent: Option<u64>) {
     }
 }
 
-/// Stop the run and wait until it has written down where it was, at most `patience`.
+/// Stop the run and wait until it has written down where it was, at most `patience`. The menu
+/// and the window can both ask for this: the first to come back closes the app.
 pub fn stop_and_wait(state: &AppState, patience: Duration) {
-    let Some(run) = lock(&state.active).take() else { return };
-    run.cancel.store(true, Ordering::SeqCst);
-    let start = std::time::Instant::now();
-    while !run.join.is_finished() && start.elapsed() < patience {
+    let start = Instant::now();
+    let going_on = || {
+        let active = lock(&state.active);
+        let run = active.as_ref().filter(|a| !a.join.is_finished());
+        run.inspect(|a| a.cancel.store(true, Ordering::SeqCst)).is_some()
+    };
+    while going_on() && start.elapsed() < patience {
         std::thread::sleep(Duration::from_millis(20));
     }
 }

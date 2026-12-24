@@ -28,7 +28,7 @@
 
   --text: #ececec;
   --text-2: #bdbdbd;
-  --text-3: #979797;
+  --text-3: #a0a0a0;
 
   --accent: #1473e6;
   --accent-hover: #2b84f0;
@@ -39,7 +39,7 @@
   --attention-back: #3d2f1c;
   --good: #45b98f;
   --good-back: #1d3730;
-  --bad: #f2646c;
+  --bad: #f4757c;
   --bad-back: #44242a;
   --danger: #d7373f;
   --danger-hover: #e34850;
@@ -69,7 +69,7 @@
 
   --text: #1c1c1c;
   --text-2: #474747;
-  --text-3: #6a6a6a;
+  --text-3: #5c5c5c;
 
   --link: #0a5fc4;
   --focus: #1473e6;
@@ -211,7 +211,17 @@ textarea.field { height: auto; padding-block: calc(7 * var(--u)); resize: none; 
 .switch[aria-checked="true"] i::after { transform: translateX(calc(14 * var(--u))); }
 .switch small { display: block; color: var(--text-3); font-size: calc(12.5 * var(--u)); margin-top: 1px; }
 
-input[type="checkbox"] { flex: none; width: calc(17 * var(--u)); height: calc(17 * var(--u)); margin: 0; accent-color: var(--accent); }
+/* Drawn here: a Mac takes the colour out of its own boxes when the window is not in front. */
+input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; flex: none; display: grid; place-content: center;
+  width: calc(17 * var(--u)); height: calc(17 * var(--u)); margin: 0;
+  border: 1px solid var(--edge-strong); border-radius: 3px; background: var(--field);
+}
+label:hover > input[type="checkbox"] { border-color: var(--text-2); }
+input[type="checkbox"]:is(:checked, :indeterminate) { border-color: var(--accent); background: var(--accent); }
+input[type="checkbox"]:is(:checked, :indeterminate)::before { content: ""; width: calc(11 * var(--u)); height: calc(11 * var(--u)); background: var(--accent-text); }
+input[type="checkbox"]:checked::before { clip-path: polygon(3% 53%, 16% 40%, 37% 61%, 84% 14%, 97% 27%, 37% 87%); }
+input[type="checkbox"]:indeterminate::before { clip-path: inset(41% 6%); }
 input[type="range"] { -webkit-appearance: none; appearance: none; width: calc(120 * var(--u)); height: calc(20 * var(--u)); background: none; }
 input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--edge-strong); }
 input[type="range"]::-webkit-slider-thumb {
@@ -268,12 +278,16 @@ dialog {
   background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: calc(8 * var(--u)); box-shadow: var(--shade);
 }
 dialog[open] { display: flex; flex-direction: column; }
+dialog:focus-visible { outline: none; }
 dialog::backdrop { background: rgb(0 0 0 / .5); }
 .dialog-body { padding: calc(24 * var(--u)) calc(28 * var(--u)) calc(8 * var(--u)); overflow: auto; }
 .dialog-body h2 { font-size: calc(19 * var(--u)); margin-bottom: calc(10 * var(--u)); }
 .dialog-body p + p { margin-top: calc(10 * var(--u)); }
 .dialog-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: calc(10 * var(--u)); padding: calc(18 * var(--u)) calc(28 * var(--u)) calc(22 * var(--u)); }
 .dialog-foot .aside { margin-right: auto; }
+.dialog-foot:empty { padding-top: 0; }
+.dialog-body .wait { display: flex; align-items: center; gap: calc(16 * var(--u)); padding-top: calc(4 * var(--u)); }
+.dialog-body .spinner { flex: none; }
 
 .toasts { position: fixed; z-index: 55; left: 50%; bottom: calc(44 * var(--u)); transform: translateX(-50%); display: flex; flex-direction: column; gap: calc(8 * var(--u)); align-items: center; pointer-events: none; }
 .toast {

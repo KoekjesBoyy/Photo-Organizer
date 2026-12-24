@@ -71,6 +71,9 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libgtk-3-dev
       - name: Core, command line and app tests
         run: cargo test --profile ci --no-fail-fast -p mxsort-core -p mxsort-cli -p mx-sorter
+      - name: Start lists as people write them
+        if: success() || failure()
+        run: node app/tests/numbers.test.mjs
       - name: Read the test photos (and see how long that takes here)
         if: success() || failure()
         shell: bash

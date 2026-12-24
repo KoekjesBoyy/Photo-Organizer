@@ -1,7 +1,7 @@
 // A new race: which photos, where to, and how. Then: start.
 
 import { ask, picture } from '../backend.js';
-import { h, fill, button, plate, place, folderName } from '../dom.js';
+import { h, fill, button, pictureInList, plate, place, folderName } from '../dom.js';
 import { icon } from '../icons.js';
 import { t, num, bytes, duration, period, photos } from '../i18n.js';
 import { store, go } from '../store.js';
@@ -89,7 +89,7 @@ export function newRace(root, { path, config, choosing } = {}) {
     fill(sheet, notes,
       h('p', { class: 'sheet-note faint' }, folder.photo_count > folder.samples.length ? t('new.sample', { n: folder.samples.length, total: folder.photo_count }) : t('new.all', { n: folder.photo_count }),
         folder.unsupported_count > 0 && ` ${t('new.unsupported', { n: folder.unsupported_count })}`),
-      h('div', { class: 'sheet-grid' }, folder.samples.map((name, i) => h('figure', null, h('div', null, h('img', { src: `${picture('sample', i)}?${version}`, loading: 'lazy', alt: '', onerror: (e) => e.currentTarget.replaceWith(icon('photo')) })), h('figcaption', { class: 'cut' }, name)))));
+      h('div', { class: 'sheet-grid' }, folder.samples.map((name, i) => h('figure', null, h('div', null, pictureInList(`${picture('sample', i)}?${version}`, (e) => e.currentTarget.replaceWith(icon('photo')))), h('figcaption', { class: 'cut' }, name)))));
   }
 
   async function choose() {

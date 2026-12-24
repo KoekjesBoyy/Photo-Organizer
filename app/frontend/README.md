@@ -21,7 +21,8 @@ settings are kept apart from those of the installed app.
   happens. The bar at the top shows the four steps and where you are. Technical words stay in the
   settings.
 - **Like a photo program.** Dark by default, photos as large as possible, panels at the sides,
-  menus with the shortcuts next to them, everything also from the keyboard.
+  menus with the shortcuts next to them, everything also from the keyboard. On a Mac the menus
+  are at the top of the screen (`js/macbar.js`), elsewhere in the window.
 - **A race number looks like a number plate**, everywhere: white, narrow bold digits. Filled in is
   certain, dashed is a suggestion.
 - **Every size is in `--u`** (`css/base.css`): one pixel, times the text size from the settings. So
@@ -29,8 +30,11 @@ settings are kept apart from those of the installed app.
 - **Every colour is a token**, with a dark and a light value at the top of `css/base.css`.
 - **It has to fit in 880 × 560** with the largest text: that is the smallest window.
 - **Grids and strips only make what is on the screen** (`grid.js`, `strip.js`), so 8000 photos
-  scroll as easily as 80.
+  scroll as easily as 80. A picture in any other list is a `pictureInList` (`dom.js`), which waits
+  until it can be seen: each one may cost opening a whole photo.
 - **Every text is in `i18n/nl.js` and `i18n/en.js`**, with the same keys. Dutch is written for
   "u". A key with `.one` is the text for exactly one.
+- **A start list may look like anything.** `numbers.js` reads it; the ways people write them are in
+  `../tests/numbers.test.mjs`, so a new one starts there.
 - **What Rust can do is only used through `backend.js`.** The commands and data types are in
   [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md).

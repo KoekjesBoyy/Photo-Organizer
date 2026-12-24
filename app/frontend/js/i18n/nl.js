@@ -34,6 +34,7 @@ export default {
   'menu.view': 'Beeld',
   'menu.race': 'Race',
   'menu.help': 'Help',
+  'menu.window': 'Venster',
   'menu.add': 'Ook bij {number} zetten',
   'do.new': 'Nieuwe race…',
   'do.open': 'Gesorteerde map openen…',
@@ -64,6 +65,16 @@ export default {
   'do.manual': 'Uitleg',
   'do.shortcuts': 'Sneltoetsen',
   'do.about': 'Over MX Sorter',
+  'mac.Hide': 'Verberg MX Sorter',
+  'mac.HideOthers': 'Verberg andere',
+  'mac.ShowAll': 'Toon alles',
+  'mac.CloseWindow': 'Sluit venster',
+  'mac.Cut': 'Knip',
+  'mac.Copy': 'Kopieer',
+  'mac.Paste': 'Plak',
+  'mac.Fullscreen': 'Volledig scherm',
+  'mac.Minimize': 'Minimaliseer',
+  'mac.Maximize': 'Zoom',
 
   // bovenaan
   'steps.all': 'Stappen',
@@ -366,6 +377,7 @@ export default {
   'closing.text': 'Als u nu stopt, blijft bewaard wat al gelezen is. De volgende keer gaat u verder waar u was.',
   'closing.stop': 'Stoppen en sluiten',
   'closing.stay': 'Verder sorteren',
+  'closing.wait': 'De laatste foto’s worden nog afgemaakt. Daarna sluit MX Sorter vanzelf.',
 
   // instellingen
   'settings.look': 'Weergave',

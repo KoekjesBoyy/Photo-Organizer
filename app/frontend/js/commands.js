@@ -1,7 +1,7 @@
 // Everything the menus and the shortcuts can do. The app gives the commands that always work;
 // each screen adds its own while it is shown.
 
-import { isTyping, pressed } from './dom.js';
+import { isMac, isTyping, pressed } from './dom.js';
 
 export const KEYS = {
   new: 'Mod+N',
@@ -10,7 +10,7 @@ export const KEYS = {
   settings: 'Mod+,',
   quit: 'Mod+Q',
   undo: 'Mod+Z',
-  redo: 'Mod+Y',
+  redo: isMac ? 'Mod+Shift+Z' : 'Mod+Y',
   selectAll: 'Mod+A',
   selectNone: 'Mod+D',
   number: 'Enter',
@@ -24,7 +24,18 @@ export const KEYS = {
   panels: 'Tab',
   help: 'F1',
 };
-const ALSO = { 'Mod+Shift+Z': 'redo', '=': 'bigger' };
+const ALSO = { 'Mod+Shift+Z': 'redo', 'Mod+Y': 'redo', '=': 'bigger' };
+
+/** The menus; `null` is a line. */
+export const MENUS = {
+  file: ['new', 'open', 'folder', null, 'home', 'settings', null, 'quit'],
+  edit: ['undo', 'redo', null, 'number', 'noNumber', null, 'selectAll', 'selectNone', null, 'reveal'],
+  view: ['grid', 'large', 'check', null, 'bigger', 'smaller', null, 'marks', 'panels'],
+  race: ['check', 'unlisted', 'folder', null, 'again', 'putBack', 'forget'],
+  help: ['help', 'manual', 'shortcuts', null, 'about'],
+};
+/** These have a tick when they are on. */
+export const CHECKED = ['grid', 'large', 'check', 'marks', 'panels'];
 
 let always = {};
 let here = {};

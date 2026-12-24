@@ -28,6 +28,23 @@ export function fill(el, ...children) {
   return el;
 }
 
+/**
+ * A picture in a list, that is only asked for when it can be seen. The app begins with the one it
+ * was asked for last, so the top one goes last.
+ */
+export function pictureInList(src, onerror) {
+  const img = h('img', { data: { src }, alt: '', onerror });
+  inSight.observe(img);
+  return img;
+}
+const inSight = new IntersectionObserver((pictures) => {
+  for (const { target, isIntersecting } of pictures.reverse()) {
+    if (!isIntersecting) continue;
+    inSight.unobserve(target);
+    target.src = target.dataset.src;
+  }
+});
+
 /** The shortcut in the way of this computer: `Mod+Shift+N` is ⇧⌘N or Ctrl+Shift+N. */
 export const isMac = /Mac/.test(window.navigator.platform);
 export function keyText(keys) {

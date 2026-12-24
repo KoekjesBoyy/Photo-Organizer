@@ -7,6 +7,7 @@ import { applySettings, nameFolders } from './prefs.js';
 import { store, setNavigator, go, emit, on } from './store.js';
 import { provide, provideAlways } from './commands.js';
 import { shell } from './shell.js';
+import { makeMacBar } from './macbar.js';
 import { closeMenu, dialog, toast, trouble } from './widgets.js';
 import { openFolder } from './actions.js';
 import { endTour } from './coach.js';
@@ -40,15 +41,35 @@ function draw() {
   go(shown.name, typeof shown.params === 'function' ? shown.params() : shown.params);
 }
 
-async function quit() {
-  if (store.progress && !(await askToStop())) return;
+let closing = false;
+
+/** Close the app: while photos are being sorted after a question, and when the last ones are done. */
+async function quit(busy = !!store.progress) {
+  if (closing) return;
+  closing = true;
+  if (busy && !(await askToStop())) {
+    closing = false;
+    return ask('keep_open');
+  }
+  if (busy) setTimeout(finishing, 500);
   ask('quit').catch(trouble);
 }
 
-const askToStop = () => dialog({
-  title: t('closing.title'), body: h('p', { class: 'muted' }, t('closing.text')),
-  buttons: [[true, t('closing.stop')], [false, t('closing.stay'), 'primary']],
+const finishing = () => dialog({
+  title: t('sorting.stopping'), body: h('div', { class: 'wait' }, h('div', { class: 'spinner' }), h('p', { class: 'muted' }, t('closing.wait'))), buttons: [],
 });
+
+/** The question goes away when everything is sorted in the meantime. */
+async function askToStop() {
+  let off;
+  const stop = await dialog({
+    title: t('closing.title'), body: h('p', { class: 'muted' }, t('closing.text')),
+    buttons: [[true, t('closing.stop')], [false, t('closing.stay'), 'primary']],
+    setup: (el) => (off = on('progress', (p) => p || el.close())),
+  });
+  off();
+  return stop;
+}
 
 provideAlways({
   new: () => go('new', {}),
@@ -97,10 +118,7 @@ async function start() {
       trouble(e, t('error.run'));
     }),
     listen('undo://progress', (p) => emit('undoing', p)),
-    listen('app://closing', async () => {
-      if (await askToStop()) ask('quit').catch(trouble);
-      else ask('keep_open');
-    }),
+    listen('app://closing', () => quit(true)),
     onDrop({
       over: () => {
         if (!['home', 'new'].includes(store.screen)) return;
@@ -114,11 +132,12 @@ async function start() {
       },
     }),
   ]);
-  on('language', draw);
+  on('language', () => makeMacBar().then(draw));
 
   [store.progress, store.races] = await Promise.all([ask('get_run_status'), ask('list_races').catch(() => [])]);
   if (!store.races.length) await nameFolders().catch(() => {});
   shown.name = store.progress ? 'sorting' : 'home';
+  await makeMacBar();
   draw();
   if (!store.info.models_ok) trouble({ code: 'no_models', message: store.info.models_dir });
   ask('ready');

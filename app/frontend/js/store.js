@@ -6,6 +6,7 @@ export const store = {
   races: [], // the list on the start screen
   progress: null, // last report of the run that is busy
   screen: '', // name of the screen
+  macBar: false, // the menus are at the top of the screen of a Mac
 };
 
 const listeners = new Map();

@@ -71,10 +71,10 @@ fn find(state: &AppState, address: &str) -> anyhow::Result<Option<Arc<Vec<u8>>>>
                 },
             }
         }
-        ["view", run, id] | ["plate", run, id, _] => match on_the_shelf(state, address) {
+        [what @ ("view" | "plate"), run, id, ..] => match on_the_shelf(state, address) {
             Some(jpeg) => Some(jpeg),
             None => {
-                look_closely(state, run, id)?;
+                look_closely(state, run, id, what == "view")?;
                 on_the_shelf(state, address)
             }
         },
@@ -90,14 +90,17 @@ fn on_the_shelf(state: &AppState, address: &str) -> Option<Arc<Vec<u8>>> {
     state.views.get(address).or_else(|| state.plates.get(address))
 }
 
-/// Open a photo and make everything that needs all of it at once: that takes the most time.
-fn look_closely(state: &AppState, run: &str, id: &str) -> anyhow::Result<()> {
+/// Open a photo and cut out all its numbers at once, because opening takes the most time. The
+/// large picture takes as long again, so only when it was asked for.
+fn look_closely(state: &AppState, run: &str, id: &str, large: bool) -> anyhow::Result<()> {
     let Ok((Some(photo), Some(file))) = state.with_race(run, |r| Ok((r.photo(id), r.file(id)))) else { return Ok(()) };
     let picture = ocr::load_photo(&file)?;
     for (n, area) in photo.candidates.iter().enumerate().filter_map(|(n, c)| Some((n, c.area?))) {
         state.plates.put(&format!("plate/{run}/{id}/{n}"), thumbs::detail(&picture, area, PLATE_SHAPE, PLATE_WIDTH)?);
     }
-    state.views.put(&format!("view/{run}/{id}"), thumbs::small_jpeg(&picture, VIEW_SIDE, 85)?);
+    if large {
+        state.views.put(&format!("view/{run}/{id}"), thumbs::small_jpeg(&picture, VIEW_SIDE, 85)?);
+    }
     Ok(())
 }
 
