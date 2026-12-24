@@ -120,10 +120,11 @@ impl<R: Runtime> Watcher for Relay<'_, R> {
         let state = self.app.state::<AppState>();
         let before = lock(&state.progress).replace(p.clone());
         let part = |p: &Progress| (p.phase, if p.phase == Phase::Recognizing { p.done / WRITE_EVERY } else { 0 });
-        if before.as_ref().map(part) != Some(part(p)) && matches!(p.phase, Phase::Recognizing | Phase::Moving) {
-            // What the start screen shows after a power cut.
+        if before.as_ref().map(part) != Some(part(p)) && matches!(p.phase, Phase::Recognizing | Phase::Grouping | Phase::Moving) {
+            // What the start screen shows after a power cut. All photos have been read when it is
+            // time to decide.
             lock(&state.races).change(self.run_id, |r| {
-                (r.done, r.total) = (p.done, p.total);
+                (r.done, r.total) = (if p.phase == Phase::Grouping { p.total } else { p.done }, p.total);
                 if p.phase == Phase::Moving {
                     r.state = RaceState::Moving;
                 }
@@ -169,7 +170,7 @@ fn finish<R: Runtime>(app: &AppHandle<R>, run_id: &str, result: anyhow::Result<R
         }
         Err(e) => {
             log::error!("run {run_id} failed: {e:#}");
-            lock(&state.races).change(run_id, |race| race.done = read);
+            lock(&state.races).change(run_id, |race| race.done = race.done.max(read));
             free();
             let _ = app.emit(EVENT_ERROR, RunError { run_id: run_id.to_string(), failure: e.into() });
         }

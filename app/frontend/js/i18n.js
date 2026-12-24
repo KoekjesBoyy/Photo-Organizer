@@ -66,7 +66,7 @@ export function duration(secs) {
 
 /** What went wrong, for a person. */
 export function failure(e) {
-  if (e.code === 'no_room' && e.room) return t('error.no_room', { need: bytes(e.room[0]), free: bytes(e.room[1]) });
+  if (e.room) return t('error.' + e.code, { need: bytes(e.room[0]), free: bytes(e.room[1]) });
   const known = texts['error.' + e.code];
   return known && e.code !== 'failed' ? t('error.' + e.code) : t('error.failed', { message: e.message ?? String(e) });
 }

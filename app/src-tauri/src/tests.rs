@@ -289,6 +289,36 @@ fn a_stopped_race_goes_on() {
     assert_eq!(desk.no("resume_run", json!({ "run_id": run_id })), "failed", "finished");
 }
 
+/// A night of reading is not lost when the photos do not fit in the folders after all.
+#[test]
+fn what_was_read_stays_when_the_end_goes_wrong() {
+    let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let tmp = tempfile::tempdir().unwrap();
+    let source = tmp.path().join("Axel");
+    let files = photos(&source);
+    let in_the_way = source.join("Gesorteerd");
+    std::fs::write(&in_the_way, "a file with the name of the folder").unwrap();
+    let desk = Desk::new(&tmp.path().join("app"));
+    let run_id = desk.ok("start_run", json!({ "config": config(&source) }))["run_id"].clone();
+    let e = loop {
+        match desk.events.recv_timeout(Duration::from_secs(120)).expect("the run does not end") {
+            (EVENT_ERROR, e) => break e,
+            (EVENT_FINISHED, race) => panic!("{race}"),
+            _ => {}
+        }
+    };
+    assert_eq!((&e["code"], &e["run_id"]), (&json!("failed"), &run_id), "{e}");
+    let race = &desk.ok("list_races", json!({}))[0];
+    assert_eq!((&race["state"], &race["done"], &race["total"]), (&json!("reading"), &json!(4), &json!(4)), "{race}");
+    assert!(files.iter().all(|(path, bytes)| &std::fs::read(path).unwrap() == bytes), "nothing has moved");
+
+    std::fs::remove_file(&in_the_way).unwrap();
+    desk.ok("resume_run", json!({ "run_id": run_id }));
+    let (race, reports) = desk.end_of_run();
+    assert_eq!((&race["state"], &race["sorted"]), (&json!("done"), &json!(3)), "{race}");
+    assert!(reports.iter().any(|p| p["phase"] == "recognizing" && p["reused"] == 4), "read again");
+}
+
 /// The menu and the window can both ask to close. Whoever comes back first closes the app, so
 /// by then the run has to be written down.
 #[test]
@@ -358,7 +388,7 @@ fn what_cannot_be_says_so() {
 }
 
 /// Every text exists in both languages with the same values to fill in, and so does every
-/// text that a screen asks for.
+/// text that a screen asks for, and one for everything that can go wrong.
 #[test]
 fn the_texts_are_complete() {
     let js = Path::new(env!("CARGO_MANIFEST_DIR")).join("../frontend/js");
@@ -388,6 +418,12 @@ fn the_texts_are_complete() {
                     assert!(nl.contains_key(key), "{}: no text {key}", path.display());
                 }
             }
+        }
+    }
+    for file in std::fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("src")).unwrap() {
+        let code = std::fs::read_to_string(file.unwrap().path()).unwrap();
+        for failure in code.split("Failure::new(\"").skip(1).filter_map(|f| f.split('"').next()).chain(["no_room", "no_room_riders"]) {
+            assert!(nl.contains_key(&format!("error.{failure}")), "no text for {failure}");
         }
     }
 }

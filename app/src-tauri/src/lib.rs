@@ -42,12 +42,13 @@ const CLOSE_FOR_SURE: Duration = Duration::from_secs(2);
 /// Why something did not work.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Failure {
-    /// The screens have a text for each: `busy`, `no_folder`, `no_room`, `no_models`, `no_race`,
-    /// `not_found`, `changed`, `undone`, `bad_name`, and `failed` for everything else.
+    /// The screens have a text for each: `busy`, `no_folder`, `no_room`, `no_room_riders`,
+    /// `no_models`, `no_race`, `not_found`, `changed`, `undone`, `bad_name`, and `failed` for
+    /// everything else.
     pub code: &'static str,
     /// The details, in English.
     pub message: String,
-    /// `no_room`: bytes needed and free.
+    /// `no_room` and `no_room_riders`: bytes needed and free.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub room: Option<(u64, u64)>,
 }
@@ -61,7 +62,7 @@ impl Failure {
 impl From<anyhow::Error> for Failure {
     fn from(e: anyhow::Error) -> Self {
         match e.downcast_ref::<NoRoom>() {
-            Some(r) => Self { code: "no_room", message: r.to_string(), room: Some((r.need, r.free)) },
+            Some(r) => Self { code: if r.riders { "no_room_riders" } else { "no_room" }, message: r.to_string(), room: Some((r.need, r.free)) },
             None => Self::new("failed", format!("{e:#}")),
         }
     }

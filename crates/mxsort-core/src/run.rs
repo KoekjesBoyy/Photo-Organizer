@@ -41,7 +41,7 @@ const LONG_PAUSE: Duration = Duration::from_secs(60);
 const MANIFEST_SAVE_INTERVAL: Duration = Duration::from_secs(20);
 /// Attempts for the last save (another program may hold the file for a moment).
 const MANIFEST_SAVE_ATTEMPTS: u32 = 3;
-/// Disk space that has to stay free.
+/// Disk space that has to stay free: as much as the photos take, up to this.
 const SPARE_ROOM: u64 = 300_000_000;
 
 /// Everything a run needs besides the (saved) `RunConfig`.
@@ -75,6 +75,9 @@ impl<F: Fn(&Progress) + Sync> Watcher for F {
 pub struct NoRoom {
     pub need: u64,
     pub free: u64,
+    /// It is about the photos with several riders, which go to each of them. That is only known
+    /// when all photos have been read.
+    pub riders: bool,
 }
 
 impl std::fmt::Display for NoRoom {
@@ -86,9 +89,10 @@ impl std::fmt::Display for NoRoom {
 
 impl std::error::Error for NoRoom {}
 
-fn check_room(output: &Path, need: u64) -> Result<()> {
-    match system::free_space(output) {
-        Some(free) if need > 0 && need + SPARE_ROOM > free => Err(NoRoom { need, free }.into()),
+fn check_room(photos: u64, free: Option<u64>, riders: bool) -> Result<()> {
+    let need = photos + photos.min(SPARE_ROOM);
+    match free {
+        Some(free) if need > free => Err(NoRoom { need, free, riders }.into()),
         _ => Ok(()),
     }
 }
@@ -311,7 +315,8 @@ fn run_steps(config: &RunConfig, opts: &RunOptions, run_id: &str, cancel: &Atomi
     }
     let takes_room = config.file_mode == FileMode::Copy || !system::same_disk(&source, &output);
     if takes_room && !opts.dry_run {
-        check_room(&output, photos.iter().filter_map(|p| p.metadata().ok()).map(|m| m.len()).sum())?;
+        let size = photos.iter().filter_map(|p| p.metadata().ok()).map(|m| m.len()).sum();
+        check_room(size, system::free_space(&output), false)?;
     }
 
     // 2. Read them.
@@ -351,7 +356,7 @@ fn run_steps(config: &RunConfig, opts: &RunOptions, run_id: &str, cancel: &Atomi
 
     // 4. Write the decisions down, then do it.
     let (output_existed, record_existed) = (output.is_dir(), output.join(MXSORTER_DIR).is_dir());
-    let started = check_room(&output, room_needed(&plan, config, takes_room)).and_then(|()| {
+    let started = check_room(room_needed(&plan, config, takes_room), system::free_space(&output), true).and_then(|()| {
         std::fs::create_dir_all(&output).with_context(|| format!("creating {}", output.display()))?;
         let mut journal = Journal::create(&manifest).context("starting the run record")?;
         journal.plan(&plan)?;
@@ -681,10 +686,15 @@ mod tests {
 
     #[test]
     fn a_full_disk_is_noticed_before_anything_moves() {
-        let tmp = tempfile::tempdir().unwrap();
-        assert!(check_room(tmp.path(), 0).is_ok(), "moving on the same disk takes no room");
-        let e = check_room(tmp.path(), u64::MAX / 2).unwrap_err();
-        assert_eq!(e.downcast_ref::<NoRoom>().unwrap().need, u64::MAX / 2);
-        assert!(e.to_string().contains("GB is free"), "{e}");
+        const MB: u64 = 1_000_000;
+        let room = |photos: u64, free: u64| check_room(photos * MB, Some(free * MB), true).map_err(|e| e.downcast::<NoRoom>().unwrap());
+        assert_eq!(room(0, 0), Ok(()), "moving on the same disk takes no room");
+        assert_eq!(room(8, 20), Ok(()), "a few copies fit on a card that is nearly full");
+        assert_eq!(room(8, 12), Err(NoRoom { need: 16 * MB, free: 12 * MB, riders: true }));
+        assert_eq!(room(10_000, 10_400), Ok(()));
+        let e = room(10_000, 10_200).unwrap_err();
+        assert_eq!(e.need, 10_300 * MB, "what is needed is always more than what is free");
+        assert!(e.to_string().contains("10.3 GB and 10.2 GB is free"), "{e}");
+        assert!(check_room(u64::MAX / 2, None, false).is_ok(), "nobody knows how much is free");
     }
 }
