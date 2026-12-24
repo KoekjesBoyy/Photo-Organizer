@@ -1,92 +1,69 @@
-// Tiny i18n runtime: t(key, params), number/byte/duration formatting per language.
+// Texts, numbers, dates and times in the language of the user.
+
 import nl from './i18n/nl.js';
 import en from './i18n/en.js';
 
-const dicts = { nl, en };
-let lang = 'en';
-let numberFmt = new Intl.NumberFormat('en-GB');
+let texts = nl;
+let locale = 'nl-NL';
 
-/** Resolve a settings value ("auto" | "nl" | "en") to a concrete language. */
-export function resolveLang(setting) {
-  if (setting === 'nl' || setting === 'en') return setting;
-  return String(navigator.language || 'en').toLowerCase().startsWith('nl') ? 'nl' : 'en';
+export function setLanguage(choice) {
+  const dutch = choice === 'nl' || (choice === 'auto' && navigator.languages.some((l) => l.toLowerCase().startsWith('nl')));
+  texts = dutch ? nl : en;
+  locale = dutch ? 'nl-NL' : 'en-GB';
+  document.documentElement.lang = dutch ? 'nl' : 'en';
 }
 
-export function setLang(l) {
-  lang = dicts[l] ? l : 'en';
-  numberFmt = new Intl.NumberFormat(locale());
-  document.documentElement.lang = lang;
-}
-
-export function getLang() { return lang; }
-export function locale() { return lang === 'nl' ? 'nl-NL' : 'en-GB'; }
-
-/**
- * Translate a key. `params.n` (a number) selects the *_one / *_other variant and is
- * formatted with thousands separators; other params are inserted verbatim.
- */
-export function t(key, params) {
-  const d = dicts[lang] || dicts.en;
-  let str;
-  // plural: `n` (number) or `_n` (count when `n` itself is a DOM node, see tFrag)
-  const count = params ? (typeof params.n === 'number' ? params.n : typeof params._n === 'number' ? params._n : null) : null;
-  if (count != null && (key + '_one') in d) {
-    str = d[count === 1 ? key + '_one' : key + '_other'];
-  } else {
-    str = d[key];
+/** Text `key` with `{name}` filled in. With a number `n` there may be a `key.one` for 1. */
+export function t(key, values = {}) {
+  let text = values.n === 1 ? texts[key + '.one'] ?? texts[key] : texts[key];
+  if (text === undefined) {
+    console.error('no text for ' + key);
+    return key;
   }
-  if (str == null) str = dicts.en[key] ?? (dicts.en[key + '_other'] ?? key);
-  if (params) {
-    str = str.replace(/\{(\w+)\}/g, (m, k) => {
-      const v = params[k];
-      if (v == null) return m;
-      return typeof v === 'number' ? fmtNumber(v) : String(v);
-    });
-  }
-  return str;
+  for (const [name, v] of Object.entries(values)) text = text.replaceAll(`{${name}}`, typeof v === 'number' ? num(v) : v);
+  return text;
 }
 
-export function fmtNumber(n) { return numberFmt.format(n); }
+/** A text that is a list: `[[heading, paragraph, …], …]`. */
+export const list = (key) => texts[key] ?? [];
 
-export function fmtBytes(bytes) {
-  const one = new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 });
-  if (bytes >= 1e12) return one.format(bytes / 1e12) + ' TB';
-  if (bytes >= 1e9) return one.format(bytes / 1e9) + ' GB';
-  if (bytes >= 1e6) return new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(bytes / 1e6) + ' MB';
-  return new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(bytes / 1e3) + ' kB';
+export const num = (n) => new Intl.NumberFormat(locale).format(n);
+export const photos = (n) => t('photos', { n });
+
+export function bytes(n) {
+  const gb = n / 1e9;
+  const [v, unit, digits] = gb >= 1 ? [gb, 'GB', gb < 10 ? 1 : 0] : [n / 1e6, 'MB', 0];
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(Math.max(v, 1))} ${unit}`;
 }
 
-/** Plain-words duration: "12 minuten", "1 uur en 5 minuten", "40 seconden". */
-export function fmtDuration(secs) {
-  secs = Math.max(0, Math.round(secs));
-  if (secs < 60) return t('time.secs', { n: secs });
-  const mins = Math.round(secs / 60);
-  if (mins < 60) return t('time.mins', { n: mins });
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  if (m === 0) return t('time.hours', { n: h });
-  return t('time.hoursMins', { h: t('time.hours', { n: h }), m: t('time.mins', { n: m }) });
+/** Times of photos have no zone: they are what the clock of the camera said. */
+const date = (time) => (time instanceof Date ? time : new Date(time.replace(/([+-]\d\d:\d\d|Z)$/, '')));
+const format = (options) => (time) => new Intl.DateTimeFormat(locale, options).format(date(time));
+export const day = format({ day: 'numeric', month: 'long', year: 'numeric' });
+export const shortDay = format({ day: 'numeric', month: 'short', year: 'numeric' });
+export const clock = format({ hour: '2-digit', minute: '2-digit' });
+export const exactClock = format({ hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+/** "14 September 2026, 09:12 – 17:45" */
+export function period(first, last) {
+  if (!first) return '';
+  if (day(first) !== day(last)) return `${shortDay(first)} – ${shortDay(last)}`;
+  return first === last ? day(first) : `${day(first)}, ${clock(first)} – ${clock(last)}`;
 }
 
-/** ETA sentence for the progress screen. */
-export function fmtEta(secs) {
-  if (secs == null || !isFinite(secs)) return t('progress.etaUnknown');
-  if (secs < 45) return t('progress.etaSoon');
-  if (secs < 90) return t('progress.eta', { time: t('time.mins', { n: 1 }) });
-  return t('progress.eta', { time: fmtDuration(secs) });
+/** "about 5 minutes", and from an hour on in steps of five. */
+export function duration(secs) {
+  const minutes = Math.round(secs / 60);
+  if (minutes < 1) return t('time.moment');
+  if (minutes < 60) return t('time.about', { time: t('time.minutes', { n: minutes }) });
+  const m = Math.round(minutes / 5) * 5;
+  const hours = t('time.hours', { n: Math.floor(m / 60) });
+  return t('time.about', { time: m % 60 ? t('time.both', { hours, minutes: t('time.minutes', { n: m % 60 }) }) : hours });
 }
 
-export function fmtDateTime(iso) {
-  const d = iso ? new Date(iso) : null;
-  if (!d || isNaN(d)) return iso || '';
-  return new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(d);
+/** What went wrong, for a person. */
+export function failure(e) {
+  if (e.code === 'no_room' && e.room) return t('error.no_room', { need: bytes(e.room[0]), free: bytes(e.room[1]) });
+  const known = texts['error.' + e.code];
+  return known && e.code !== 'failed' ? t('error.' + e.code) : t('error.failed', { message: e.message ?? String(e) });
 }
-
-export function fmtTime(iso) {
-  const d = iso ? new Date(iso) : null;
-  if (!d || isNaN(d)) return iso || '';
-  return new Intl.DateTimeFormat(locale(), { timeStyle: 'medium' }).format(d);
-}
-
-export const photos = (n) => t('common.photos', { n });
-export const files = (n) => t('common.files', { n });

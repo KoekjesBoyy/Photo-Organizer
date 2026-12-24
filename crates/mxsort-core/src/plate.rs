@@ -70,6 +70,15 @@ impl StartList {
         self.members.binary_search_by(|m| m.as_str().cmp(number)).is_ok()
     }
 
+    /// How full the list is: which part of all numbers with as many digits as `number` is on
+    /// it. That is how often a badly read number is on the list by chance.
+    pub fn share(&self, number: &str) -> f32 {
+        let digits = |n: &str| n.bytes().filter(u8::is_ascii_digit).count().clamp(1, 3);
+        let all = [9.0, 90.0, 900.0][digits(number) - 1];
+        let listed = self.members.iter().filter(|m| digits(m) == digits(number)).count() as f32;
+        ((listed + 1.0) / (all + 2.0)).min(1.0)
+    }
+
     /// The one member that is a single edit (substitution, insertion or deletion) away
     /// from `number`; `None` when there is no such member or more than one. One digit in the
     /// place of another says nothing when there are no other digits.
@@ -422,6 +431,8 @@ mod tests {
         assert!(!is_single_edit("1", "123"));
         assert_eq!(l2.unique_neighbor("19"), Some("18"));
         assert_eq!(l2.unique_neighbor("4"), Some("42"));
+        let odd = StartList::parse(&(10..100).step_by(2).map(|n| n.to_string()).collect::<Vec<_>>().join(" "));
+        assert!((0.48..0.52).contains(&odd.share("37")) && odd.share("137") < 0.01, "half of the numbers with two digits, none with three");
         assert_eq!(StartList::parse("33 34 6").unique_neighbor("1"), None, "1 is not a badly read 6");
         let l3 = StartList::parse("18 19");
         assert_eq!(l3.unique_neighbor("1"), None, "ambiguous");

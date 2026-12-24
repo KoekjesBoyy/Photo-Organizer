@@ -407,7 +407,7 @@ fn planned(o: &PhotoOutcome) -> Planned {
         confidence: a.confidence,
         reason: if a.status == PlateStatus::Unknown { Reason::Unknown } else { a.reason },
         candidates: a.to_candidates(CANDIDATES_KEPT, o.width, o.height),
-        timestamp: o.meta.timestamp_string(),
+        timestamp: o.meta.camera_time(),
         error: o.error.clone(),
     }
 }

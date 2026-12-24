@@ -16,9 +16,12 @@ const LONGER_MIN: f32 = 0.6;
 /// Read with at least this certainty, a number is what it says: the start list may doubt it
 /// but does not replace it.
 const CLEAR_READ: f32 = 0.9;
-/// Start list, in log-odds: numbers on it are far more likely, others are late entries at best.
-const LISTED: f32 = 1.5;
+/// Start list, in log-odds. To be on it speaks for a number, at most this much; when nearly every
+/// number is on it that says nothing. Others are late entries at best.
+const LISTED_MAX: f32 = 1.5;
 const UNLISTED: f32 = -4.0;
+/// One in fifty riders is not on the list.
+const ON_THE_LIST: f32 = 0.98;
 /// Share of the votes an unlisted number keeps when a listed one was read at the same spot.
 const UNLISTED_VOTE: f32 = 0.15;
 /// A number put right with the start list never counts as certain: a person confirms it.
@@ -126,7 +129,7 @@ pub fn done_riders(r: &Reading, rules: &Rules, enough: f32, looks: usize) -> Vec
 fn probability(p: &Plate, rules: &Rules) -> f32 {
     let mut z: f32 = p.features.iter().zip(&WEIGHTS).map(|(f, w)| f * w).sum();
     if let Some(list) = rules.list {
-        z += if list.contains(&p.number) { LISTED } else { UNLISTED };
+        z += if list.contains(&p.number) { (ON_THE_LIST / list.share(&p.number)).ln().clamp(0.0, LISTED_MAX) } else { UNLISTED };
     }
     let v = 1.0 / (1.0 + (-z).exp());
     if p.corrected {

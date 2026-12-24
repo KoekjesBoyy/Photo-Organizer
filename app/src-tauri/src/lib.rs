@@ -24,7 +24,11 @@ use mxsort_core::types::Theme;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, Runtime, WindowEvent};
 
-use state::{lock, AppState};
+use state::lock;
+
+// For `examples/browser.rs`.
+#[doc(hidden)]
+pub use {pictures::answer as picture, state::AppState};
 
 /// The window was asked to close during a run; the screen asks what to do.
 pub const EVENT_CLOSING: &str = "app://closing";
@@ -60,7 +64,7 @@ impl From<anyhow::Error> for Failure {
 }
 
 /// `RUST_LOG` sets how much is written to stderr; `info` when it is not there.
-fn init_logging() {
+pub fn init_logging() {
     let env = env_logger::Env::default().filter_or("RUST_LOG", "info");
     let _ = env_logger::Builder::from_env(env).format_timestamp_millis().try_init();
 }

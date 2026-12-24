@@ -43,6 +43,7 @@ pub struct AppState {
     pub sample: Mutex<Vec<PathBuf>>,
     pub live: Shelf,
     pub views: Shelf,
+    pub plates: Shelf,
     pub studio: Studio,
     /// When the window was asked to close during a run.
     pub closing: Mutex<Option<Instant>>,
@@ -111,8 +112,9 @@ impl AppState {
             progress: Mutex::new(None),
             race: Mutex::new(None),
             sample: Mutex::new(Vec::new()),
-            live: Shelf::default(),
-            views: Shelf::default(),
+            live: Shelf::new(4),
+            views: Shelf::new(12),
+            plates: Shelf::new(60),
             studio: Studio::new(3),
             closing: Mutex::new(None),
         }

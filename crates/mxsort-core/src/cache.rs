@@ -77,12 +77,14 @@ impl Cache {
         std::fs::create_dir_all(dir.join("thumbs")).with_context(|| format!("creating {}", dir.display()))?;
         let path = dir.join("readings.jsonl");
         let (known, clean) = load(&path);
-        let mut file = OpenOptions::new().create(true).append(true).open(&path).with_context(|| format!("opening {}", path.display()))?;
         if known.is_none() {
-            file.set_len(0)?;
+            // Not through the file below: Windows does not let a file that is open for adding
+            // to be made shorter.
             let header = Header { engine: ENGINE, source: source.to_string_lossy().into_owned() };
-            writeln!(file, "{}", serde_json::to_string(&header)?)?;
-        } else if !clean {
+            std::fs::write(&path, format!("{}\n", serde_json::to_string(&header)?)).with_context(|| format!("writing {}", path.display()))?;
+        }
+        let mut file = OpenOptions::new().append(true).open(&path).with_context(|| format!("opening {}", path.display()))?;
+        if !clean {
             writeln!(file)?; // ends the line that was being written when the power went
         }
         let _ = file.set_modified(SystemTime::now());

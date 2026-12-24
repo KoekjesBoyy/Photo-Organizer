@@ -72,6 +72,7 @@ jobs:
       - name: Core, command line and app tests
         run: cargo test --profile ci --no-fail-fast -p mxsort-core -p mxsort-cli -p mx-sorter
       - name: Read the test photos (and see how long that takes here)
+        if: success() || failure()
         shell: bash
         run: cargo run --profile ci -p mxsort-cli -- analyze crates/mxsort-core/tests/fixtures/*.jpg
 

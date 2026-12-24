@@ -4,6 +4,7 @@
 //! * `thumb/<run>/<photo>`  small, for grids
 //! * `view/<run>/<photo>`   fills the window
 //! * `full/<run>/<photo>`   the photo itself, to zoom in
+//! * `plate/<run>/<photo>/<n>`  where suggestion `n` was read, up close
 //! * `live/<photo>`         the photo that was just read during a run
 //! * `sample/<n>`           photo `n` of the contact sheet of a new race
 
@@ -18,24 +19,31 @@ use crate::state::{lock, AppState};
 
 const VIEW_SIDE: u32 = 1800;
 const SAMPLE_SIDE: u32 = 220;
-/// Large pictures kept in memory: going back and forth is instant.
-const KEPT: usize = 10;
+/// Width of a plate up close, and how much that is wider than high.
+const PLATE_WIDTH: u32 = 560;
+const PLATE_SHAPE: f32 = 1.6;
 
-/// The last pictures that were made, by address.
-#[derive(Default)]
-pub struct Shelf(Mutex<VecDeque<(String, Arc<Vec<u8>>)>>);
+/// The last pictures that were made, by address: going back and forth is instant.
+pub struct Shelf {
+    pictures: Mutex<VecDeque<(String, Arc<Vec<u8>>)>>,
+    room: usize,
+}
 
 impl Shelf {
+    pub fn new(room: usize) -> Self {
+        Self { pictures: Mutex::default(), room }
+    }
+
     pub fn get(&self, key: &str) -> Option<Arc<Vec<u8>>> {
-        lock(&self.0).iter().find(|(k, _)| k == key).map(|(_, v)| v.clone())
+        lock(&self.pictures).iter().find(|(k, _)| k == key).map(|(_, v)| v.clone())
     }
 
     pub fn put(&self, key: &str, jpeg: Vec<u8>) -> Arc<Vec<u8>> {
         let jpeg = Arc::new(jpeg);
-        let mut s = lock(&self.0);
+        let mut s = lock(&self.pictures);
         s.retain(|(k, _)| k != key);
         s.push_front((key.to_string(), jpeg.clone()));
-        s.truncate(KEPT);
+        s.truncate(self.room);
         jpeg
     }
 }
@@ -63,10 +71,12 @@ fn find(state: &AppState, address: &str) -> anyhow::Result<Option<Arc<Vec<u8>>>>
                 },
             }
         }
-        ["view", run, id] => match (state.views.get(address), state.photo_file(run, id)) {
-            (Some(jpeg), _) => Some(jpeg),
-            (None, Some(photo)) => Some(state.views.put(address, thumbs::small_jpeg(&ocr::load_photo(&photo)?, VIEW_SIDE, 85)?)),
-            (None, None) => None,
+        ["view", run, id] | ["plate", run, id, _] => match on_the_shelf(state, address) {
+            Some(jpeg) => Some(jpeg),
+            None => {
+                look_closely(state, run, id)?;
+                on_the_shelf(state, address)
+            }
         },
         ["full", run, id] => match state.photo_file(run, id) {
             Some(photo) => Some(Arc::new(as_the_browser_likes_it(&photo)?)),
@@ -74,6 +84,21 @@ fn find(state: &AppState, address: &str) -> anyhow::Result<Option<Arc<Vec<u8>>>>
         },
         _ => None,
     })
+}
+
+fn on_the_shelf(state: &AppState, address: &str) -> Option<Arc<Vec<u8>>> {
+    state.views.get(address).or_else(|| state.plates.get(address))
+}
+
+/// Open a photo and make everything that needs all of it at once: that takes the most time.
+fn look_closely(state: &AppState, run: &str, id: &str) -> anyhow::Result<()> {
+    let Ok((Some(photo), Some(file))) = state.with_race(run, |r| Ok((r.photo(id), r.file(id)))) else { return Ok(()) };
+    let picture = ocr::load_photo(&file)?;
+    for (n, area) in photo.candidates.iter().enumerate().filter_map(|(n, c)| Some((n, c.area?))) {
+        state.plates.put(&format!("plate/{run}/{id}/{n}"), thumbs::detail(&picture, area, PLATE_SHAPE, PLATE_WIDTH)?);
+    }
+    state.views.put(&format!("view/{run}/{id}"), thumbs::small_jpeg(&picture, VIEW_SIDE, 85)?);
+    Ok(())
 }
 
 /// The bytes of a photo; a TIFF, which not every web view can show, as JPEG.
@@ -152,8 +177,8 @@ mod tests {
 
     #[test]
     fn the_shelf_keeps_the_last_pictures() {
-        let s = Shelf::default();
-        for i in 0..KEPT + 2 {
+        let s = Shelf::new(3);
+        for i in 0..5 {
             s.put(&i.to_string(), vec![i as u8]);
         }
         assert!(s.get("0").is_none() && s.get("1").is_none());

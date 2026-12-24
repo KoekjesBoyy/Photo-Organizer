@@ -1,17 +1,23 @@
-// Language + theme application (kept separate to avoid import cycles).
-import { state, emit } from './state.js';
-import { setLang, resolveLang } from './i18n.js';
+// The settings: keep them, and show what they change.
 
-export function applyTheme(theme) {
-  const v = theme === 'light' || theme === 'dark' ? theme : 'auto';
-  document.documentElement.dataset.theme = v;
-  try { localStorage.setItem('mxsorter.theme', v); } catch (e) { /* ignore */ }
+import { ask } from './backend.js';
+import { setLanguage } from './i18n.js';
+import { store, emit } from './store.js';
+
+const light = matchMedia('(prefers-color-scheme: light)');
+
+export function applySettings() {
+  const { theme, text_size, language } = store.settings;
+  document.documentElement.dataset.theme = theme === 'light' || (theme === 'auto' && light.matches) ? 'light' : 'dark';
+  document.documentElement.style.setProperty('--zoom', text_size / 100);
+  setLanguage(language);
 }
+light.addEventListener('change', () => store.settings && applySettings());
 
-export function applyLanguage(setting) {
-  const l = resolveLang(setting);
-  setLang(l);
-  state.lang = l;
-  try { localStorage.setItem('mxsorter.lang', setting || 'auto'); } catch (e) { /* ignore */ }
-  emit('lang', { lang: l });
+/** Keep changed settings. Every screen is drawn again when the language is another one. */
+export async function saveSettings(changes) {
+  const { language } = store.settings;
+  store.settings = await ask('save_settings', { settings: { ...store.settings, ...changes } });
+  applySettings();
+  if (language !== store.settings.language) emit('language');
 }

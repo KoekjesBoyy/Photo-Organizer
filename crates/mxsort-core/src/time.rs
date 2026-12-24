@@ -59,9 +59,11 @@ impl PhotoMeta {
         self.timestamp.map(|t| t.and_utc().timestamp_millis())
     }
 
-    /// `YYYY-MM-DDTHH:MM:SS.mmm` (no zone), for manifests and the UI.
-    pub fn timestamp_string(&self) -> Option<String> {
-        self.timestamp.map(format_timestamp)
+    /// What the clock of the camera said, `YYYY-MM-DDTHH:MM:SS.mmm` (no zone). `None` when
+    /// only the date of the file is known: that may be the moment it was copied, and then a
+    /// whole race would be one series.
+    pub fn camera_time(&self) -> Option<String> {
+        self.timestamp.filter(|_| self.from_exif).map(format_timestamp)
     }
 
     pub fn file_name(&self) -> String {

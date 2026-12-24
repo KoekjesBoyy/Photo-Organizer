@@ -1,7 +1,7 @@
 //! The whole app without a window: the tests ask for the same commands, with the same
 //! arguments, as `app/frontend/js/backend.js` does, and check the answers field by field.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver};
 use std::sync::Mutex;
@@ -187,6 +187,9 @@ fn a_race_from_start_to_undo() {
     for (what, width) in [("thumb", 288), ("view", 1280), ("full", 1280)] {
         assert_eq!(desk.picture(&format!("{what}/{run_id}/{}", id("a.jpg"))).unwrap().0, width, "{what}");
     }
+    let plate = desk.picture(&format!("plate/{run_id}/{}/0", id("a.jpg"))).unwrap();
+    assert!(plate.0 > 40 && plate.0 <= 560 && plate.0 > plate.1, "{plate:?}");
+    assert!(desk.picture(&format!("plate/{run_id}/{}/9", id("a.jpg"))).is_none());
     for wrong in ["thumb/../x", "full/none/1", "view", "", "full/a/b/c"] {
         assert!(desk.picture(wrong).is_none(), "{wrong}");
     }
@@ -291,4 +294,39 @@ fn what_cannot_be_says_so() {
     assert_eq!(desk.ok("ping", json!({})), "pong");
     desk.ok("frontend_log", json!({ "level": "info", "message": "hello" }));
     desk.ok("keep_open", json!({}));
+}
+
+/// Every text exists in both languages with the same values to fill in, and so does every
+/// text that a screen asks for.
+#[test]
+fn the_texts_are_complete() {
+    let js = Path::new(env!("CARGO_MANIFEST_DIR")).join("../frontend/js");
+    let texts = |language: &str| -> BTreeMap<String, String> {
+        let file = std::fs::read_to_string(js.join(format!("i18n/{language}.js"))).unwrap();
+        file.lines().filter_map(|l| l.strip_prefix("  '")?.split_once("': ").map(|(k, v)| (k.to_string(), v.to_string()))).collect()
+    };
+    let values = |text: &str| text.split('{').skip(1).filter_map(|v| v.split_once('}').map(|(name, _)| name.to_string())).collect::<BTreeSet<_>>();
+    let (nl, en) = (texts("nl"), texts("en"));
+    assert!(nl.len() > 300);
+    for (a, b) in [(&nl, &en), (&en, &nl)] {
+        for (key, text) in a {
+            // "1 uur, 2 uur" is "1 hour, 2 hours": the text for one may be in one language only.
+            match b.get(key) {
+                Some(other) => assert_eq!(values(text), values(other), "{key}"),
+                None => assert!(key.ends_with(".one"), "{key} is there in one language only"),
+            }
+        }
+    }
+    for dir in [js.clone(), js.join("screens"), js.join("dialogs")] {
+        for path in std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|e| e == "js")) {
+            let code = std::fs::read_to_string(&path).unwrap();
+            for (i, _) in code.match_indices("t('") {
+                let word = code[..i].chars().next_back().is_some_and(|c| c.is_alphanumeric() || "_$.".contains(c));
+                let Some((key, rest)) = code[i + 3..].split_once('\'') else { continue };
+                if !word && rest.starts_with([')', ',']) {
+                    assert!(nl.contains_key(key), "{}: no text {key}", path.display());
+                }
+            }
+        }
+    }
 }

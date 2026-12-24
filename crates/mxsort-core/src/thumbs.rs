@@ -33,6 +33,20 @@ pub fn encode_jpeg(img: &RgbImage, quality: u8) -> Result<Vec<u8>> {
     Ok(out)
 }
 
+/// What is around `area` (left, top, width and height as shares of the photo), to read a plate
+/// with one's own eyes: `shape` times as wide as high, at most `width` pixels wide.
+pub fn detail(photo: &Pyramid, area: [f32; 4], shape: f32, width: u32) -> Result<Vec<u8>> {
+    let (pw, ph) = (photo.width() as f32, photo.height() as f32);
+    let [left, top, aw, ah] = [area[0] * pw, area[1] * ph, area[2] * pw, area[3] * ph];
+    let w = (1.8 * aw).max(2.0 * ah * shape).max(48.0).min(pw).min(ph * shape).max(1.0);
+    let h = w / shape;
+    let x = (left + (aw - w) / 2.0).clamp(0.0, (pw - w).max(0.0));
+    let y = (top + (ah - h) / 2.0).clamp(0.0, (ph - h).max(0.0));
+    let out = (w.round() as u32).clamp(1, width);
+    let step = w / out as f32;
+    encode_jpeg(&photo.affine(&[step, 0.0, x, 0.0, step, y], out, ((out as f32 / shape).round() as u32).max(1)), 88)
+}
+
 /// The small picture in `kept`, or a new one made from `photo` (and stored there).
 pub fn thumbnail(photo: &Path, kept: &Path) -> Result<Vec<u8>> {
     if let Ok(jpeg) = std::fs::read(kept) {
@@ -71,6 +85,20 @@ pub fn embedded(photo: &Path) -> Option<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_detail_shows_the_plate_and_a_bit_around_it() {
+        let mut img = RgbImage::from_pixel(800, 600, image::Rgb([20, 60, 20]));
+        (400..480).for_each(|x| (300..340).for_each(|y| img.put_pixel(x, y, image::Rgb([240, 240, 240]))));
+        let photo = Pyramid::new(img);
+        let look = |area| image::load_from_memory(&detail(&photo, area, 1.6, 560).unwrap()).unwrap().to_rgb8();
+        let d = look([0.5, 0.5, 0.1, 40.0 / 600.0]);
+        assert_eq!((d.width(), d.height()), (144, 90));
+        assert!(d.get_pixel(72, 45)[0] > 200 && d.get_pixel(4, 4)[0] < 60, "the plate is in the middle, with room around it");
+        let edge = look([0.97, 0.0, 0.03, 0.05]);
+        assert_eq!(edge.width(), 96, "at the edge of the photo");
+        assert_eq!(look([0.0, 0.0, 1.0, 1.0]).width(), 560);
+    }
     use image::Rgb;
 
     /// A JPEG as a camera makes it: 6000x4000 according to its EXIF data, upright (orientation
