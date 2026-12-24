@@ -4,7 +4,7 @@ name: Build and release
 # A push to main whose version (root Cargo.toml) has no GitHub release yet also builds the
 # installers for Windows, macOS and Linux and publishes them as release v<version>.
 # So: a new version = change one number, push, done.
-# "Run workflow" builds the installers without publishing anything.
+# "Run workflow" builds the installers of any branch; on main it does the same as a push.
 
 on:
   push:
