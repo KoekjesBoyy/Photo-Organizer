@@ -471,7 +471,7 @@ pub fn validate_run_id(run_id: &str) -> Result<()> {
 
 /// All runs in `<output>/.mxsorter` (manifests and journal-only crashed runs), newest
 /// first. Unreadable files are skipped.
-pub fn list_runs(output: &Path) -> Vec<RunSummary> {
+pub fn load_all(output: &Path) -> Vec<Manifest> {
     let dir = manifest_dir(output);
     let Ok(rd) = std::fs::read_dir(&dir) else { return Vec::new() };
     let mut ids: Vec<String> = rd
@@ -486,18 +486,17 @@ pub fn list_runs(output: &Path) -> Vec<RunSummary> {
         .collect();
     ids.sort();
     ids.dedup();
-    let mut runs: Vec<RunSummary> = ids
+    let mut runs: Vec<Manifest> = ids
         .into_iter()
-        .filter_map(|id| match Manifest::load(output, &id) {
-            Ok(m) => Some(m.summary()),
-            Err(err) => {
-                log::warn!("skipping run {id}: {err:#}");
-                None
-            }
-        })
+        .filter_map(|id| Manifest::load(output, &id).inspect_err(|e| log::warn!("skipping run {id}: {e:#}")).ok())
         .collect();
     runs.sort_by(|a, b| b.started_at.cmp(&a.started_at).then_with(|| b.run_id.cmp(&a.run_id)));
     runs
+}
+
+/// [`load_all`] in short.
+pub fn list_runs(output: &Path) -> Vec<RunSummary> {
+    load_all(output).iter().map(Manifest::summary).collect()
 }
 
 /// `YYYYMMDD-HHMMSS-xxxx` (local time + 4 random hex digits).

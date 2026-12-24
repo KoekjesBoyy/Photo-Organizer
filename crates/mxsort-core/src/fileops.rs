@@ -282,6 +282,18 @@ pub(crate) fn same_content(a: &Path, b: &Path) -> std::io::Result<bool> {
     }
 }
 
+/// The photo of `entry` is at `photo` as well as where the race put it: the race made a copy, or
+/// it was copied from the memory card once more.
+pub(crate) fn is_double(entry: &Entry, photo: &Path) -> bool {
+    let dst = Path::new(&entry.dst);
+    let Some((size, mtime)) = file_identity(photo).filter(|_| dst.is_file()) else { return false };
+    if entry.size.is_some_and(|s| s != size) {
+        return false;
+    }
+    let close_in_time = matches!((entry.mtime_ms, mtime), (Some(a), Some(b)) if (a - b).abs() <= MTIME_TOLERANCE_SECS * 1000);
+    close_in_time || same_content(photo, dst).unwrap_or(false)
+}
+
 /// Where the original of `entry` (a copy) is now: the destination of the latest `move`
 /// entry of the same photo that still exists, else the original `src` if it exists.
 fn original_of(entry: &Entry, moves: &HashMap<&str, Vec<&Entry>>) -> Option<PathBuf> {

@@ -157,8 +157,9 @@ pub struct ScanResult {
     pub subfolder_photo_count: usize,
     /// Other, non-hidden, non-photo files in the scanned scope.
     pub unsupported_count: usize,
-    /// `<path>/.mxsorter` or `<output>/.mxsorter` exists: this folder was sorted before.
-    pub already_sorted: bool,
+    /// Folder of a race that has photos of this folder, or that this folder is a part of. Those
+    /// photos are not counted.
+    pub race: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

@@ -127,7 +127,7 @@ pub struct Folder {
 }
 
 #[tauri::command(rename_all = "snake_case")]
-pub async fn scan_folder<R: Runtime>(app: AppHandle<R>, path: String, recursive: bool) -> Answer<Folder> {
+pub async fn scan_folder<R: Runtime>(app: AppHandle<R>, path: String, recursive: bool, output: Option<String>) -> Answer<Folder> {
     away(move || {
         let state = app.state::<AppState>();
         let mut root = PathBuf::from(path.trim());
@@ -137,8 +137,11 @@ pub async fn scan_folder<R: Runtime>(app: AppHandle<R>, path: String, recursive:
         if !root.is_dir() {
             return Err(Failure::new("no_folder", format!("the folder {} is not there", root.display())));
         }
-        let output = root.join(state.output_subfolder());
-        let (scan, photos) = scan::scan_folder(&root, recursive, Some(&output))?;
+        let output = output.map(PathBuf::from).unwrap_or_else(|| root.join(state.output_subfolder()));
+        let (mut scan, photos) = scan::scan_folder(&root, recursive, Some(&output))?;
+        // The race can also have been sorted to a very different place.
+        let elsewhere = || lock(&state.races).all().into_iter().find(|r| r.is_sorted() && Path::new(&r.source) == root).map(|r| r.output);
+        scan.race = scan.race.or_else(elsewhere);
         let step = (photos.len() as f64 / SAMPLES as f64).max(1.0);
         let sample: Vec<PathBuf> = (0..SAMPLES).map(|i| (i as f64 * step) as usize).take_while(|i| *i < photos.len()).map(|i| photos[i].clone()).collect();
         let time = |p: Option<&PathBuf>| p.and_then(|p| time::taken(p)).map(|t| t.format("%Y-%m-%dT%H:%M:%S").to_string());
@@ -202,7 +205,8 @@ pub async fn list_races<R: Runtime>(app: AppHandle<R>) -> Answer<Vec<RaceInfo>> 
 }
 
 /// Put the races that were sorted into `path` (or a folder in it) on the list. Gives the newest
-/// one. A race that is on the list already may have moved: it is where it is found now.
+/// one, if possible one that was not put back. A race that is on the list already may have
+/// moved: it is where it is found now.
 #[tauri::command(rename_all = "snake_case")]
 pub async fn add_race<R: Runtime>(app: AppHandle<R>, path: String) -> Answer<RaceInfo> {
     away(move || {
@@ -224,7 +228,7 @@ pub async fn add_race<R: Runtime>(app: AppHandle<R>, path: String) -> Answer<Rac
                 races.put(r.clone());
             }
         }
-        let newest = found.into_iter().max_by(|a, b| a.run_id.cmp(&b.run_id)).expect("not empty");
+        let newest = found.into_iter().max_by_key(|r| (r.is_sorted(), r.run_id.clone())).expect("not empty");
         let mut race = races.get(&newest.run_id).cloned().unwrap_or(newest);
         drop(races);
         race.look();

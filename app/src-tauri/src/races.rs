@@ -108,6 +108,11 @@ impl RaceInfo {
         };
     }
 
+    /// Photos have moved to their folders and were not put back.
+    pub fn is_sorted(&self) -> bool {
+        matches!(self.state, RaceState::Moving | RaceState::Done)
+    }
+
     /// See whether the folder of the race is there. May wait for a slow or missing disk.
     pub fn look(&mut self) {
         let folder = if matches!(self.state, RaceState::Reading | RaceState::Undone) { &self.source } else { &self.output };

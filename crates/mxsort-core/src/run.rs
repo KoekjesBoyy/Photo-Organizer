@@ -19,7 +19,7 @@ use crate::manifest::{new_run_id, now_rfc3339, read_plan, validate_run_id, Entry
 use crate::ocr::Pyramid;
 use crate::plate::{PlateOptions, PlateStatus, Reason, StartList};
 use crate::recognize::{lock, models_ok, panic_message, recognize_photos, PhotoOutcome, RecognizeParams};
-use crate::scan::{list_photos, DEFAULT_OUTPUT_SUBFOLDER, MXSORTER_DIR};
+use crate::scan::{find_photos, DEFAULT_OUTPUT_SUBFOLDER, MXSORTER_DIR};
 use crate::system::{self, Awake};
 use crate::thumbs::small_jpeg;
 use crate::time::time_order;
@@ -304,7 +304,7 @@ fn run_steps(config: &RunConfig, opts: &RunOptions, run_id: &str, cancel: &Atomi
 
     // 1. Find the photos, and see whether they are going to fit before hours are spent on them.
     reporter.phase(Phase::Scanning, 0);
-    let photos = list_photos(&source, config.include_subfolders, std::slice::from_ref(&output));
+    let photos = find_photos(&source, config.include_subfolders, &output).photos;
     let stopped = |total: usize| RunResult { total, cancelled: true, manifest_path: String::new(), ..Manifest::new(run_id, config, "").result() };
     if cancel.load(Ordering::Relaxed) {
         return Ok(stopped(0));

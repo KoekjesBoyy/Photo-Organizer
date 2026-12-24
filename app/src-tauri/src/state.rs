@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 use std::time::Instant;
 
-use mxsort_core::manifest::{self, Manifest};
+use mxsort_core::manifest;
 use mxsort_core::race::Race;
 use mxsort_core::recognize::find_models_dir;
 use mxsort_core::scan::DEFAULT_OUTPUT_SUBFOLDER;
@@ -168,14 +168,14 @@ impl AppState {
 
 /// The races whose record is in this folder.
 pub fn races_in(output: &Path) -> Vec<RaceInfo> {
-    let runs = manifest::list_runs(output);
-    runs.iter().filter_map(|r| Manifest::load(output, &r.run_id).ok()).map(|m| RaceInfo::from_manifest(&m)).collect()
+    manifest::load_all(output).iter().map(RaceInfo::from_manifest).collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::races::RaceState;
+    use mxsort_core::manifest::Manifest;
     use mxsort_core::types::RunConfig;
 
     #[test]

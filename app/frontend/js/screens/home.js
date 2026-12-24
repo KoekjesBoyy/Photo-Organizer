@@ -8,7 +8,7 @@ import { store, on, go } from '../store.js';
 import { run } from '../commands.js';
 import { meter, openMenu, trouble } from '../widgets.js';
 import { setStep } from '../shell.js';
-import { findRace, forget, putBack } from '../actions.js';
+import { findRace, forget, openRace, putBack } from '../actions.js';
 
 export function home(root) {
   setStep(0);
@@ -88,7 +88,7 @@ export function home(root) {
         : r.open ? h('span', { class: 'to-do' }, t('home.toCheck', { n: r.open }))
           : h('span', { class: 'all-done' }, icon('check'), t('home.done'));
     const more = (at, side) => openMenu(at, [
-      { text: !r.reachable ? t('do.find') : undone ? t('do.again') : t('home.openRace'), action: () => open(r) },
+      { text: !r.reachable ? t('do.find') : undone ? t('do.again') : t('home.openRace'), action: () => openRace(r, load) },
       { text: t('do.folder'), disabled: !r.reachable, action: () => ask('open_folder', { run_id: r.run_id, which: undone ? 'source' : 'race' }).catch(trouble) },
       null,
       { text: t('do.putBack'), disabled: !r.reachable || undone, action: async () => (await putBack(r)) && load() },
@@ -98,7 +98,7 @@ export function home(root) {
       e.preventDefault();
       more({ x: e.clientX, y: e.clientY });
     } },
-    h('button', { type: 'button', class: 'race-open', onclick: () => open(r) },
+    h('button', { type: 'button', class: 'race-open', onclick: () => openRace(r, load) },
       h('span', { class: 'name' },
         h('span', { class: 'cover' }, r.cover && !undone ? h('img', { src: picture('thumb', r.run_id, r.cover), alt: '', onerror: (e) => e.currentTarget.remove() }) : icon('photo')),
         h('span', { class: 'cut' }, h('b', { class: 'cut' }, r.name), h('small', { class: 'cut faint', 'data-tip': r.source }, place(r.source, { parent: true })))),
@@ -107,12 +107,6 @@ export function home(root) {
       h('span', { class: 'riders' }, undone ? '–' : num(r.riders)),
       h('span', { class: 'state' }, state)),
     tool('more', t('home.more'), (e) => more(e.currentTarget, 'right')));
-  }
-
-  function open(r) {
-    if (!r.reachable) findRace(r, load);
-    else if (r.state === 'undone') go('new', { path: r.source, config: r.config });
-    else go('race', { id: r.run_id });
   }
 
   async function goOn(r) {
@@ -128,15 +122,22 @@ export function home(root) {
   return { leave: () => off.forEach((f) => f()) };
 }
 
+/** A rider on a motocross bike from the side, about 100 wide and 74 high. */
+const RIDER = `<circle class="tyre" cx="20" cy="58" r="13"/><circle class="tyre" cx="81" cy="57" r="14"/>
+  <path class="metal" d="M20 58l27-5M81 57L69.500 25l-6-4"/>
+  <path class="bike" d="M44 44h20l-3 17.500H46.500zM5 27q17 6 33 5l15-4q10-2 17 2.500l-7.500 15.500-15 2-19-3Q16 38 5 27zM67 35q18-7 31 6-16-4-29 1z"/>
+  <path class="rider" stroke-width="7" d="M58.500 44L49 59.500l6 1"/><path class="rider" stroke-width="9" d="M57.500 43L40 27.500l13.500-13"/><path class="rider" stroke-width="5" d="M54.500 15l5 11.500 7-4.500"/>
+  <path class="helmet" d="M55.500 8.500Q56 0 64.500-.500q6 0 8.300 4.300l9-1.300-7.600 5.200 1.300 6.300-7.200 3.300q-11 .2-12.800-8.800z"/><path class="gap" d="M67.500 6.800l7 .2.600 4.200-6-.2z"/>`;
+
 /** The three steps, drawn. */
 function picture3(name) {
   const el = h('div', { class: 'how-picture', 'aria-hidden': 'true' });
-  const bike = (x, y, s, plate) =>
-    `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="8" cy="31" r="7"/><circle cx="43" cy="31" r="7"/><path d="M8 31l9-13h14l12 13M17 18l-6-5h-4M31 18l5-8h5M22 18l-2-6 6-5 6 4"/><circle cx="25" cy="4" r="3.4"/>${plate ? `<rect class="p" x="33" y="11" width="13" height="9" rx="1.6"/>` : ''}</g>`;
+  const rider = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${RIDER}</g>`;
+  const plate = (x, y, n) => `<rect class="p" x="${x - 11}" y="${y - 8}" width="22" height="16" rx="2.4"/><text x="${x}" y="${y + 4.6}">${n}</text>`;
   const art = {
-    folder: `<path d="M22 100V26h34l9 11h73v63z"/>${[0, 1, 2].map((i) => `<g transform="translate(${34 + i * 32} 52)"><rect class="s" width="27" height="36" rx="1.5"/></g>`).join('')}${bike(36, 58, 0.44)}${bike(68, 58, 0.44)}${bike(100, 58, 0.44)}`,
-    read: `<rect x="16" y="20" width="128" height="80" rx="2"/>${bike(44, 38, 1.35, true)}<path class="a" d="M83 46v-6h6M111 46v-6h-6M83 68v6h6M111 68v6h-6"/>`,
-    sorted: [['18', 14], ['42', 62], ['7', 110]].map(([n, x]) => `<g transform="translate(${x} 38)"><path d="M0 44V0h14l4 5h20v39z"/><rect class="p" x="8" y="15" width="22" height="16" rx="2.4"/><text x="19" y="27.6">${n}</text></g>`).join(''),
+    folder: `<path d="M20 100V26h34l9 11h77v63z"/>${[30, 65, 100].map((x) => `<rect class="sky" x="${x}" y="54" width="30" height="23" rx="1.5"/>${rider(x + 4.5, 58.5, 0.21)}`).join('')}`,
+    read: `<rect class="sky" x="12" y="16" width="136" height="88" rx="2"/><path d="M22 95.500h116"/>${rider(29, 27.5, 0.95)}<path class="p" d="M52.500 58.500l14 1.500-1.500 10.500-9.500-1.500z"/><text class="small" x="59.300" y="67.800">42</text><path class="a" d="M49 60v-5.500h5.500M65 54.500h5.500V60M49 69v5.500h5.500M65 74.500h5.500V69"/>${plate(47, 41, 42)}`,
+    sorted: [['18', 14], ['42', 62], ['7', 110]].map(([n, x]) => `<g transform="translate(${x} 38)"><path d="M0 44V0h14l4 5h20v39z"/>${plate(19, 24, n)}</g>`).join(''),
   };
   el.innerHTML = `<svg viewBox="0 0 160 120">${art[name]}</svg>`;
   return el;

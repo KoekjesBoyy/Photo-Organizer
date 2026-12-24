@@ -12,6 +12,7 @@ import { readStartList } from '../numbers.js';
 import { CARE, care } from '../care.js';
 import { saveSettings } from '../prefs.js';
 import { firstTour, startTour } from '../coach.js';
+import { openRaceIn } from '../actions.js';
 
 let version = 0;
 
@@ -46,14 +47,14 @@ export function newRace(root, { path, config } = {}) {
   // ---- the folders ----
 
   function draw() {
-    fill(from, h('span', { class: 'route-label' }, t('new.from')), end(folder && folder.path, t('new.noFolder'), choose));
+    fill(from, h('span', { class: 'route-label' }, t('new.from')), end(folder?.path, t('new.noFolder'), choose));
     fill(how,
       segments([['move', t('new.move'), 'move'], ['copy', t('new.copy'), 'copy']], race.file_mode, (v) => {
         race.file_mode = v;
         draw();
       }, { label: t('new.how') }),
       h('p', { class: 'small faint' }, race.file_mode === 'move' ? t('new.move.hint') : t('new.copy.hint', { size: folder ? bytes(folder.total_bytes) : '' }).trim()));
-    fill(to, h('span', { class: 'route-label' }, t('new.to')), end(folder && race.output, t('new.noFolder.to'), folder && chooseOutput));
+    fill(to, h('span', { class: 'route-label' }, t('new.to')), end(folder && race.output, t('new.noFolder.to'), chooseOutput));
     const ready = folder && !looking && folder.photo_count > 0 && store.info.models_ok;
     startButton.disabled = !ready;
     fill(summary, ready && [
@@ -66,19 +67,24 @@ export function newRace(root, { path, config } = {}) {
 
   const end = (path, empty, change) => h('div', { class: 'route-folder' }, icon('folder'),
     h('div', { class: 'grow' }, path ? [h('b', { class: 'cut' }, folderName(path)), h('small', { class: 'cut faint', 'data-tip': path }, place(path, { parent: true }))] : h('span', { class: 'faint' }, empty)),
-    change && button(path ? t('new.change') : t('new.choose'), change, { look: 'quiet' }));
+    path && button(t('new.change'), change, { look: 'quiet' }));
 
   function pictures() {
     if (looking) return fill(sheet, h('div', { class: 'empty' }, h('div', { class: 'spinner' }), h('p', { class: 'muted' }, t('new.looking'))));
     if (!folder) {
       return fill(sheet, h('div', { class: 'empty' }, h('h2', null, t('new.which')), h('p', { class: 'muted' }, t('new.which.text')), button(t('home.choose'), choose, { look: 'primary large', icon: 'folder' })));
     }
+    const openIt = () => openRaceIn(folder.race).catch(trouble);
+    if (!folder.photo_count && folder.race) {
+      return fill(sheet, h('div', { class: 'empty' }, h('h2', null, t('new.sorted')), h('p', { class: 'muted' }, t('new.sorted.text')),
+        h('div', { class: 'pair' }, button(t('new.openRace'), openIt, { look: 'primary' }), button(t('new.other'), choose))));
+    }
     if (!folder.photo_count) {
       return fill(sheet, h('div', { class: 'empty' }, h('h2', null, t('new.empty')), h('p', { class: 'muted' }, folder.unsupported_count ? t('new.empty.other', { n: folder.unsupported_count }) : t('new.empty.text')), button(t('new.other'), choose, { look: 'primary' })));
     }
     const notes = [];
-    if (folder.already_sorted && !config) notes.push(message('attention', t('new.sortedBefore')));
-    if (folder.subfolder_photo_count) notes.push(message('info', t('new.below', { photos: photos(folder.subfolder_photo_count) }), [[t('new.below.take'), () => look(folder.path, true)]]));
+    if (folder.race) notes.push(message('info', t('new.sortedBefore'), [[t('new.openRace'), openIt]]));
+    if (folder.subfolder_photo_count) notes.push(message('info', t('new.below', { photos: photos(folder.subfolder_photo_count) }), [[t('new.below.take'), () => look(folder.path, true, race.output)]]));
     fill(sheet, notes,
       h('p', { class: 'sheet-note faint' }, folder.photo_count > folder.samples.length ? t('new.sample', { n: folder.samples.length, total: folder.photo_count }) : t('new.all', { n: folder.photo_count }),
         folder.unsupported_count > 0 && ` ${t('new.unsupported', { n: folder.unsupported_count })}`),
@@ -97,28 +103,26 @@ export function newRace(root, { path, config } = {}) {
   async function chooseOutput() {
     try {
       const chosen = await ask('pick_folder', { title: t('new.pick.to'), start: folder.path });
-      if (!chosen) return;
-      race.output = chosen;
-      draw();
+      if (chosen) await look(folder.path, race.include_subfolders, chosen);
     } catch (e) {
       trouble(e);
     }
   }
 
-  async function look(where, deeper = race.include_subfolders) {
+  async function look(where, deeper = race.include_subfolders, output = config?.source === where ? config.output : undefined) {
     looking = true;
     draw();
     try {
-      let found = await ask('scan_folder', { path: where, recursive: deeper });
+      let found = await ask('scan_folder', { path: where, recursive: deeper, output });
       // The folder of a camera has its photos one level down.
       if (!found.photo_count && found.subfolder_photo_count && !deeper) {
         deeper = true;
-        found = await ask('scan_folder', { path: found.path, recursive: true });
+        found = await ask('scan_folder', { path: found.path, recursive: true, output });
       }
       version++;
       folder = found;
       race.include_subfolders = deeper;
-      race.output = config && config.source === found.path ? config.output : found.output;
+      race.output = found.output;
       if (found.photo_count) {
         firstTour('new', TOUR);
       }
@@ -192,7 +196,7 @@ export function newRace(root, { path, config } = {}) {
       part('options', false,
         toggle(t('option.subfolders'), t('option.subfolders.hint'), race.include_subfolders, (v) => {
           race.include_subfolders = v;
-          if (folder) look(folder.path, v);
+          if (folder) look(folder.path, v, race.output);
         }),
         toggle(t('option.burst'), t('option.burst.hint'), race.burst_grouping, (v) => (race.burst_grouping = v)),
         toggle(t('option.letters'), t('option.letters.hint'), race.allow_letters, (v) => (race.allow_letters = v)),

@@ -59,14 +59,26 @@ export async function sortAgain(r, changedByHand, late = []) {
   }
 }
 
+/** Open a race as it is now. `again` when its folder could be there after all. */
+export function openRace(r, again) {
+  if (!r.reachable) findRace(r, again);
+  else if (r.state === 'undone') go('new', { path: r.source, config: r.config });
+  else if (r.state === 'done') go('race', { id: r.run_id });
+  else go('home'); // not finished: it is at the top there
+}
+
+/** Open the race that was sorted into the folder `path`. */
+export async function openRaceIn(path) {
+  openRace(await ask('add_race', { path }));
+}
+
 /** Choose a folder with a race that was sorted before, or start one with it. */
 export async function openFolder(title = t('open.title')) {
   let path;
   try {
     path = await ask('pick_folder', { title, start: store.settings.last_output });
     if (!path) return;
-    const race = await ask('add_race', { path });
-    go('race', { id: race.run_id });
+    await openRaceIn(path);
   } catch (e) {
     if (e.code !== 'no_race') return trouble(e);
     if (await confirm(t('open.none.title'), t('open.none'), t('do.new'))) go('new', { path });

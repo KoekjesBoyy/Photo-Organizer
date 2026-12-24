@@ -22,7 +22,7 @@ use crate::state::AppState;
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 
 const SETTINGS: &str = "language theme text_size file_mode strictness burst_grouping allow_letters multi_rider threads include_subfolders output_subfolder unknown_folder_name last_source last_output start_lists";
-const FOLDER: &str = "path photo_count total_bytes subfolder_photo_count unsupported_count already_sorted name output samples first last known estimate_secs";
+const FOLDER: &str = "path photo_count total_bytes subfolder_photo_count unsupported_count race name output samples first last known estimate_secs";
 const PROGRESS: &str = "run_id phase done total reused per_sec eta_secs counts recent shown";
 const RACE: &str = "run_id name source output state started_at finished_at done total sorted unknown open riders failed config cover reachable";
 const PHOTO: &str = "id name time numbers by open candidates";
@@ -225,6 +225,12 @@ fn a_race_from_start_to_undo() {
         assert!(photos.as_array().unwrap().iter().all(|p| desk.picture(&format!("thumb/{run_id}/{}", p["id"].as_str().unwrap())).is_some()));
     }
 
+    // Its photos are not sorted again, whichever folder is chosen.
+    for dir in [source.clone(), source.join("Gesorteerd"), source.join("Gesorteerd/33")] {
+        let folder = desk.ok("scan_folder", json!({ "path": dir, "recursive": true }));
+        assert_eq!((&folder["photo_count"], &folder["race"]), (&json!(0), &json!(source.join("Gesorteerd"))), "{}", dir.display());
+    }
+
     // Everything back, once.
     let undone = desk.ok("undo_run", json!({ "run_id": run_id }));
     has(&undone, "run_id restored removed_copies failed");
@@ -237,7 +243,7 @@ fn a_race_from_start_to_undo() {
 
     // The photos were read before, so sorting them again is quick.
     let again = desk.ok("scan_folder", json!({ "path": source, "recursive": false }));
-    assert_eq!((&again["known"], &again["already_sorted"]), (&json!(4), &json!(true)));
+    assert_eq!((&again["known"], &again["race"]), (&json!(4), &Value::Null));
     desk.ok("start_run", json!({ "config": config(&source) }));
     let (race, reports) = desk.end_of_run();
     assert_eq!(race["sorted"], 3);
