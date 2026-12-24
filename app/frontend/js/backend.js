@@ -1,5 +1,5 @@
 // The other side of the app: commands, events and pictures. The only file that knows Tauri;
-// docs/ARCHITECTURE.md describes everything that can be asked for.
+// everything that can be asked for is in ../../src-tauri/src/commands.rs.
 
 import { isMac } from './dom.js';
 

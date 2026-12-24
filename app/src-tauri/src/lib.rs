@@ -1,7 +1,7 @@
 //! The desktop app around `mxsort-core` (Tauri 2).
 //!
 //! The screens are plain web pages in `../frontend`. They talk to this side through
-//! `window.__TAURI__`; `docs/ARCHITECTURE.md` has every command, event and data type.
+//! `window.__TAURI__`, and only in `js/backend.js`.
 //!
 //! * [`commands`]: what the screens can ask for
 //! * [`runner`]: a sorting run on its own thread

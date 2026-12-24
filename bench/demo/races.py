@@ -1,10 +1,10 @@
-"""Demo races for the pictures in the manual, as a camera would write them.
+"""Demo races for the pictures, as a camera would write them.
 
     python3 bench/demo/races.py <new folder> [folder with the test photos]
 
 Makes three races of freely licensed photos: names, times and series like those of a camera.
 The photos are looked for by name, in `test-data/raw` unless another folder is given.
-Also writes docs/img/CREDITS.md with the maker and licence of each.
+Also writes .github/images/CREDITS.md with the maker and licence of each.
 """
 
 import csv
@@ -90,8 +90,8 @@ def main():
     with open(REPO / "test-data/manifest.csv", newline="") as f:
         rows = {Path(r["file"]).stem: r for r in csv.DictReader(f)}
     lines = [f"| {r['author'].strip()} | {r['license']} | <{r['source_url']}> |" for r in sorted((rows[n] for n in PHOTOS), key=lambda r: r["author"].lower())]
-    (REPO / "docs/img/CREDITS.md").write_text(
-        "# Photos in the pictures of the manual\n\n"
+    (REPO / ".github/images/CREDITS.md").write_text(
+        "# Photos in the pictures\n\n"
         "The races in the pictures are made up. The photos in them are by these makers, who let\n"
         "everybody use them; only the date and time were changed. Made by `bench/demo/races.py`.\n\n"
         "| Maker | Licence | Source |\n|---|---|---|\n" + "\n".join(lines) + "\n")

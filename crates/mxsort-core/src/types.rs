@@ -1,7 +1,7 @@
 //! Data types shared with the desktop UI and the CLI.
 //!
-//! Every struct here serializes to **exactly** the JSON shape documented in
-//! `docs/ARCHITECTURE.md`: `snake_case` field names, enums as lowercase strings.
+//! Every struct here serializes to **exactly** the JSON that the screens read: `snake_case`
+//! field names, enums as lowercase strings.
 //! `Settings` and `RunConfig` accept partial documents (`#[serde(default)]`) so that
 //! settings files written by older versions keep loading.
 

@@ -36,5 +36,6 @@ settings are kept apart from those of the installed app.
   "u". A key with `.one` is the text for exactly one.
 - **A start list may look like anything.** `numbers.js` reads it; the ways people write them are in
   `../tests/numbers.test.mjs`, so a new one starts there.
-- **What Rust can do is only used through `backend.js`.** The commands and data types are in
-  [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md).
+- **What Rust can do is only used through `backend.js`.** The commands are in
+  [`commands.rs`](../src-tauri/src/commands.rs), the data types in
+  [`types.rs`](../../crates/mxsort-core/src/types.rs).

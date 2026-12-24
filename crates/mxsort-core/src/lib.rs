@@ -9,7 +9,6 @@
 //! * [`race`] shows a sorted race and changes it by hand
 //! * [`together`] lets the photos of a race help each other, [`time`] knows when they were taken
 //! * [`types`] is what the app, the command line and the core tell each other
-//!   (`docs/ARCHITECTURE.md`)
 
 pub mod cache;
 pub mod fileops;

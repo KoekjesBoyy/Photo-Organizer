@@ -8,7 +8,7 @@ Nothing here is part of the app. [`RESULTS.md`](RESULTS.md) has all measurements
 | `slim_models.py` | makes the two small text networks of the app from the official files |
 | `finder_channels.npz` | what `slim_models.py` measured on real photos |
 | `demo/races.py` | makes three demo races of freely licensed photos |
-| `demo/pictures.mjs` | takes every picture in the manuals, in both languages, from the real app |
+| `demo/pictures.mjs` | takes pictures of every screen, in both languages, from the real app |
 | `round2/` | the raw results behind round 2 in `RESULTS.md` |
 
 ```bash
@@ -34,4 +34,4 @@ computer because they are not free to share.
 
 - In what is read (`ocr/`): raise `ENGINE` in `crates/mxsort-core/src/cache.rs`.
 - In the clues (`score.rs`): `mxsort features` and `fit_score.py --write`, see the top of that file.
-- In the screens: `demo/pictures.mjs`, so that the manuals show what people see.
+- In the screens: `demo/pictures.mjs`, so that the README shows what people see.

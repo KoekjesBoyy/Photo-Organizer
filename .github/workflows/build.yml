@@ -9,7 +9,7 @@ name: Build and release
 on:
   push:
     branches: [main, "wip/**"]
-    paths-ignore: ["docs/**", "**/*.md", "bench/**", "test-data/**"]
+    paths-ignore: ["**/*.md", ".github/images/**", "bench/**", "test-data/**"]
   workflow_dispatch:
 
 concurrency:

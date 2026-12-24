@@ -1,11 +1,12 @@
-// Takes the pictures of the manual: walks through the real app in Chrome, in both languages.
+// Takes pictures of every screen: walks through the real app in Chrome, in both languages.
 //
 //   python3 bench/demo/races.py <new folder>
 //   cargo build --profile ci -p mx-sorter --example browser
-//   node bench/demo/pictures.mjs <that folder> [nl|en] [picture ...]     → docs/img/<language>/
+//   node bench/demo/pictures.mjs <that folder> [nl|en] [picture ...]     → <that folder>/pictures/<language>/
 //
 // Everything is real: the races are read, sorted and put back again. With names of pictures
-// behind the language, only those are kept.
+// behind the language, only those are kept. What the README shows (.github/images, in English)
+// is replaced along with them.
 
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,6 +14,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const README = join(REPO, '.github/images');
 const DEMO = resolve(process.argv[2]);
 const LANGUAGES = process.argv[3] ? [process.argv[3]] : ['nl', 'en'];
 const ONLY = process.argv.slice(4);
@@ -101,7 +103,7 @@ async function load() {
 
 async function walk(language) {
   const settings = join(DEMO, language);
-  const out = join(REPO, 'docs/img', language);
+  const out = join(DEMO, 'pictures', language);
   rmSync(settings, { recursive: true, force: true });
   for (const [name] of [...EARLIER, [NEWEST]]) if (readdirSync(join(BASE, name)).some((f) => !f.endsWith('.JPG'))) throw new Error(`${name} is not as it was; make the races again`);
   mkdirSync(settings, { recursive: true });
@@ -114,7 +116,10 @@ async function walk(language) {
     await until('the photos', () => js('[...document.images].every((i) => i.complete || !i.checkVisibility() || i.getBoundingClientRect().top > innerHeight)'));
     await wait(500);
     const { data } = await send('Page.captureScreenshot', { format: 'webp', quality: 84 });
-    writeFileSync(join(out, name + '.webp'), Buffer.from(data, 'base64'));
+    const image = Buffer.from(data, 'base64');
+    writeFileSync(join(out, name + '.webp'), image);
+    const shown = join(README, name + '.webp');
+    if (language === 'en' && existsSync(shown)) writeFileSync(shown, image);
     console.log(`${language}/${name}`);
   }
   const allSorted = () => until('the end of the sorting', () => ask('get_run_status').then((p) => !p || ['done', 'error'].includes(p.phase)), 1800);

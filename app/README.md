@@ -1,8 +1,8 @@
 # The app
 
 The window around the engine, made with Tauri 2. The screens are in [`frontend`](frontend/README.md),
-everything else is in `src-tauri/src`. What the two can ask and tell each other is in
-[`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md), and the tests check that both sides keep to it.
+everything else is in `src-tauri/src`. What the screens can ask for is in `commands.rs`, what
+they are told during a run in `runner.rs`, and the tests check that both sides agree.
 
 | | |
 |---|---|

@@ -1,8 +1,7 @@
 # mxsort-core
 
 The engine of MX Sorter: reads the race numbers in motocross photos and sorts the photos into a
-folder per rider. Runs on the processor, without internet. How the parts work together is in
-[`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md).
+folder per rider. Runs on the processor, without internet.
 
 | | |
 |---|---|

@@ -1,4 +1,4 @@
-//! What the screens can ask for: one function per command of `docs/ARCHITECTURE.md`.
+//! What the screens can ask for: one function per command.
 //!
 //! Arguments are snake_case. A command that fails gives a [`Failure`]: a code the screens
 //! have a text for, and the details in English. Everything that touches a disk is `async`,
