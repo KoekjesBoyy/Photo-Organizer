@@ -1,34 +1,31 @@
-//! `mxsort-core` — the engine behind MX Sorter.
+//! `mxsort-core`, the engine of MX Sorter: it reads the race numbers in motocross photos and
+//! sorts the photos into a folder per rider. Everything runs on the computer itself.
 //!
-//! Everything runs offline on the CPU: text detection (DBNet) and CTC text
-//! recognition (SVTR-LCNet) from the PP-OCR family, executed with ONNX Runtime
-//! through the [`ort`] crate. The pre- and post-processing mirrors the Python
-//! `rapidocr_onnxruntime` reference implementation step by step, so results can be
-//! validated against it (see `bench/dump_rapidocr_ref.py`).
-//!
-//! On top of the OCR engine ([`ocr`]) the crate provides the sorting pipeline:
-//!
-//! * [`types`] — the JSON contract shared with the UI (`docs/ARCHITECTURE.md`)
-//! * [`scan`] — listing photos in a folder
-//! * [`plate`] — from text hits to a number-plate decision
-//! * [`burst`] — EXIF time, burst grouping and propagation
-//! * [`run`] — the orchestrated run (worker pool, manifest, progress)
-//! * [`manifest`], [`fileops`] — the undo log and safe file operations
-//! * [`review`] — unknown photos: listing and manual assignment
-//! * [`thumbs`] — thumbnails, crops and their cache
-//! * [`settings`] — `settings.json`
+//! * [`ocr`] finds the motorbikes in a photo and reads the numbers on each of them
+//! * [`score`] and [`plate`] decide which of those are race numbers, and how sure that is
+//! * [`recognize`] does that for many photos at once, [`cache`] remembers the readings
+//! * [`run`] is the whole job: find, read, decide, move
+//! * [`manifest`] and [`fileops`] are the record of a run, safe file operations and undo
+//! * [`race`] shows a sorted race and changes it by hand
+//! * [`together`] lets the photos of a race help each other, [`time`] knows when they were taken
+//! * [`types`] is what the app, the command line and the core tell each other
+//!   (`docs/ARCHITECTURE.md`)
 
-pub mod burst;
+pub mod cache;
 pub mod fileops;
 pub mod manifest;
 pub mod ocr;
 pub mod plate;
-pub mod review;
+pub mod race;
+pub mod recognize;
 pub mod run;
 pub mod scan;
+pub mod score;
 pub mod settings;
+pub mod system;
 pub mod thumbs;
+pub mod time;
+pub mod together;
 pub mod types;
 
-pub use ocr::{load_image_oriented, OcrEngine, OcrOptions, TextHit};
 pub use types::*;

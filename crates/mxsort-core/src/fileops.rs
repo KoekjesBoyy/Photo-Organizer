@@ -9,7 +9,6 @@ use anyhow::{bail, Context, Result};
 
 use crate::manifest::{file_identity, Entry, Manifest, Op};
 use crate::scan::MXSORTER_DIR;
-use crate::thumbs::thumbs_dir;
 use crate::types::UndoResult;
 
 /// Modified times this close (seconds) count as equal (FAT stores them with 2 s
@@ -259,7 +258,7 @@ pub fn remove_dir_if_empty(dir: &Path) -> bool {
 }
 
 /// Byte-for-byte comparison of two files (stops at the first difference).
-fn same_content(a: &Path, b: &Path) -> std::io::Result<bool> {
+pub(crate) fn same_content(a: &Path, b: &Path) -> std::io::Result<bool> {
     let mut fa = std::io::BufReader::with_capacity(1 << 16, std::fs::File::open(a)?);
     let mut fb = std::io::BufReader::with_capacity(1 << 16, std::fs::File::open(b)?);
     let mut ba = vec![0u8; 1 << 16];
@@ -342,10 +341,15 @@ fn verify_copy(entry: &Entry, dst: &Path, original: Option<&Path>) -> std::resul
 ///   deleted when it might be the last one.
 ///
 /// Afterwards the run's now-empty number/unknown folders are removed; when every entry
-/// succeeded `undone` is set and the run's thumbnail cache deleted; the manifest is
-/// saved either way. A run that is already undone is refused (undoing it again after a
-/// later run would move that run's files), as is a run whose manifest is gone.
+/// succeeded `undone` is set; the manifest is saved either way. A run that is already undone
+/// is refused (undoing it again after a later run would move that run's files), as is a run
+/// whose manifest is gone.
 pub fn undo(manifest: &mut Manifest) -> Result<UndoResult> {
+    undo_with(manifest, &mut |_, _| {})
+}
+
+/// [`undo`] that tells how far it is: files done, files in total.
+pub fn undo_with(manifest: &mut Manifest, progress: &mut dyn FnMut(usize, usize)) -> Result<UndoResult> {
     if manifest.undone {
         bail!("run {} has already been undone", manifest.run_id);
     }
@@ -362,15 +366,20 @@ pub fn undo(manifest: &mut Manifest) -> Result<UndoResult> {
     let mut dirs: BTreeSet<PathBuf> = BTreeSet::new();
     let mut reported_missing: HashSet<&str> = HashSet::new();
     let mut moves: HashMap<&str, Vec<&Entry>> = HashMap::new();
-    for e in manifest.entries.iter().filter(|e| e.op == Op::Move) {
+    for e in manifest.entries.iter().filter(|e| e.op == Op::Move && !e.gone) {
         moves.entry(e.src.as_str()).or_default().push(e);
     }
 
-    for entry in manifest.entries.iter().rev() {
+    let total = manifest.entries.len();
+    for (done, entry) in manifest.entries.iter().rev().enumerate() {
+        progress(done, total);
         let src = Path::new(&entry.src);
         let dst = Path::new(&entry.dst);
         if let Some(parent) = dst.parent() {
             dirs.insert(parent.to_path_buf());
+        }
+        if entry.gone {
+            continue; // a later entry says where this file went
         }
         match entry.op {
             Op::Move => {
@@ -420,15 +429,7 @@ pub fn undo(manifest: &mut Manifest) -> Result<UndoResult> {
         }
     }
 
-    if result.failed.is_empty() {
-        manifest.undone = true;
-        // The review cache of an undone run is useless; the folder is documented as safe to delete.
-        let thumbs = thumbs_dir(output, &manifest.run_id);
-        let _ = std::fs::remove_dir_all(&thumbs);
-        if let Some(parent) = thumbs.parent() {
-            let _ = std::fs::remove_dir(parent);
-        }
-    }
+    manifest.undone = result.failed.is_empty();
     manifest.save()?;
     Ok(result)
 }
@@ -449,8 +450,9 @@ mod tests {
             reason: if number.is_some() { Reason::Ocr } else { Reason::Unknown },
             candidates: vec![],
             timestamp: None,
-            crop_paths: vec![],
             resolved: false,
+            from: None,
+            gone: false,
             error: None,
             size: None,
             mtime_ms: None,
@@ -533,7 +535,6 @@ mod tests {
         assert_eq!(m.entries[0].size, Some(4));
         assert!(m.entries[0].mtime_ms.is_some());
         m.save().unwrap();
-        std::fs::create_dir_all(thumbs_dir(&output, &m.run_id)).unwrap();
 
         let r = undo(&mut m).unwrap();
         assert!(r.failed.is_empty(), "{:?}", r.failed);
@@ -548,7 +549,6 @@ mod tests {
         assert!(!output.join("42").exists());
         assert!(!output.join("Onbekend").exists());
         assert!(output.join(".mxsorter").exists(), "the manifest folder stays");
-        assert!(!thumbs_dir(&output, &m.run_id).exists(), "the thumb cache of an undone run is removed");
         assert!(m.undone);
         assert!(Manifest::load(&output, &m.run_id).unwrap().undone);
 

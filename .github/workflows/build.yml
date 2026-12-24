@@ -70,7 +70,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libgtk-3-dev
       - name: Core, command line and app tests
-        run: cargo test --profile ci -p mxsort-core -p mxsort-cli -p mx-sorter
+        run: cargo test --profile ci --no-fail-fast -p mxsort-core -p mxsort-cli -p mx-sorter
+      - name: Read the test photos (and see how long that takes here)
+        shell: bash
+        run: cargo run --profile ci -p mxsort-cli -- analyze crates/mxsort-core/tests/fixtures/*.jpg
 
   build:
     name: Installer (${{ matrix.name }})

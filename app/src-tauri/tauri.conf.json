@@ -10,29 +10,33 @@
     "windows": [
       {
         "title": "MX Sorter",
-        "width": 1200,
-        "height": 800,
-        "minWidth": 960,
-        "minHeight": 640,
+        "width": 1280,
+        "height": 820,
+        "minWidth": 880,
+        "minHeight": 560,
         "resizable": true,
-        "center": true
+        "center": true,
+        "backgroundColor": "#1e1e1e",
+        "theme": "Dark",
+        "dragDropEnabled": true
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; img-src 'self' photo: http://photo.localhost data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; frame-src 'none'"
     }
   },
   "bundle": {
     "active": true,
     "category": "Photography",
     "resources": {
-      "../../models/ch_PP-OCRv4_det_infer.onnx": "models/ch_PP-OCRv4_det_infer.onnx",
-      "../../models/en_PP-OCRv4_rec_infer.onnx": "models/en_PP-OCRv4_rec_infer.onnx",
-      "../../models/en_dict.txt": "models/en_dict.txt",
-      "../../models/MODELS.md": "models/MODELS.md"
+      "../../models/yolox_tiny.onnx": "models/yolox_tiny.onnx",
+      "../../models/finder.onnx": "models/finder.onnx",
+      "../../models/reader.onnx": "models/reader.onnx",
+      "../../models/MODELS.md": "models/MODELS.md",
+      "../../models/LICENSE-APACHE-2.0.txt": "models/LICENSE-APACHE-2.0.txt"
     },
-    "shortDescription": "Sort motocross photos into folders by number plate",
-    "longDescription": "MX Sorter is a free, offline desktop app that sorts motocross race photos into folders named after the rider's number plate. Uncertain photos go to an Unknown folder.",
+    "shortDescription": "Sorts motocross photos by race number",
+    "longDescription": "MX Sorter reads the race numbers in motocross photos and puts every photo in a folder per rider. Free, and everything happens on your own computer.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

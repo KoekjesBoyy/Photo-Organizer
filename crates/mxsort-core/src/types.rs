@@ -5,7 +5,11 @@
 //! `Settings` and `RunConfig` accept partial documents (`#[serde(default)]`) so that
 //! settings files written by older versions keep loading.
 
+use std::path::Path;
+
 use serde::{Deserialize, Serialize};
+
+use crate::plate::Reason;
 
 /// `"move"` (files leave the source folder) or `"copy"` (the source stays untouched).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -39,9 +43,10 @@ pub enum Language {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Theme {
-    #[default]
+    /// As the computer.
     Auto,
     Light,
+    #[default]
     Dark,
 }
 
@@ -59,22 +64,16 @@ pub struct StartListPreset {
 pub struct Settings {
     pub language: Language,
     pub theme: Theme,
+    /// In percent.
+    pub text_size: u16,
     pub file_mode: FileMode,
     /// 0..=100, HIGHER = more careful (more unknowns, fewer wrong folders).
     pub strictness: u8,
     pub burst_grouping: bool,
-    pub burst_gap_secs: f64,
     pub allow_letters: bool,
     pub multi_rider: MultiRider,
-    /// 0 = auto (cores - 1, clamped to 1..=6).
+    /// Photos read at the same time; 0 = as many as the computer can handle.
     pub threads: usize,
-    /// Short side of the image for text detection (pixels): the photo is scaled, up or
-    /// down, so its short side is this long (a 6000x4000 camera JPEG becomes 1440x960).
-    pub limit_side: u32,
-    /// Re-run photos that are still unknown at the larger `escalate_side`.
-    pub escalate: bool,
-    /// Short side of that second pass (pixels).
-    pub escalate_side: u32,
     pub include_subfolders: bool,
     /// Default output folder name, created inside the source folder.
     pub output_subfolder: String,
@@ -88,17 +87,14 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             language: Language::Auto,
-            theme: Theme::Auto,
+            theme: Theme::Dark,
+            text_size: 100,
             file_mode: FileMode::Move,
             strictness: 60,
             burst_grouping: true,
-            burst_gap_secs: 2.0,
             allow_letters: false,
             multi_rider: MultiRider::CopyToEach,
             threads: 0,
-            limit_side: 960,
-            escalate: true,
-            escalate_side: 1600,
             include_subfolders: false,
             output_subfolder: "Gesorteerd".to_string(),
             unknown_folder_name: "Onbekend".to_string(),
@@ -119,13 +115,9 @@ pub struct RunConfig {
     pub start_list: Vec<String>,
     pub strictness: u8,
     pub burst_grouping: bool,
-    pub burst_gap_secs: f64,
     pub allow_letters: bool,
     pub multi_rider: MultiRider,
     pub threads: usize,
-    pub limit_side: u32,
-    pub escalate: bool,
-    pub escalate_side: u32,
     pub include_subfolders: bool,
     pub unknown_folder_name: String,
 }
@@ -146,13 +138,9 @@ impl RunConfig {
             start_list: Vec::new(),
             strictness: s.strictness,
             burst_grouping: s.burst_grouping,
-            burst_gap_secs: s.burst_gap_secs,
             allow_letters: s.allow_letters,
             multi_rider: s.multi_rider,
             threads: s.threads,
-            limit_side: s.limit_side,
-            escalate: s.escalate,
-            escalate_side: s.escalate_side,
             include_subfolders: s.include_subfolders,
             unknown_folder_name: s.unknown_folder_name.clone(),
         }
@@ -165,8 +153,6 @@ pub struct ScanResult {
     pub path: String,
     pub photo_count: usize,
     pub total_bytes: u64,
-    /// Up to five file names, for the UI preview.
-    pub sample_files: Vec<String>,
     /// Photos found in subfolders (only counted when not scanning recursively).
     pub subfolder_photo_count: usize,
     /// Other, non-hidden, non-photo files in the scanned scope.
@@ -203,14 +189,25 @@ pub enum ItemStatus {
     Multi,
 }
 
+/// A photo that was just read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RecentItem {
-    /// Absolute path of the source photo.
-    pub file: String,
+    /// Photo id, see [`photo_id`].
+    pub id: String,
+    pub name: String,
     pub numbers: Vec<String>,
     pub status: ItemStatus,
-    /// 160 px JPEG data URL, if a thumbnail could be made.
-    pub thumb: Option<String>,
+}
+
+/// The photo shown large while the run is busy. Its picture was handed to
+/// [`Watcher::preview`](crate::run::Watcher::preview) just before.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Shown {
+    pub id: String,
+    pub name: String,
+    pub status: ItemStatus,
+    /// The numbers it gets, with their place in the photo.
+    pub numbers: Vec<Candidate>,
 }
 
 /// Live progress of a run (`run://progress` event, `get_run_status`).
@@ -220,13 +217,15 @@ pub struct Progress {
     pub phase: Phase,
     pub done: usize,
     pub total: usize,
+    /// Part of `done` that an earlier, stopped run had read already.
+    pub reused: usize,
+    /// Photos per second over the last few minutes, 0 when not known yet.
     pub per_sec: f64,
     pub eta_secs: Option<f64>,
-    /// Absolute path of the photo processed most recently.
-    pub current_file: Option<String>,
     pub counts: Counts,
     /// Newest first, at most 12 items.
     pub recent: Vec<RecentItem>,
+    pub shown: Option<Shown>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -259,6 +258,9 @@ pub struct RunResult {
     pub sorted: usize,
     pub unknown: usize,
     pub multi: usize,
+    /// Unknown photos nobody has looked at yet.
+    #[serde(default)]
+    pub open: usize,
     /// Sorted numerically, then alphabetically; a multi-rider photo counts once per number.
     pub per_number: Vec<NumberCount>,
     /// Absolute path of the unknown folder.
@@ -266,6 +268,8 @@ pub struct RunResult {
     /// Absolute path of the manifest (empty for a dry run or a run cancelled before moving).
     pub manifest_path: String,
     pub cancelled: bool,
+    #[serde(default)]
+    pub undone: bool,
     pub file_mode: FileMode,
     /// Photos that could not be moved/copied (left in place, not counted above).
     #[serde(default)]
@@ -300,47 +304,46 @@ pub struct RunSummary {
     pub crashed: bool,
 }
 
-/// A number the OCR considered, with its aggregated score.
+/// A number a photo might belong to.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Candidate {
     pub number: String,
+    /// Probability, 0..=1.
     pub score: f32,
-    /// Small JPEG data URL of the plate region (review screen); `null` in manifests.
+    /// Where it was read: `[left, top, width, height]` as shares of the photo.
     #[serde(default)]
-    pub crop: Option<String>,
+    pub area: Option<[f32; 4]>,
 }
 
-/// A photo close in time to an unknown one (review strip).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct BurstNeighbor {
-    /// Current absolute path.
-    pub file: String,
-    /// Number it was sorted to (manual assignments count), `null` if unknown.
-    pub number: Option<String>,
-    /// Position relative to the unknown photo in time order, -3..=3 (0 = the photo itself).
-    pub offset: i32,
-    pub thumb: Option<String>,
-}
-
-/// One photo awaiting manual review.
+/// One photo of a race as it is now.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct UnknownItem {
-    /// Current absolute path (inside the unknown folder).
-    pub file: String,
+pub struct Photo {
+    /// See [`photo_id`].
+    pub id: String,
     pub name: String,
-    /// EXIF time as `YYYY-MM-DDTHH:MM:SS.mmm` (no zone), or `null`.
-    pub timestamp: Option<String>,
-    /// Small 160 px JPEG data URL (big preview via `get_thumbnail`).
-    pub thumb: Option<String>,
+    /// Capture time `YYYY-MM-DDTHH:MM:SS.mmm` (no zone), or `null`.
+    pub time: Option<String>,
+    /// The folders it is in; none = the unknown folder.
+    pub numbers: Vec<String>,
+    /// Who decided that: the reader, a photo of the same burst, or a person.
+    pub by: Reason,
+    /// In the unknown folder and nobody has looked at it yet.
+    pub open: bool,
+    /// The most likely numbers first.
     pub candidates: Vec<Candidate>,
-    pub burst: Vec<BurstNeighbor>,
+    /// Why the photo could not be read (a damaged file).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct AssignResult {
-    pub file: String,
-    pub new_path: String,
-    pub number: Option<String>,
+/// Id of a photo: a hash of where it was before the run (16 hex digits).
+pub fn photo_id(original: &Path) -> String {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in original.to_string_lossy().as_bytes() {
+        h ^= *b as u64;
+        h = h.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    format!("{h:016x}")
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -391,35 +394,30 @@ mod tests {
         let s = Settings::default();
         let v = serde_json::to_value(&s).unwrap();
         assert_eq!(v["language"], "auto");
-        assert_eq!(v["theme"], "auto");
+        assert_eq!(v["theme"], "dark");
+        assert_eq!(v["text_size"], 100);
         assert_eq!(v["file_mode"], "move");
         assert_eq!(v["strictness"], 60);
         assert_eq!(v["burst_grouping"], true);
-        assert_eq!(v["burst_gap_secs"], 2.0);
         assert_eq!(v["allow_letters"], false);
         assert_eq!(v["multi_rider"], "copy_to_each");
         assert_eq!(v["threads"], 0);
-        assert_eq!(v["limit_side"], 960);
-        assert_eq!(v["escalate"], true);
-        assert_eq!(v["escalate_side"], 1600);
         assert_eq!(v["include_subfolders"], false);
         assert_eq!(v["output_subfolder"], "Gesorteerd");
         assert_eq!(v["unknown_folder_name"], "Onbekend");
         assert_eq!(v["last_source"], serde_json::Value::Null);
         assert_eq!(v["last_output"], serde_json::Value::Null);
         assert_eq!(v["start_lists"], serde_json::json!([]));
-        assert_eq!(v.as_object().unwrap().len(), 18);
+        assert_eq!(v.as_object().unwrap().len(), 15);
     }
 
     #[test]
     fn old_partial_settings_still_load() {
-        let s: Settings = serde_json::from_str(r#"{"strictness": 80, "file_mode": "copy"}"#).unwrap();
+        let s: Settings = serde_json::from_str(r#"{"strictness": 80, "file_mode": "copy", "limit_side": 960, "escalate": true}"#).unwrap();
         assert_eq!(s.strictness, 80);
         assert_eq!(s.file_mode, FileMode::Copy);
         assert_eq!(s.unknown_folder_name, "Onbekend");
         let c: RunConfig = serde_json::from_str(r#"{"source": "/a", "output": "/b"}"#).unwrap();
-        assert_eq!(c.limit_side, 960);
-        assert_eq!(c.escalate_side, 1600, "a pre-escalate_side config gets the default");
         assert_eq!(c.multi_rider, MultiRider::CopyToEach);
     }
 
@@ -441,20 +439,17 @@ mod tests {
             done: 1,
             total: 2,
             per_sec: 3.5,
+            reused: 0,
             eta_secs: None,
-            current_file: None,
             counts: Counts::default(),
-            recent: vec![RecentItem {
-                file: "/a.jpg".into(),
-                numbers: vec!["18".into()],
-                status: ItemStatus::Sorted,
-                thumb: None,
-            }],
+            recent: vec![RecentItem { id: photo_id(Path::new("/a.jpg")), name: "a.jpg".into(), numbers: vec!["18".into()], status: ItemStatus::Sorted }],
+            shown: None,
         };
         let v = serde_json::to_value(&p).unwrap();
         assert_eq!(v["eta_secs"], serde_json::Value::Null);
         assert_eq!(v["counts"]["sorted"], 0);
         assert_eq!(v["recent"][0]["status"], "sorted");
-        assert_eq!(v["recent"][0]["thumb"], serde_json::Value::Null);
+        assert_eq!(v["recent"][0]["id"].as_str().unwrap().len(), 16);
+        assert_eq!(v["shown"], serde_json::Value::Null);
     }
 }

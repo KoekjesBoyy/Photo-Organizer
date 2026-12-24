@@ -1,210 +1,216 @@
-//! Shared application state, managed by Tauri (`app.manage(AppState)`).
+//! Everything the app remembers while it runs (`app.manage(AppState)`).
 
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
+use std::time::Instant;
 
-use mxsort_core::manifest::{journal_path, manifest_path, validate_run_id};
-use mxsort_core::run;
+use mxsort_core::manifest::{self, Manifest};
+use mxsort_core::race::Race;
+use mxsort_core::recognize::find_models_dir;
 use mxsort_core::scan::DEFAULT_OUTPUT_SUBFOLDER;
 use mxsort_core::settings;
-use mxsort_core::types::{Progress, RunResult, Settings};
+use mxsort_core::types::{Progress, Settings};
 use tauri::{AppHandle, Manager, Runtime};
 
-/// The run that is currently executing on its own thread.
+use crate::pictures::{Shelf, Studio};
+use crate::races::{RaceInfo, Races};
+use crate::Failure;
+
+/// The run that is busy on its own thread.
 pub struct ActiveRun {
     pub run_id: String,
     pub cancel: Arc<AtomicBool>,
-    pub output: PathBuf,
-    pub join: Option<JoinHandle<()>>,
+    pub join: JoinHandle<()>,
 }
 
 pub struct AppState {
     pub settings: Mutex<Settings>,
-    pub settings_path: PathBuf,
-    /// Folder with the OCR models, if found at startup.
+    settings_file: PathBuf,
+    /// Folder with the networks, if found at the start.
     pub models_dir: Option<PathBuf>,
-    pub app_data_dir: PathBuf,
+    pub data_dir: PathBuf,
+    /// Readings and small pictures (see [`mxsort_core::cache`]).
+    pub cache_dir: PathBuf,
+    pub races: Mutex<Races>,
     pub active: Mutex<Option<ActiveRun>>,
-    /// Most recent progress of the current (or last) run.
-    pub last_progress: Arc<Mutex<Option<Progress>>>,
-    /// Results of runs finished in this session, by run id.
-    pub results: Mutex<HashMap<String, RunResult>>,
-    /// run id -> output folder, for commands that only receive a run id.
-    pub run_outputs: Mutex<HashMap<String, PathBuf>>,
+    /// Last report of the current (or last) run.
+    pub progress: Mutex<Option<Progress>>,
+    /// The race that is on the screen.
+    pub race: Mutex<Option<Race>>,
+    /// Photos of the contact sheet of a new race.
+    pub sample: Mutex<Vec<PathBuf>>,
+    pub live: Shelf,
+    pub views: Shelf,
+    pub studio: Studio,
+    /// When the window was asked to close during a run.
+    pub closing: Mutex<Option<Instant>>,
 }
 
-/// Lock a mutex, recovering from poisoning (a panicked run thread must not take the
-/// whole app down).
+/// Lock a mutex, also after another thread panicked with it.
 pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 impl AppState {
-    /// Resolve paths, load settings and locate the models.
+    /// Find the folders, load the settings and the list of races.
     ///
-    /// Models are looked up in this order: `$MXSORT_MODELS`, `<resource dir>/models`
-    /// (bundled; in dev the Tauri build script copies them to `target/<profile>/models`),
-    /// `<repo>/models` (dev fallback), then the core's exe-relative candidates.
+    /// The networks are looked for in `$MXSORT_MODELS`, the resources of the app, the
+    /// `models` folder of the repository (during development) and next to the program.
     ///
-    /// `$MXSORT_CONFIG_DIR`, when set, replaces both the app config dir (`settings.json`)
-    /// and the app data dir, so tests and portable installs never touch the user's own
-    /// settings.
+    /// `$MXSORT_CONFIG_DIR` replaces every folder the app keeps something in, so tests and
+    /// trials never touch the user's own settings.
     pub fn init<R: Runtime>(app: &AppHandle<R>) -> Result<Self, Box<dyn std::error::Error>> {
-        let override_dir = std::env::var_os("MXSORT_CONFIG_DIR").map(PathBuf::from).filter(|p| !p.as_os_str().is_empty());
-        let config_dir = match &override_dir {
-            Some(dir) => dir.clone(),
-            None => app.path().app_config_dir()?,
+        let own = std::env::var_os("MXSORT_CONFIG_DIR").map(PathBuf::from).filter(|p| !p.as_os_str().is_empty());
+        let (config_dir, data_dir, cache_dir) = match own {
+            Some(dir) => (dir.clone(), dir.clone(), dir.join("cache")),
+            None => {
+                let paths = app.path();
+                let config = paths.app_config_dir()?;
+                let data = paths.app_data_dir().unwrap_or_else(|_| config.clone());
+                let cache = paths.app_cache_dir().unwrap_or_else(|_| data.clone());
+                (config, data, cache.join("photos"))
+            }
         };
-        let app_data_dir = match &override_dir {
-            Some(dir) => dir.clone(),
-            None => app.path().app_data_dir().unwrap_or_else(|_| config_dir.clone()),
-        };
-        let settings_path = config_dir.join("settings.json");
-        let settings = settings::load(&settings_path);
-
         let mut hints: Vec<PathBuf> = Vec::new();
         match app.path().resource_dir() {
             Ok(dir) => hints.push(dir.join("models")),
             Err(e) => log::warn!("no resource dir: {e}"),
         }
         hints.push(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../models"));
-        let models_dir = run::find_models_dir(&hints);
+        let models_dir = find_models_dir(&hints);
         match &models_dir {
             Some(d) => log::info!("models: {}", d.display()),
-            None => log::error!("OCR models not found (looked in {hints:?} and next to the executable)"),
+            None => log::error!("models not found (looked in {hints:?} and next to the program)"),
         }
-        log::info!("settings: {}", settings_path.display());
+        log::info!("settings: {}, races: {}, pictures: {}", config_dir.display(), data_dir.display(), cache_dir.display());
+        Ok(Self::new(&config_dir, &data_dir, &cache_dir, models_dir))
+    }
 
-        Ok(Self {
+    pub fn new(config_dir: &Path, data_dir: &Path, cache_dir: &Path, models_dir: Option<PathBuf>) -> Self {
+        let settings_file = config_dir.join("settings.json");
+        let settings = settings::load(&settings_file);
+        let list = data_dir.join("races.json");
+        let races = Races::load(&list).unwrap_or_else(|| {
+            // The first start of a version with a list: begin with what the last one sorted.
+            let mut races = Races::new(&list);
+            for r in settings.last_output.iter().flat_map(|o| races_in(Path::new(o))) {
+                races.put(r);
+            }
+            races
+        });
+        Self {
             settings: Mutex::new(settings),
-            settings_path,
+            settings_file,
             models_dir,
-            app_data_dir,
+            data_dir: data_dir.to_path_buf(),
+            cache_dir: cache_dir.to_path_buf(),
+            races: Mutex::new(races),
             active: Mutex::new(None),
-            last_progress: Arc::new(Mutex::new(None)),
-            results: Mutex::new(HashMap::new()),
-            run_outputs: Mutex::new(HashMap::new()),
-        })
+            progress: Mutex::new(None),
+            race: Mutex::new(None),
+            sample: Mutex::new(Vec::new()),
+            live: Shelf::default(),
+            views: Shelf::default(),
+            studio: Studio::new(3),
+            closing: Mutex::new(None),
+        }
     }
 
     pub fn settings(&self) -> Settings {
         lock(&self.settings).clone()
     }
 
-    /// Store and persist settings (atomic write); returns what was saved.
-    pub fn save_settings(&self, s: Settings) -> Result<Settings, String> {
-        settings::save(&self.settings_path, &s).map_err(|e| format!("Could not save settings: {e:#}"))?;
+    /// Keep the settings; returns what was kept.
+    pub fn save_settings(&self, s: Settings) -> Result<Settings, Failure> {
+        settings::save(&self.settings_file, &s)?;
         *lock(&self.settings) = s.clone();
         Ok(s)
     }
 
-    /// Name of the default output folder inside the source folder.
-    pub fn default_output_subfolder(&self) -> String {
+    /// Name of the folder that is made inside the folder with photos.
+    pub fn output_subfolder(&self) -> String {
         let s = lock(&self.settings);
-        let name = s.output_subfolder.trim();
-        if name.is_empty() {
-            DEFAULT_OUTPUT_SUBFOLDER.to_string()
-        } else {
-            name.to_string()
+        match s.output_subfolder.trim() {
+            "" => DEFAULT_OUTPUT_SUBFOLDER.to_string(),
+            name => name.to_string(),
         }
     }
 
-    pub fn remember_run(&self, run_id: &str, output: &Path) {
-        lock(&self.run_outputs).insert(run_id.to_string(), output.to_path_buf());
+    /// Id of the run that is busy.
+    pub fn busy(&self) -> Option<String> {
+        lock(&self.active).as_ref().filter(|a| !a.join.is_finished()).map(|a| a.run_id.clone())
     }
 
-    /// Output folder of a run: known from this session, or found through the settings'
-    /// last output / last source.
-    pub fn output_for_run(&self, run_id: &str) -> Result<PathBuf, String> {
-        validate_run_id(run_id).map_err(|e| e.to_string())?;
-        if let Some(p) = lock(&self.run_outputs).get(run_id) {
-            return Ok(p.clone());
-        }
-        let s = self.settings();
-        let mut candidates: Vec<PathBuf> = Vec::new();
-        if let Some(o) = s.last_output.as_deref().filter(|o| !o.is_empty()) {
-            candidates.push(PathBuf::from(o));
-        }
-        if let Some(src) = s.last_source.as_deref().filter(|o| !o.is_empty()) {
-            candidates.push(Path::new(src).join(self.default_output_subfolder()));
-        }
-        for c in candidates {
-            // A crashed run may only have its journal.
-            if manifest_path(&c, run_id).is_file() || journal_path(&c, run_id).is_file() {
-                self.remember_run(run_id, &c);
-                return Ok(c);
-            }
-        }
-        Err(format!("No manifest found for run {run_id}"))
+    pub fn race_info(&self, run_id: &str) -> Result<RaceInfo, Failure> {
+        manifest::validate_run_id(run_id)?;
+        lock(&self.races).get(run_id).cloned().ok_or_else(|| Failure::new("not_found", format!("race {run_id} is not in the list")))
     }
 
-    /// `(run_id, output)` of the run in progress, if any.
-    pub fn active_run(&self) -> Option<(String, PathBuf)> {
-        lock(&self.active).as_ref().map(|a| (a.run_id.clone(), a.output.clone()))
+    /// Do something with a race; it is loaded when another one (or none) is on the screen.
+    pub fn with_race<T>(&self, run_id: &str, f: impl FnOnce(&mut Race) -> anyhow::Result<T>) -> Result<T, Failure> {
+        let info = self.race_info(run_id)?;
+        let mut race = lock(&self.race);
+        if race.as_ref().is_none_or(|r| r.manifest.run_id != run_id) {
+            *race = Some(Race::load(Path::new(&info.output), run_id)?);
+        }
+        Ok(f(race.as_mut().expect("just loaded"))?)
     }
+
+    /// Where a photo of a race is now.
+    pub fn photo_file(&self, run_id: &str, id: &str) -> Option<PathBuf> {
+        self.with_race(run_id, |r| Ok(r.file(id))).ok().flatten()
+    }
+}
+
+/// The races whose record is in this folder.
+pub fn races_in(output: &Path) -> Vec<RaceInfo> {
+    let runs = manifest::list_runs(output);
+    runs.iter().filter_map(|r| Manifest::load(output, &r.run_id).ok()).map(|m| RaceInfo::from_manifest(&m)).collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mxsort_core::manifest::Manifest;
+    use crate::races::RaceState;
     use mxsort_core::types::RunConfig;
 
-    fn state(settings: Settings, dir: &Path) -> AppState {
-        AppState {
-            settings: Mutex::new(settings),
-            settings_path: dir.join("settings.json"),
-            models_dir: None,
-            app_data_dir: dir.to_path_buf(),
-            active: Mutex::new(None),
-            last_progress: Arc::new(Mutex::new(None)),
-            results: Mutex::new(HashMap::new()),
-            run_outputs: Mutex::new(HashMap::new()),
-        }
+    #[test]
+    fn an_older_version_leaves_its_last_race() {
+        let tmp = tempfile::tempdir().unwrap();
+        let output = tmp.path().join("Lommel/Gesorteerd");
+        let config = RunConfig {
+            source: tmp.path().join("Lommel").to_string_lossy().into_owned(),
+            output: output.to_string_lossy().into_owned(),
+            ..RunConfig::default()
+        };
+        let mut m = Manifest::new("20260908-120000-0001", &config, "Onbekend");
+        m.finished_at = Some("2026-09-08T12:30:00+02:00".into());
+        m.save().unwrap();
+        let old = Settings { last_output: Some(config.output.clone()), ..Settings::default() };
+        settings::save(&tmp.path().join("app/settings.json"), &old).unwrap();
+
+        let start = || AppState::new(&tmp.path().join("app"), &tmp.path().join("app"), &tmp.path().join("cache"), None);
+        let races = lock(&start().races).all();
+        assert_eq!(races.len(), 1);
+        assert_eq!((races[0].name.as_str(), races[0].state), ("Lommel", RaceState::Done));
+
+        // Taken off the list it stays away.
+        lock(&start().races).remove("20260908-120000-0001");
+        assert!(lock(&start().races).all().is_empty());
     }
 
     #[test]
-    fn run_output_lookup_and_settings_persist() {
+    fn settings_are_kept() {
         let tmp = tempfile::tempdir().unwrap();
-        let source = tmp.path().join("photos");
-        let output = source.join("Gesorteerd");
-        std::fs::create_dir_all(&source).unwrap();
-        let mut cfg = RunConfig::default();
-        cfg.source = source.to_string_lossy().into_owned();
-        cfg.output = output.to_string_lossy().into_owned();
-        Manifest::new("20260908-120000-0001", &cfg, "Onbekend").save().unwrap();
-
-        // nothing known, no settings: not found
-        let st = state(Settings::default(), tmp.path());
-        assert!(st.output_for_run("20260908-120000-0001").unwrap_err().contains("No manifest"));
-        assert!(st.output_for_run("../x").is_err());
-
-        // found through last_source/<output_subfolder>
-        let mut s = Settings::default();
-        s.last_source = Some(cfg.source.clone());
-        let st = state(s, tmp.path());
-        assert_eq!(st.output_for_run("20260908-120000-0001").unwrap(), output);
-        assert!(lock(&st.run_outputs).contains_key("20260908-120000-0001"), "remembered");
-
-        // found through last_output
-        let mut s = Settings::default();
-        s.last_output = Some(cfg.output.clone());
-        let st = state(s, tmp.path());
-        assert_eq!(st.output_for_run("20260908-120000-0001").unwrap(), output);
-
-        // explicit registration wins
-        st.remember_run("20260908-120000-0002", Path::new("/elsewhere"));
-        assert_eq!(st.output_for_run("20260908-120000-0002").unwrap(), PathBuf::from("/elsewhere"));
-
-        // save_settings writes the file and updates the in-memory copy
-        let mut s = st.settings();
-        s.strictness = 75;
-        st.save_settings(s).unwrap();
-        assert_eq!(st.settings().strictness, 75);
-        assert_eq!(settings::load(&st.settings_path).strictness, 75);
-        assert_eq!(st.default_output_subfolder(), "Gesorteerd");
+        let start = || AppState::new(tmp.path(), tmp.path(), &tmp.path().join("cache"), None);
+        let s = start();
+        assert_eq!(s.output_subfolder(), "Gesorteerd");
+        s.save_settings(Settings { strictness: 75, output_subfolder: " ".into(), ..s.settings() }).unwrap();
+        assert_eq!(start().settings().strictness, 75);
+        assert_eq!(start().output_subfolder(), "Gesorteerd");
+        assert_eq!(s.race_info("../x").unwrap_err().code, "failed");
+        assert_eq!(s.race_info("20260908-120000-0001").unwrap_err().code, "not_found");
     }
 }

@@ -3,7 +3,7 @@ name = "mxsort-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Core library of MX Sorter: offline PP-OCR (ONNX Runtime, CPU) number-plate reading"
+description = "Core library of MX Sorter: reads race numbers in photos, offline, and sorts them into folders"
 
 [lib]
 name = "mxsort_core"
@@ -25,8 +25,8 @@ base64 = "0.22"
 log = "0.4"
 fastrand = "2"
 
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [dev-dependencies]
 tempfile = "3"
-
-[[example]]
-name = "ocr_image"

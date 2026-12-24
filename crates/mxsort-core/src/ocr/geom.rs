@@ -1,9 +1,14 @@
 //! Geometry used by the DB post-processing: convex hull, minimum-area rectangle
-//! (`cv2.minAreaRect`), rapidocr's point ordering rules, polygon mean score and
-//! the reading-order sort of boxes.
+//! (`cv2.minAreaRect`), rapidocr's point ordering rules and the polygon mean score.
 
 /// A quadrilateral, 4 points `[x, y]`, ordered top-left, top-right, bottom-right, bottom-left.
 pub type Quad = [[f32; 2]; 4];
+
+/// Distance between two corners.
+#[inline]
+pub fn side(a: [f32; 2], b: [f32; 2]) -> f32 {
+    (a[0] - b[0]).hypot(a[1] - b[1])
+}
 
 /// Andrew's monotone chain convex hull; returns the hull counter-clockwise
 /// (in image coordinates where y grows downwards this appears clockwise).
@@ -328,31 +333,6 @@ fn bresenham(x0: i64, y0: i64, x1: i64, y1: i64, set: &mut impl FnMut(i64, i64))
     }
 }
 
-/// rapidocr `sorted_boxes`: top-to-bottom by the top-left corner's y, and
-/// left-to-right within runs whose y differ by less than 10 px.
-pub fn sort_reading_order<T>(items: &mut [T], quad_of: impl Fn(&T) -> Quad) {
-    items.sort_by(|a, b| {
-        let (qa, qb) = (quad_of(a), quad_of(b));
-        (qa[0][1], qa[0][0]).partial_cmp(&(qb[0][1], qb[0][0])).unwrap_or(std::cmp::Ordering::Equal)
-    });
-    let n = items.len();
-    if n < 2 {
-        return;
-    }
-    for i in 0..n - 1 {
-        let mut j = i as isize;
-        while j >= 0 {
-            let (a, b) = (quad_of(&items[j as usize]), quad_of(&items[j as usize + 1]));
-            if (b[0][1] - a[0][1]).abs() < 10.0 && b[0][0] < a[0][0] {
-                items.swap(j as usize, j as usize + 1);
-                j -= 1;
-            } else {
-                break;
-            }
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -420,15 +400,5 @@ mod tests {
         let bigger = [[1.0, 0.0], [9.0, 0.0], [9.0, 9.0], [1.0, 9.0]];
         let m = polygon_mean(&map, w, h, &bigger);
         assert!(m > 0.2 && m < 0.3, "{m}");
-    }
-
-    #[test]
-    fn reading_order_sort() {
-        let q = |x: f32, y: f32| -> Quad { [[x, y], [x + 10.0, y], [x + 10.0, y + 5.0], [x, y + 5.0]] };
-        let mut boxes = vec![q(50.0, 100.0), q(10.0, 104.0), q(30.0, 20.0)];
-        sort_reading_order(&mut boxes, |b| *b);
-        assert_eq!(boxes[0][0], [30.0, 20.0]);
-        assert_eq!(boxes[1][0], [10.0, 104.0]);
-        assert_eq!(boxes[2][0], [50.0, 100.0]);
     }
 }

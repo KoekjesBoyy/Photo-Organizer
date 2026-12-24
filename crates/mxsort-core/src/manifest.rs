@@ -1,13 +1,13 @@
-//! The run manifest: `<output>/.mxsorter/run-<run_id>.json`, one entry per physical file
-//! operation. Undo replays it backwards; the review screen reads the unknown entries.
+//! The record of a run: what was going to happen with every photo, what did happen, and what
+//! was changed by hand afterwards. Undo replays it backwards.
 //!
-//! Next to it lives the **journal** `<output>/.mxsorter/run-<run_id>.jsonl`: one JSON line
-//! per completed file operation, flushed immediately, written *before* the operation
-//! counts as done in memory. The `.json` is only written periodically and at the end, so
-//! after a crash, force-quit or power loss the journal is the complete record;
-//! [`Manifest::load`] merges journal lines that are missing from the `.json`.
+//! The **journal** `<output>/.mxsorter/run-<run_id>.jsonl` is the truth. It starts with the
+//! run itself and the complete plan, then gets one line per file operation, written right
+//! after the operation. Next to it `<output>/.mxsorter/run-<run_id>.json` is a copy that is
+//! easier to read; it is written now and then and may lag behind. [`Manifest::load`]
+//! combines the two, so after a crash or a power cut nothing is missing.
 
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::{BufRead, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 
@@ -17,9 +17,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::plate::Reason;
 use crate::scan::MXSORTER_DIR;
-use crate::types::{Candidate, FailedFile, FileMode, RunConfig, RunSummary};
+use crate::types::{Candidate, FailedFile, FileMode, NumberCount, RunConfig, RunResult, RunSummary};
 
-pub const MANIFEST_VERSION: u32 = 1;
+pub const MANIFEST_VERSION: u32 = 2;
 
 /// Physical operation recorded in an entry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -54,12 +54,15 @@ pub struct Entry {
     /// Capture time `YYYY-MM-DDTHH:MM:SS.mmm`.
     #[serde(default)]
     pub timestamp: Option<String>,
-    /// Cached candidate crops (JPEG files), aligned with `candidates`.
-    #[serde(default)]
-    pub crop_paths: Vec<String>,
-    /// An unknown entry the user has dealt with (assigned or explicitly left).
+    /// In the unknown folder because a person looked and left it there.
     #[serde(default)]
     pub resolved: bool,
+    /// Moved by hand from here: the entry that had put it there is `gone`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    /// There is no file at `dst` any more: it went to another folder, or was a copy too many.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub gone: bool,
     /// Why the photo could not be analysed (corrupt file, ...); such photos go to the unknown folder.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
@@ -71,7 +74,29 @@ pub struct Entry {
     pub mtime_ms: Option<i64>,
 }
 
+/// What is going to happen with one photo. This is decided for all photos before the first
+/// one moves, so that an interrupted run can finish exactly what it started.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Planned {
+    pub src: String,
+    /// The photo itself goes to the first one, copies to the others; none = unknown.
+    pub numbers: Vec<String>,
+    pub confidence: f32,
+    pub reason: Reason,
+    #[serde(default)]
+    pub candidates: Vec<Candidate>,
+    #[serde(default)]
+    pub timestamp: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+}
+
 impl Entry {
+    /// In the unknown folder, and nobody has looked at it yet.
+    pub fn is_open(&self) -> bool {
+        self.number.is_none() && !self.resolved && !self.gone
+    }
+
     /// Record the size and modified time of the file now at `dst` (best effort).
     pub fn with_identity_of(mut self, path: &Path) -> Self {
         if let Some((size, mtime_ms)) = file_identity(path) {
@@ -172,20 +197,13 @@ impl Manifest {
         Ok(path)
     }
 
-    /// Load a run: the `.json` manifest, completed with any journal lines it lacks. A run
-    /// whose `.json` is missing or unreadable (crash before the first save, disk full,
-    /// ...) is rebuilt from the journal alone.
+    /// Load a run: the `.json` file completed with what only the journal knows. A missing or
+    /// unreadable `.json` is no problem, the journal is enough.
     pub fn load(output: &Path, run_id: &str) -> Result<Self> {
         validate_run_id(run_id)?;
         let path = manifest_path(output, run_id);
-        let jpath = journal_path(output, run_id);
         let json = if path.exists() { Some(Self::load_path(&path)) } else { None };
-        // A `.json` with `finished_at` that is at least as new as the journal was written
-        // after the last operation (the final save, an undo, an assignment): it is
-        // complete and the journal need not be read again. An assignment whose save
-        // failed leaves the journal newer, so its entry is still merged.
-        let complete = matches!(&json, Some(Ok(m)) if m.finished_at.is_some()) && !newer_than(&jpath, &path);
-        let journal = if complete { None } else { read_journal(&jpath) };
+        let journal = read_journal(&journal_path(output, run_id));
         match (json, journal) {
             (Some(Ok(m)), None) => Ok(m),
             (Some(Ok(mut m)), Some(j)) => {
@@ -220,13 +238,44 @@ impl Manifest {
         m
     }
 
-    /// Add journal records that are not in this manifest (same `src`, `dst` and `op`),
-    /// and the journal's end-of-run record when the manifest has none.
+    /// Add what only the journal knows. Both lists have the same order, the one in the
+    /// `.json` may just stop earlier; a photo can come back to a folder it was in before,
+    /// so equal entries are counted, not only recognised.
     fn merge_journal(&mut self, j: JournalData) {
-        let mut seen: HashSet<(String, String, Op)> = self.entries.iter().map(|e| (e.src.clone(), e.dst.clone(), e.op)).collect();
-        for e in j.entries {
-            if seen.insert((e.src.clone(), e.dst.clone(), e.op)) {
-                self.entries.push(e);
+        let key = |e: &Entry| (e.src.clone(), e.dst.clone(), e.op);
+        let mut known: HashMap<(String, String, Op), Vec<usize>> = HashMap::new();
+        for (i, e) in self.entries.iter().enumerate().rev() {
+            known.entry(key(e)).or_default().push(i);
+        }
+        // Entry that put a file at a path, among those seen so far.
+        let mut at: HashMap<String, usize> = HashMap::new();
+        let mut last_of: HashMap<String, usize> = HashMap::new();
+        for event in j.events {
+            match event {
+                Event::Entry(e) => {
+                    let i = match known.get_mut(&key(&e)).and_then(Vec::pop) {
+                        Some(i) => i,
+                        None => {
+                            self.entries.push(*e);
+                            self.entries.len() - 1
+                        }
+                    };
+                    if let Some(old) = self.entries[i].from.as_ref().and_then(|f| at.get(f)) {
+                        self.entries[*old].gone = true;
+                    }
+                    at.insert(self.entries[i].dst.clone(), i);
+                    last_of.insert(self.entries[i].src.clone(), i);
+                }
+                Event::Gone(dst) => {
+                    if let Some(i) = at.get(&dst) {
+                        self.entries[*i].gone = true;
+                    }
+                }
+                Event::Seen(src, seen) => {
+                    if let Some(i) = last_of.get(&src) {
+                        self.entries[*i].resolved = seen;
+                    }
+                }
             }
         }
         let mut seen_failed: HashSet<(String, String)> = self.failed.iter().map(|f| (f.file.clone(), f.message.clone())).collect();
@@ -239,11 +288,70 @@ impl Manifest {
             if let Some(end) = j.finished {
                 self.finished_at = Some(end.finished_at);
                 self.cancelled = end.cancelled;
-                self.stats = end.stats;
             }
         }
-        if self.stats.failed < self.failed.len() {
-            self.stats.failed = self.failed.len();
+        self.recount();
+    }
+
+    /// Bring `stats` up to date with the entries.
+    pub fn recount(&mut self) {
+        let mut folders: HashMap<&str, usize> = HashMap::new();
+        for e in self.entries.iter().filter(|e| !e.gone) {
+            *folders.entry(e.src.as_str()).or_default() += usize::from(e.number.is_some());
+        }
+        self.stats = Stats {
+            total: folders.len(),
+            sorted: folders.values().filter(|n| **n == 1).count(),
+            unknown: folders.values().filter(|n| **n == 0).count(),
+            multi: folders.values().filter(|n| **n > 1).count(),
+            failed: self.failed.len(),
+        };
+    }
+
+    /// Photos in the unknown folder that nobody has looked at yet.
+    pub fn open(&self) -> usize {
+        self.entries.iter().filter(|e| e.is_open()).count()
+    }
+
+    /// Photos per number, in the order of the numbers.
+    pub fn per_number(&self) -> Vec<NumberCount> {
+        let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+        for n in self.entries.iter().filter(|e| !e.gone).filter_map(|e| e.number.as_deref()) {
+            *counts.entry(n).or_default() += 1;
+        }
+        let mut v: Vec<NumberCount> = counts.into_iter().map(|(n, count)| NumberCount { number: n.to_string(), count }).collect();
+        v.sort_by_key(|n| number_sort_key(&n.number));
+        v
+    }
+
+    /// The report of the run as it is now.
+    pub fn result(&self) -> RunResult {
+        let finished_at = self.finished_at.clone().unwrap_or_default();
+        let time = |t: &str| chrono::DateTime::parse_from_rfc3339(t).ok();
+        let duration_secs = match (time(&self.started_at), time(&finished_at)) {
+            (Some(a), Some(b)) => (b - a).num_milliseconds().max(0) as f64 / 1000.0,
+            _ => 0.0,
+        };
+        RunResult {
+            run_id: self.run_id.clone(),
+            source: self.source.clone(),
+            output: self.output.clone(),
+            started_at: self.started_at.clone(),
+            finished_at,
+            duration_secs,
+            total: self.stats.total,
+            sorted: self.stats.sorted,
+            unknown: self.stats.unknown,
+            multi: self.stats.multi,
+            open: self.open(),
+            per_number: self.per_number(),
+            unknown_folder: self.unknown_folder.clone(),
+            manifest_path: self.path().to_string_lossy().into_owned(),
+            cancelled: self.cancelled,
+            undone: self.undone,
+            file_mode: self.config.file_mode,
+            failed_count: self.failed.len(),
+            failed: self.failed.clone(),
         }
     }
 
@@ -262,6 +370,12 @@ impl Manifest {
             crashed: self.finished_at.is_none() && !self.cancelled,
         }
     }
+}
+
+/// Sort numbers numerically, then alphabetically ("7" < "18" < "18A" < "100").
+pub fn number_sort_key(n: &str) -> (u32, String) {
+    let digits: String = n.chars().take_while(|c| c.is_ascii_digit()).collect();
+    (digits.parse().unwrap_or(u32::MAX), n[digits.len()..].to_string())
 }
 
 /// `<output>/.mxsorter`
@@ -364,34 +478,41 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
 enum JournalLine {
     /// First line: the manifest without entries (so a run can be rebuilt without its `.json`).
     Header { run: Manifest },
-    Entry { entry: Entry },
+    /// The decision for every photo, before the first file operation.
+    Plan { photos: Vec<Planned> },
+    Entry { entry: Box<Entry> },
+    /// The file at `dst` was a copy too many and is not there any more.
+    Gone { dst: String },
+    /// A person looked at this unknown photo and left it there (or took that back).
+    Seen { src: String, seen: bool },
     Failed { file: String, message: String },
     Finished { finished_at: String, cancelled: bool, stats: Stats },
+    /// A stopped run goes on: the `finished` line before this one does not count.
+    Resumed,
+}
+
+/// The lines that change where a photo is, in their order.
+#[derive(Debug, Clone)]
+enum Event {
+    Entry(Box<Entry>),
+    Gone(String),
+    Seen(String, bool),
 }
 
 #[derive(Debug, Clone, Default)]
 struct Finished {
     finished_at: String,
     cancelled: bool,
-    stats: Stats,
 }
 
 /// Everything read back from a journal file.
 #[derive(Debug, Clone, Default)]
 struct JournalData {
     header: Option<Manifest>,
-    entries: Vec<Entry>,
+    plan: Option<Vec<Planned>>,
+    events: Vec<Event>,
     failed: Vec<FailedFile>,
     finished: Option<Finished>,
-}
-
-/// `true` when `a` exists and was modified after `b` (or `b`'s time cannot be read).
-fn newer_than(a: &Path, b: &Path) -> bool {
-    let Ok(ta) = std::fs::metadata(a).and_then(|m| m.modified()) else { return false };
-    match std::fs::metadata(b).and_then(|m| m.modified()) {
-        Ok(tb) => ta > tb,
-        Err(_) => true,
-    }
 }
 
 /// `true` for an empty file or one whose last byte is `\n`.
@@ -424,15 +545,23 @@ fn read_journal(path: &Path) -> Option<JournalData> {
         }
         match serde_json::from_str::<JournalLine>(&line) {
             Ok(JournalLine::Header { run }) => data.header = Some(run),
-            Ok(JournalLine::Entry { entry }) => data.entries.push(entry),
+            Ok(JournalLine::Plan { photos }) => data.plan = Some(photos),
+            Ok(JournalLine::Entry { entry }) => data.events.push(Event::Entry(entry)),
+            Ok(JournalLine::Gone { dst }) => data.events.push(Event::Gone(dst)),
+            Ok(JournalLine::Seen { src, seen }) => data.events.push(Event::Seen(src, seen)),
             Ok(JournalLine::Failed { file, message }) => data.failed.push(FailedFile { file, message }),
-            Ok(JournalLine::Finished { finished_at, cancelled, stats }) => {
-                data.finished = Some(Finished { finished_at, cancelled, stats })
-            }
+            Ok(JournalLine::Finished { finished_at, cancelled, .. }) => data.finished = Some(Finished { finished_at, cancelled }),
+            Ok(JournalLine::Resumed) => data.finished = None,
             Err(e) => log::warn!("{}: skipping line {}: {e}", path.display(), n + 1),
         }
     }
     Some(data)
+}
+
+/// The plan of a run, when it got as far as making one.
+pub fn read_plan(output: &Path, run_id: &str) -> Option<Vec<Planned>> {
+    validate_run_id(run_id).ok()?;
+    read_journal(&journal_path(output, run_id))?.plan
 }
 
 /// Append-only record of a run's file operations (see the module docs).
@@ -498,9 +627,30 @@ impl Journal {
         self.file.write_all(&bytes).and_then(|()| self.file.flush()).with_context(|| format!("writing journal {}", self.path.display()))
     }
 
+    /// Record what is going to happen, on disk before this returns.
+    pub fn plan(&mut self, photos: &[Planned]) -> Result<()> {
+        self.write_line(&JournalLine::Plan { photos: photos.to_vec() })?;
+        self.sync()
+    }
+
     /// Record a completed file operation (written and flushed before returning).
     pub fn entry(&mut self, entry: &Entry) -> Result<()> {
-        self.write_line(&JournalLine::Entry { entry: entry.clone() })
+        self.write_line(&JournalLine::Entry { entry: Box::new(entry.clone()) })
+    }
+
+    /// Record that the copy at `dst` was removed.
+    pub fn gone(&mut self, dst: &str) -> Result<()> {
+        self.write_line(&JournalLine::Gone { dst: dst.to_string() })
+    }
+
+    /// Record that a person looked at an unknown photo and left it there.
+    pub fn seen(&mut self, src: &str, seen: bool) -> Result<()> {
+        self.write_line(&JournalLine::Seen { src: src.to_string(), seen })
+    }
+
+    /// Record that a stopped run goes on.
+    pub fn resumed(&mut self) -> Result<()> {
+        self.write_line(&JournalLine::Resumed)
     }
 
     /// Record a photo that could not be moved/copied.
@@ -536,10 +686,11 @@ mod tests {
             number: number.map(str::to_string),
             confidence: 0.91,
             reason: if number.is_some() { Reason::Ocr } else { Reason::Unknown },
-            candidates: vec![Candidate { number: "18".into(), score: 0.91, crop: None }],
+            candidates: vec![Candidate { number: "18".into(), score: 0.91, area: None }],
             timestamp: Some("2026-09-08T12:00:00.000".into()),
-            crop_paths: vec![],
             resolved: false,
+            from: None,
+            gone: false,
             error: None,
             size: Some(4),
             mtime_ms: Some(1_757_332_800_000),
@@ -668,23 +819,70 @@ mod tests {
         assert_eq!(loaded.finished_at.as_deref(), Some("2026-09-08T13:05:00+02:00"));
         assert_eq!(loaded.stats.total, 2);
         assert!(!loaded.summary().crashed);
+    }
 
-        // A finished, complete .json: the journal is not consulted (a stale line is ignored) ...
-        loaded.save().unwrap();
-        let stale = entry("/s/zzz.jpg", "/o/1/zzz.jpg", Op::Move, Some("1"));
-        {
-            let mut j = Journal::open_append(&loaded).unwrap();
-            j.entry(&stale).unwrap();
+    /// Changes made by hand are in the journal only, until the next save.
+    #[test]
+    fn changes_by_hand_are_read_back_in_order() {
+        let dir = tempfile::tempdir().unwrap();
+        let output = dir.path().join("out");
+        let mut cfg = RunConfig::default();
+        cfg.output = output.to_string_lossy().into_owned();
+        let mut m = Manifest::new("20260908-140000-0001", &cfg, "Onbekend");
+        let mut j = Journal::create(&m).unwrap();
+        let plan = vec![Planned {
+            src: "/s/a.jpg".into(),
+            numbers: vec!["18".into(), "42".into()],
+            confidence: 0.9,
+            reason: Reason::Ocr,
+            candidates: vec![],
+            timestamp: None,
+            error: None,
+        }];
+        j.plan(&plan).unwrap();
+        for e in [
+            entry("/s/a.jpg", "/o/18/a.jpg", Op::Move, Some("18")),
+            entry("/s/a.jpg", "/o/42/a.jpg", Op::Copy, Some("42")),
+            entry("/s/b.jpg", "/o/Onbekend/b.jpg", Op::Move, None),
+        ] {
+            j.entry(&e).unwrap();
+            m.entries.push(e);
         }
-        let old = std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_600_000_000);
-        std::fs::OpenOptions::new().write(true).open(loaded.journal_path()).unwrap().set_modified(old).unwrap();
-        assert_eq!(Manifest::load(&output, &m.run_id).unwrap().entries.len(), 3);
-        // ... unless the journal is newer than the .json: an assignment whose save failed.
-        let now = std::time::SystemTime::now() + std::time::Duration::from_secs(5);
-        std::fs::OpenOptions::new().write(true).open(loaded.journal_path()).unwrap().set_modified(now).unwrap();
-        let merged = Manifest::load(&output, &m.run_id).unwrap();
-        assert_eq!(merged.entries.len(), 4);
-        assert_eq!(merged.entries[3].src, "/s/zzz.jpg");
+        m.finished_at = Some(now_rfc3339());
+        m.recount();
+        assert_eq!(m.stats, Stats { total: 2, sorted: 0, unknown: 1, multi: 1, failed: 0 });
+        j.finish(&m).unwrap();
+        m.save().unwrap();
+
+        // a: 18 -> 7 -> 18 again, and the copy in 42 goes. b: looked at and left.
+        let moved = |from: &str, dst: &str, n: &str| Entry { from: Some(from.into()), reason: Reason::Manual, ..entry("/s/a.jpg", dst, Op::Move, Some(n)) };
+        j.entry(&moved("/o/18/a.jpg", "/o/7/a.jpg", "7")).unwrap();
+        j.entry(&moved("/o/7/a.jpg", "/o/18/a.jpg", "18")).unwrap();
+        j.gone("/o/42/a.jpg").unwrap();
+        j.seen("/s/b.jpg", true).unwrap();
+        for round in 0..2 {
+            let loaded = Manifest::load(&output, &m.run_id).unwrap();
+            let state: Vec<(&str, bool)> = loaded.entries.iter().map(|e| (e.dst.as_str(), e.gone)).collect();
+            let want = [("/o/18/a.jpg", true), ("/o/42/a.jpg", true), ("/o/Onbekend/b.jpg", false), ("/o/7/a.jpg", true), ("/o/18/a.jpg", false)];
+            assert_eq!(state, want, "round {round}");
+            assert!(loaded.entries[2].resolved && loaded.open() == 0);
+            assert_eq!(loaded.stats, Stats { total: 2, sorted: 1, unknown: 1, multi: 0, failed: 0 });
+            assert_eq!(loaded.per_number(), vec![NumberCount { number: "18".into(), count: 1 }]);
+            loaded.save().unwrap(); // the second round reads the same from the .json
+        }
+        assert_eq!(read_plan(&output, &m.run_id).unwrap(), plan);
+
+        // Stopped and going on: only the end after that counts.
+        j.resumed().unwrap();
+        std::fs::remove_file(m.path()).unwrap();
+        assert!(Manifest::load(&output, &m.run_id).unwrap().finished_at.is_none());
+    }
+
+    #[test]
+    fn number_ordering() {
+        let mut v = vec!["100", "18A", "7", "18", "abc", "1"];
+        v.sort_by_key(|n| number_sort_key(n));
+        assert_eq!(v, vec!["1", "7", "18", "18A", "100", "abc"]);
     }
 
     #[test]

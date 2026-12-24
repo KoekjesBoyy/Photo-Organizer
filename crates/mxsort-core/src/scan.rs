@@ -121,31 +121,25 @@ pub fn list_photos(root: &Path, recursive: bool, exclude: &[PathBuf]) -> Vec<Pat
     walker(root, recursive, exclude).photos
 }
 
-/// Inspect a source folder. `output` is the planned output folder (excluded from the
-/// scan and checked for an earlier run); `None` means `<path>/Gesorteerd`.
-pub fn scan_folder(path: &Path, recursive: bool, output: Option<&Path>) -> Result<ScanResult> {
+/// Inspect a source folder; also gives the photos. `output` is the planned output folder
+/// (excluded from the scan and checked for an earlier run); `None` means `<path>/Gesorteerd`.
+pub fn scan_folder(path: &Path, recursive: bool, output: Option<&Path>) -> Result<(ScanResult, Vec<PathBuf>)> {
     let meta = std::fs::metadata(path).with_context(|| format!("cannot open folder {}", path.display()))?;
     if !meta.is_dir() {
         anyhow::bail!("{} is not a folder", path.display());
     }
     let output: PathBuf = output.map(Path::to_path_buf).unwrap_or_else(|| path.join(DEFAULT_OUTPUT_SUBFOLDER));
     let w = walker(path, recursive, std::slice::from_ref(&output));
-    let sample_files = w
-        .photos
-        .iter()
-        .take(5)
-        .filter_map(|p| p.file_name().and_then(OsStr::to_str).map(str::to_string))
-        .collect();
     let already_sorted = path.join(MXSORTER_DIR).exists() || output.join(MXSORTER_DIR).exists();
-    Ok(ScanResult {
+    let result = ScanResult {
         path: path.to_string_lossy().into_owned(),
         photo_count: w.photos.len(),
         total_bytes: w.total_bytes,
-        sample_files,
         subfolder_photo_count: w.subfolder_photos,
         unsupported_count: w.unsupported,
         already_sorted,
-    })
+    };
+    Ok((result, w.photos))
 }
 
 #[cfg(test)]
@@ -183,17 +177,16 @@ mod tests {
         let all = list_photos(root, true, &[]);
         assert_eq!(all.len(), 5);
 
-        let s = scan_folder(root, false, None).unwrap();
-        assert_eq!(s.photo_count, 2);
+        let (s, photos) = scan_folder(root, false, None).unwrap();
+        assert_eq!((s.photo_count, photos), (2, flat));
         assert_eq!(s.subfolder_photo_count, 2);
         assert_eq!(s.unsupported_count, 1);
         assert!(s.already_sorted, "output/.mxsorter exists");
-        assert_eq!(s.sample_files, vec!["a.JPG", "b.jpeg"]);
         assert_eq!(s.total_bytes, 2);
 
         let fresh = tempfile::tempdir().unwrap();
         touch(&fresh.path().join("x.webp"));
-        let s = scan_folder(fresh.path(), true, None).unwrap();
+        let (s, _) = scan_folder(fresh.path(), true, None).unwrap();
         assert!(!s.already_sorted);
         assert_eq!(s.photo_count, 1);
     }
