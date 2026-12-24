@@ -21,12 +21,13 @@ image comes from Wikimedia Commons or Openverse under a free licence, and
 | `collect.py` | yes | The tool that originally searched Commons/Openverse and built the manifest (only needed to rebuild or extend the set) |
 | `raw/` | **no** (gitignored) | The downloaded JPEGs, `wm_<pageid>.jpg` (Wikimedia Commons) and `ov_<id>.jpg` (Openverse) |
 
-Current set: **{{TOTAL}} JPEG photos** ({{WM}} from Wikimedia Commons, {{OV}} from
-Openverse), long side >= 800 px (Commons files were fetched at 2400 px wide),
-each file <= 20 MB, deduplicated by SHA-256. By the title/category heuristic
-roughly {{RIDER_PCT}} % are rider-on-bike race photos, {{NEUTRAL_PCT}} % are
-unclassified motocross photos (mostly also riders) and {{NEG_PCT}} % are
-deliberate negatives.
+Current set: **360 JPEG photos** (290 from Wikimedia Commons, 70 from Openverse), long side
+>= 800 px (Commons files were fetched at 2400 px wide), each file <= 20 MB, deduplicated by
+SHA-256. 304 of them are rider-on-bike race photos by title and category; the other 56 are
+unclassified. What is really in them is in `labels.json`, see `LABELS.md`.
+
+`web/` is a second set, for tuning: the labels of 361 photos from the open web and the list of
+where they came from. Those photos are not free to share, so they are only on Luca's computer.
 
 ## Re-downloading
 

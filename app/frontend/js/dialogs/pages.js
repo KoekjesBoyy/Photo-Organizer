@@ -3,6 +3,7 @@
 import { h, fill, button } from '../dom.js';
 import { icon } from '../icons.js';
 import { t } from '../i18n.js';
+import { showDialog } from '../widgets.js';
 
 /** `pages`: `[[name, icon, text, () => content], …]`. Gives a function that closes it. */
 export function pagesDialog(title, pages, first = pages[0][0]) {
@@ -21,8 +22,7 @@ export function pagesDialog(title, pages, first = pages[0][0]) {
   show(first);
   el.addEventListener('close', () => el.remove());
   el.addEventListener('keydown', (e) => e.stopPropagation());
-  document.body.append(el);
-  el.showModal();
+  showDialog(el);
   el.querySelector('.dialog-foot .btn').focus();
   return { close: () => el.close(), page: () => current };
 }

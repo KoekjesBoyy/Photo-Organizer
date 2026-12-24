@@ -17,12 +17,16 @@ mod state;
 #[cfg(test)]
 mod tests;
 
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+use mxsort_core::plate::PlateOptions;
+use mxsort_core::recognize::{recognize_photos, RecognizeParams};
 use mxsort_core::run::NoRoom;
 use mxsort_core::types::Theme;
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager, Runtime, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, RunEvent, Runtime, WindowEvent};
 
 use state::lock;
 
@@ -113,7 +117,7 @@ pub fn build_app<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            commands::ping,
+            commands::ready,
             commands::get_app_info,
             commands::get_settings,
             commands::save_settings,
@@ -148,8 +152,35 @@ fn fit_the_screen<R: Runtime>(app: &AppHandle<R>) {
     }
 }
 
+/// `mx-sorter --check <photo>...` starts as always, reads these photos with what has been
+/// installed, and stops. GitHub does this with every installer before it is published.
+fn check(state: &AppState, photos: &[PathBuf]) -> Result<(), String> {
+    let started = Instant::now();
+    while !state.drawn.load(Ordering::Relaxed) {
+        if started.elapsed() > Duration::from_secs(60) {
+            return Err("the first screen did not come".into());
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    let models_dir = state.models_dir.as_deref().ok_or("the models are missing")?;
+    let plate = PlateOptions::default();
+    let params = RecognizeParams { models_dir, threads: 1, plate: &plate, start_list: None, cache: None, keep_readings: false, thorough: false };
+    let read = recognize_photos(photos, &params, &AtomicBool::new(false), &|o, _| {
+        log::info!("{}: {:?} in {:.0} ms", o.path.display(), o.analysis.numbers, o.ms);
+    });
+    match read.map_err(|e| format!("{e:#}"))?.iter().flatten().filter(|o| !o.analysis.numbers.is_empty()).count() {
+        n if n == photos.len() => Ok(()),
+        n => Err(format!("a number in {n} of {} photos", photos.len())),
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // With NVIDIA's own driver the window can stay empty (a known problem of WebKitGTK).
+    #[cfg(target_os = "linux")]
+    if std::path::Path::new("/proc/driver/nvidia").exists() {
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    }
     init_logging();
     // A second start (an impatient double click) shows the window that is there: two of them
     // could move the same photos.
@@ -162,9 +193,19 @@ pub fn run() {
     build_app(builder)
         .build(tauri::generate_context!())
         .expect("error while starting MX Sorter")
-        .run(|app, event| {
-            if let tauri::RunEvent::Exit = event {
-                runner::stop_and_wait(&app.state::<AppState>(), Duration::from_secs(5));
+        .run(|app, event| match event {
+            RunEvent::Ready => {
+                let mut asked = std::env::args_os().skip(1);
+                if asked.next().is_some_and(|a| a == "--check") {
+                    let (app, photos) = (app.clone(), asked.map(PathBuf::from).collect::<Vec<_>>());
+                    std::thread::spawn(move || {
+                        let result = check(&app.state::<AppState>(), &photos);
+                        log::info!("check: {result:?}");
+                        std::process::exit(result.is_err().into()); // `app.exit` loses the code on a Mac
+                    });
+                }
             }
+            RunEvent::Exit => runner::stop_and_wait(&app.state::<AppState>(), Duration::from_secs(5)),
+            _ => {}
         });
 }

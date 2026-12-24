@@ -11,6 +11,8 @@ use crate::plate::{is_single_edit, normalize_token, split_tokens, StartList};
 
 /// Two boxes that share this much of the smaller one are the same plate.
 const SAME_PLATE: f32 = 0.6;
+/// Two bikes that share this much of the smaller one may be the same bike, found twice.
+const SAME_BIKE: f32 = 0.3;
 /// A longer number read this clearly at the same spot wins from its cut-off part.
 const LONGER_MIN: f32 = 0.6;
 /// Read with at least this certainty, a number is what it says: the start list may doubt it
@@ -103,10 +105,12 @@ pub fn numbers(r: &Reading, rules: &Rules) -> Vec<Scored> {
             }
         }
     }
-    // "14" next to a believable "414" is the same plate, cut off.
-    let whole: Vec<(String, f32)> = out.iter().map(|s| (s.number.clone(), s.p)).collect();
+    // "14" next to a believable "414" is the same plate, cut off, unless it is on a bike that
+    // stands apart: then both ride there. One digit is a piece wherever it is.
+    let whole: Vec<(String, f32, Vec<u8>)> = out.iter().map(|s| (s.number.clone(), s.p, s.riders.clone())).collect();
     for s in &mut out {
-        if whole.iter().any(|(n, p)| *n != s.number && n.contains(s.number.as_str()) && *p >= 0.35 * s.p) {
+        let piece_of = |n: &str, riders: &[u8]| *n != s.number && n.contains(s.number.as_str()) && (s.number.len() == 1 || same_bike(r, riders, &s.riders));
+        if whole.iter().any(|(n, p, riders)| *p >= 0.35 * s.p && piece_of(n, riders)) {
             s.p *= 0.3;
         }
     }
@@ -176,8 +180,14 @@ fn bounds(q: &Quad) -> [f32; 4] {
     q.iter().fold([f32::MAX, f32::MAX, f32::MIN, f32::MIN], |b, p| [b[0].min(p[0]), b[1].min(p[1]), b[2].max(p[0]), b[3].max(p[1])])
 }
 
-fn overlap(a: &Quad, b: &Quad) -> f32 {
-    let (a, b) = (bounds(a), bounds(b));
+/// Whether one of these riders may be one of the others.
+fn same_bike(r: &Reading, a: &[u8], b: &[u8]) -> bool {
+    let bike = |i: &u8| r.riders[*i as usize].bike;
+    a.iter().any(|i| b.iter().any(|j| i == j || shared(bike(i), bike(j)) > SAME_BIKE))
+}
+
+/// The part of the smaller box that lies in the other one.
+fn shared(a: [f32; 4], b: [f32; 4]) -> f32 {
     let (w, h) = (a[2].min(b[2]) - a[0].max(b[0]), a[3].min(b[3]) - a[1].max(b[1]));
     if w <= 0.0 || h <= 0.0 {
         return 0.0;
@@ -191,7 +201,7 @@ fn group(spots: &[Spot]) -> Vec<Vec<&Spot>> {
     order.sort_by(|a, b| b.found.total_cmp(&a.found));
     let mut groups: Vec<Vec<&Spot>> = Vec::new();
     for s in order {
-        match groups.iter_mut().find(|g| g.iter().any(|o| overlap(&s.quad, &o.quad) > SAME_PLATE)) {
+        match groups.iter_mut().find(|g| g.iter().any(|o| shared(bounds(&s.quad), bounds(&o.quad)) > SAME_PLATE)) {
             Some(g) => g.push(s),
             None => groups.push(vec![s]),
         }
@@ -445,13 +455,26 @@ mod tests {
 
     #[test]
     fn a_part_of_a_number_is_not_another_rider() {
-        let mut r = two_riders();
-        for look in 0..2 {
-            r.spots.push(plate_of(0, look, 0.999, ["414"; 4]));
-            r.spots.push(plate_of(1, look, 0.97, ["14"; 4]));
-        }
-        let n = found(&r, &Rules::default());
-        assert_eq!(n[0].0, "414");
-        assert!(n[1].1 < 0.4, "{n:?}");
+        let both = |long: &str, part: &str, apart: bool| {
+            let mut r = two_riders();
+            if !apart {
+                // The same bike, found twice.
+                r.riders[1].bike = [r.riders[0].bike[0] + 60.0, r.riders[0].bike[1], r.riders[0].bike[2] + 60.0, r.riders[0].bike[3]];
+            }
+            for look in 0..2 {
+                r.spots.push(plate_of(0, look, 0.999, [long; 4]));
+                r.spots.push(plate_of(1, look, 0.999, [part; 4]));
+            }
+            let n = found(&r, &Rules::default());
+            [long, part].map(|w| n.iter().find(|(n, _)| n == w).unwrap().1)
+        };
+        let [whole, part] = both("414", "14", false);
+        assert!(whole > 0.85 && part < 0.4, "{whole} {part}");
+        // 242 and 42 next to each other are two riders.
+        let [whole, part] = both("242", "42", true);
+        assert!(whole > 0.85 && part > 0.85, "{whole} {part}");
+        // A loose digit is nearly always a piece of a number.
+        let [whole, part] = both("236", "3", true);
+        assert!(whole > 0.85 && part < 0.4, "{whole} {part}");
     }
 }

@@ -8,6 +8,8 @@
   --font: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Ubuntu", "Cantarell", "Noto Sans", sans-serif;
   /* The narrow bold digits of a number plate. */
   --font-plate: "Bahnschrift SemiBold Condensed", "Bahnschrift", "DIN Condensed", "Roboto Condensed", "Ubuntu Condensed", "Liberation Sans Narrow", "Arial Narrow", sans-serif;
+  /* How far those digits sit above the middle of their line: every font differs, app.js measures it. */
+  --lift: 0em;
 
   --page: #1e1e1e; /* where there is text */
   --canvas: #1b1b1b; /* where there are photos */
@@ -227,7 +229,7 @@ input[type="range"]:hover::-webkit-slider-thumb { background: var(--text); }
 
 .plate {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
-  min-width: calc(27 * var(--u)); height: calc(20 * var(--u)); padding: 0 calc(5 * var(--u));
+  min-width: calc(27 * var(--u)); height: calc(20 * var(--u)); padding: calc(2 * max(0em, var(--lift))) calc(5 * var(--u)) calc(-2 * min(0em, var(--lift)));
   background: var(--plate); color: var(--plate-text); border: 1px solid var(--plate-edge); border-radius: calc(3 * var(--u));
   font: 700 calc(16 * var(--u)) / 1 var(--font-plate); font-stretch: condensed; letter-spacing: .02em;
 }

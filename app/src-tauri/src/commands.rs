@@ -35,9 +35,11 @@ async fn away<T: Send + 'static>(f: impl FnOnce() -> Answer<T> + Send + 'static)
     tauri::async_runtime::spawn_blocking(f).await.map_err(|e| Failure::new("failed", format!("it stopped halfway: {e}")))?
 }
 
+/// The first screen has been drawn.
 #[tauri::command(rename_all = "snake_case")]
-pub fn ping() -> &'static str {
-    "pong"
+pub fn ready(state: State<'_, AppState>) {
+    log::info!("the first screen is there");
+    state.drawn.store(true, Ordering::Relaxed);
 }
 
 #[tauri::command(rename_all = "snake_case")]

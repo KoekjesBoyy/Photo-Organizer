@@ -51,6 +51,13 @@ def training_rows(photos):
     return np.array(X, float), np.array(y, float), np.array(w)
 
 
+def shared(a, b):
+    """The part of the smaller box that lies in the other one."""
+    w, h = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+    smallest = min((x[2] - x[0]) * (x[3] - x[1]) for x in (a, b))
+    return w * h / max(smallest, 1e-6) if w > 0 and h > 0 else 0.0
+
+
 def numbers(photo, weights):
     """The same rules as `score::numbers`."""
     last = max((r["looks"] for r in photo["plates"]), default=0)
@@ -63,9 +70,15 @@ def numbers(photo, weights):
             out[n], seen[n] = p, 1
         elif seen[n] < 3:
             out[n], seen[n] = 1 - (1 - out[n]) * (1 - p), seen[n] + 1
+    riders = {n: {i for r in rows if r["number"] == n for i in r["riders"]} for n in out}
+    bikes = photo["bikes"]
+
+    def same_bike(a, b):
+        return any(i == j or shared(bikes[i], bikes[j]) > 0.3 for i in riders[a] for j in riders[b])
+
     whole = dict(out)
     for n in out:
-        if any(m != n and n in m and p >= 0.35 * out[n] for m, p in whole.items()):
+        if any(m != n and n in m and p >= 0.35 * out[n] and (len(n) == 1 or same_bike(m, n)) for m, p in whole.items()):
             out[n] *= 0.3
     return out
 

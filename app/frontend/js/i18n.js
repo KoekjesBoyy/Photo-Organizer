@@ -24,6 +24,9 @@ export function t(key, values = {}) {
   return text;
 }
 
+/** Text `key` in every language. */
+export const everyLanguage = (key) => [nl[key], en[key]];
+
 /** A text that is a list: `[[heading, paragraph, …], …]`. */
 export const list = (key) => texts[key] ?? [];
 

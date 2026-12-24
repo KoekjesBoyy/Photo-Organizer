@@ -67,6 +67,17 @@ export class Race {
     return this.startList.size > 0 && !this.startList.has(number);
   }
 
+  /** Easy to read, but not on the start list. */
+  isClearUnlisted({ number, score }) {
+    return score >= this.unlistedFrom && this.isUnlisted(number);
+  }
+
+  /** The numbers worth pointing out in a photo; more guesses when it has none yet. */
+  marks(photo) {
+    const worth = (c) => c.score >= (photo.open ? 0.1 : 0.2) || this.isClearUnlisted(c);
+    return photo.candidates.map((c) => ({ ...c, sure: photo.numbers.includes(c.number) })).filter((c) => c.sure || worth(c));
+  }
+
   /**
    * Numbers that would have been good enough without the start list, on more than one photo:
    * `[{ number, photos }]`, most photos first.
@@ -75,8 +86,9 @@ export class Race {
     const found = new Map();
     for (const p of this.startList.size ? this.photos : []) {
       if (p.by === 'manual') continue;
-      for (const { number, score } of p.candidates) {
-        if (score < this.unlistedFrom || this.startList.has(number) || p.numbers.includes(number)) continue;
+      for (const c of p.candidates) {
+        const { number } = c;
+        if (!this.isClearUnlisted(c) || p.numbers.includes(number)) continue;
         if (found.has(number)) found.get(number).push(p);
         else found.set(number, [p]);
       }

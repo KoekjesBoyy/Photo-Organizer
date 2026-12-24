@@ -47,6 +47,8 @@ pub struct AppState {
     pub studio: Studio,
     /// When the window was asked to close during a run.
     pub closing: Mutex<Option<Instant>>,
+    /// The first screen has been drawn.
+    pub drawn: AtomicBool,
 }
 
 /// Lock a mutex, also after another thread panicked with it.
@@ -117,6 +119,7 @@ impl AppState {
             plates: Shelf::new(60),
             studio: Studio::new(3),
             closing: Mutex::new(None),
+            drawn: AtomicBool::new(false),
         }
     }
 

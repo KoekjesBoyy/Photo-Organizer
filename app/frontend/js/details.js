@@ -44,7 +44,8 @@ export const sureness = (p) => t(p >= 0.7 ? 'sure.likely' : p >= 0.35 ? 'sure.ma
 
 /** Numbers to choose from, each with a reason. */
 export function suggestions(photo, race, pick, { skip = [] } = {}) {
-  const read = photo.candidates.filter((c) => !skip.includes(c.number)).slice(0, 4).map((c) => ({ number: c.number, why: !race.isUnlisted(c.number) ? sureness(c.score) : t(race.riders.has(c.number) ? 'sure.rider' : 'sure.unlisted'), at: photo.candidates.indexOf(c) }));
+  const marked = race.marks(photo).map((c) => c.number);
+  const read = photo.candidates.filter((c) => !skip.includes(c.number)).filter((c, i) => i < 4 || marked.includes(c.number)).map((c) => ({ number: c.number, why: !race.isUnlisted(c.number) ? sureness(c.score) : t(race.riders.has(c.number) ? 'sure.rider' : 'sure.unlisted'), at: photo.candidates.indexOf(c) }));
   const near = race.around(photo).filter((n) => !skip.includes(n.number) && !read.some((r) => r.number === n.number))
     .map((n) => ({ number: n.number, why: t(n.ms < 0 ? 'near.before' : 'near.after', { n: Math.max(1, Math.round(Math.abs(n.ms) / 1000)) }) }));
   const list = [...read, ...near];
@@ -90,7 +91,7 @@ export class Details {
         h('h3', null, one ? t('details.numbers') : t('details.several', { photos: photos(list.length) })),
         this.field,
         one ? this.origin(photo) : null,
-        h('p', { class: 'small faint' }, t(one ? 'details.hint' : 'details.hint.several')),
+        h('p', { class: 'small faint' }, t(!one ? 'details.hint.several' : photo.open ? 'details.hint.open' : 'details.hint')),
         one && suggestions(photo, this.race, (n) => this.save(list, [...photo.numbers, n]), { skip: photo.numbers }),
         list.some((p) => p.open || p.numbers.length) && button(t('do.noNumber'), () => this.noNumber(list), { look: 'wide quiet line', icon: 'noNumber' })),
       one && h('div', { class: 'side-part' }, h('h3', null, t('details.photo')), h('dl', { class: 'facts' },
@@ -105,7 +106,7 @@ export class Details {
   }
 
   origin(photo) {
-    const text = photo.open ? (photo.error ? null : t('by.nobody')) : t({ ocr: 'by.reader', burst: 'by.series', manual: photo.numbers.length ? 'by.hand' : 'by.hand.none', unknown: 'by.nobody' }[photo.by]);
+    const text = photo.open ? (photo.error ? null : t(photo.candidates.length ? 'by.unsure' : 'by.nobody')) : t({ ocr: 'by.reader', burst: 'by.series', manual: photo.numbers.length ? 'by.hand' : 'by.hand.none', unknown: 'by.nobody' }[photo.by]);
     return text && h('p', { class: 'origin small muted' }, icon({ ocr: 'number', burst: 'clock', manual: 'hand' }[photo.by] ?? 'question'), text);
   }
 

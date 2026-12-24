@@ -1,56 +1,53 @@
 # MX Sorter
 
-Free, offline desktop app that sorts motocross race photos into folders per rider
-**number plate**. Made for a photographer who shoots ~8000 photos per race and sorted them
-by hand. No subscription, no cloud, no account: the recognition runs locally with small
-ONNX models that work on a weak laptop (CPU only).
+Sorts motocross photos into a folder per race number. Free, for Windows, Mac and Linux, and
+everything happens on your own computer.
 
-- Pick the folder with race photos → Start → every photo lands in `Gesorteerd/<number>/`.
-- Photos the AI is not sure about go to `Gesorteerd/Onbekend/` (Unknown) and can be
-  reviewed one by one in the app with big previews and keyboard shortcuts.
-- Nothing is ever deleted or overwritten; every run can be undone with one click.
-- Optional rider start list makes recognition much more precise.
-- Burst grouping: frames shot within 2 s of a recognised frame inherit its number.
-- Dutch and English interface, light and dark theme.
+![A sorted race in MX Sorter](docs/img/en/race.webp)
 
-## How it works
+**[Download](https://github.com/KoekjesBoyy/Photo-Organizer/releases/latest)** ·
+[Handleiding](docs/HANDLEIDING.md) · [User guide](docs/USER-GUIDE.md) ·
+[What is new](CHANGELOG.md)
 
-`JPEG → EXIF orientation/time → downscale (long side 960) → DB text detection (PP-OCRv4 mobile,
-4.7 MB) → CTC recognition (PP-OCRv4 English, 7.6 MB) → number-plate candidate scoring →
-decision (sorted / multi-rider / unknown) → burst smoothing → move or copy + undo manifest`
+- Choose the folder with the photos of a race. Every photo goes to the folder of its rider, and
+  a photo with several riders to each of them.
+- When the computer is not certain, it does not guess: those photos are kept apart and you type
+  the number yourself, one after another or a whole series at once.
+- Nothing is overwritten or deleted, and everything can be put back.
+- It is made for thousands of photos on an ordinary, older laptop. Stop whenever you like and
+  continue later.
+- With the start list of the race it finds many more numbers and makes fewer mistakes.
+- Dutch and English, dark and light, large text.
 
-Everything is Rust (`crates/mxsort-core`) using ONNX Runtime through the `ort` crate;
-the desktop shell is Tauri 2 with a static HTML/CSS/JS frontend (`app/`).
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the pipeline and the UI/backend contract.
+## For developers
 
-## Repository layout
+| | |
+|---|---|
+| [`crates/mxsort-core`](crates/mxsort-core/README.md) | the engine, in Rust: finds the riders, reads the numbers, moves the photos |
+| [`crates/mxsort-cli`](crates/mxsort-cli/src/main.rs) | `mxsort`: the same from the command line, and for measuring |
+| [`app/src-tauri`](app/README.md) | the desktop app (Tauri 2) |
+| [`app/frontend`](app/frontend/README.md) | the screens: plain HTML, CSS and JavaScript |
+| [`models`](models/MODELS.md) | the three networks |
+| [`bench`](bench/README.md) | measurements, and the scripts behind the networks and the pictures |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | how it works, and what the screens and the engine tell each other |
 
-```
-crates/mxsort-core/   sorting engine (OCR, scoring, burst grouping, file ops, undo)
-crates/mxsort-cli/    command-line tool: run / undo / analyze / eval
-app/src-tauri/        Tauri 2 desktop shell (commands + events)
-app/frontend/         UI (NL/EN), open in a browser with the mock bridge for UI work
-models/               ONNX models + dictionaries (Apache-2.0), see models/MODELS.md
-bench/                Python benchmark harness + Apple Vision reference (dev only)
-test-data/            openly licensed test photo manifest + ground-truth labels
-docs/                 architecture, user guide
-.github/workflows/    CI build for macOS (arm64 + Intel), Windows, Linux
-```
-
-## Build
-
-Prerequisites: Rust stable, Node ≥ 18 (Tauri CLI only), platform deps from
-https://tauri.app/start/prerequisites/.
+Rust comes by itself with [rustup](https://rustup.rs) (the version is in `rust-toolchain.toml`);
+the installers also need Node 18 or newer and what
+[Tauri needs](https://tauri.app/start/prerequisites/).
 
 ```bash
-cd app && npm install && npx tauri build          # release bundles in target/release/bundle/
+cargo test --profile ci --workspace                                     # all tests
+cargo run --profile ci -p mxsort-cli -- analyze photo.jpg                # what is read in a photo
+cargo run --profile ci -p mx-sorter                                      # the app
+cargo run --profile ci -p mx-sorter --example browser -- 8765 "/photos"  # the app in a browser
+cd app && npm ci && npx tauri build                                      # the installer
 ```
 
-Debug run: `cargo run -p mx-sorter` from the repo root, or `npx tauri build --debug --bundles app`.
-CLI: `cargo build --release -p mxsort-cli` → `target/release/mxsort run <photo folder>`.
+**A new version** is one number: change `version` in `Cargo.toml`, write what is new in
+`CHANGELOG.md` and push to `main`. GitHub then tests everything, builds the installers for
+Windows, Mac and Linux, starts each of them to read real photos, and publishes the release.
 
-Cross-platform bundles are built by GitHub Actions on every push to `main` (see the Actions tab).
+## Licence
 
-## License
-
-App code: MIT. Bundled models: Apache-2.0 (PaddleOCR / RapidOCR), see `models/MODELS.md`.
+The app is [MIT](LICENSE). The networks and ONNX Runtime have their own free licences, see
+[`models/MODELS.md`](models/MODELS.md).

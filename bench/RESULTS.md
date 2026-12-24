@@ -1,6 +1,129 @@
-# MX Sorter - evaluation of the Rust pipeline on the labelled test set
+# MX Sorter - how well does it read?
 
 Newest round first. Every number is a real `mxsort eval` run unless marked "offline".
+
+# Round 3 - one rider at a time, and a score that means something
+
+Date: 2026-12-24, version 0.2.0. Machine: Apple M5 Pro. The networks are in
+`models/MODELS.md`. "Old" is version 0.1, the end of round 2, built again and measured on the
+same day, with the same photos and with six photos at a time, like the new one.
+
+## Two sets of photos
+
+| | photos | with a readable number | riders | |
+|---|---:|---:|---:|---|
+| **A**, the exam: `test-data/labels.json` | 360 | 191 | 319 | only measured; in this round nothing was chosen or fitted with it |
+| **B**, for tuning: `test-data/web/labels.json` | 361 | 219 | 603 | chose the looks, fitted the weights |
+
+A holds many parked bikes, museum pieces and old scans. B looks more like a race: action, mud,
+groups, starts. Round 2 was tuned on A, so there the old version is at an advantage.
+
+## Old and new
+
+| | with a number: right / wrong / unknown | without, yet sorted | photos in a wrong folder | riders found | one photo, one thread |
+|---|---:|---:|---:|---:|---:|
+| A, old | 75 / 5 / 111 | 4 | 9 = 2.5 % | 85 | 989 ms |
+| **A, new** | **71 / 2 / 118** | **1** | **3 = 0.8 %** | **103** | **400 ms** |
+| B, old | 63 / 12 / 144 | 11 | 23 = 6.4 % | 80 | 1119 ms |
+| **B, new** | **100 / 9 / 110** | **1** | **10 = 2.8 %** | **230** | **657 ms** |
+
+*Right*: at least one rider right and none wrong. *Riders found* counts every rider in every
+photo, because each of them should get it (319 and 603; the labels also have four that the app never
+gives, such as H1 and 1265).
+
+So on the exam the new version sorts four photos fewer, but gives more riders their photo, makes a
+third of the mistakes and takes less than half the time. On photos like those of a race it sorts
+over half as many again, finds nearly three times as many riders and makes less than half the
+mistakes.
+
+B was used to fit the weights. Is its row too good, then? No: when every photo is judged by weights
+that were fitted without it (`bench/fit_score.py`), the result is the same.
+
+| needs at least | right / wrong / unknown | without, yet sorted | wrong folder | riders found |
+|---|---:|---:|---:|---:|
+| 0.85 | 101 / 9 / 108 | 2 | 3.0 % | 249 |
+| 0.90 | 89 / 9 / 120 | 0 | 2.5 % | 225 |
+
+In that check the score also means what it says: of the numbers between 0.90 and 0.95, 97 % are
+right.
+
+## Strictness
+
+| strictness | needs at least | A: right / wrong / unknown | A: wrong folder | B: right / wrong / unknown | B: wrong folder |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0.60 | 79 / 4 / 108 | 1.7 % | 112 / 18 / 89 | 6.1 % |
+| **60** | **0.87** | **71 / 2 / 118** | **0.8 %** | **100 / 9 / 110** | **2.8 %** |
+| 100 | 0.97 | 14 / 0 / 177 | 0 % | 34 / 1 / 184 | 0.3 % |
+
+## With a start list
+
+The best thing a user can do. Offline, on B, with the same cross-check: every photo got a list of
+its own, the riders in it and so many others drawn from the numbers in B (average of four draws).
+
+| others on the list | right | wrong | without, yet sorted | wrong folder |
+|---:|---:|---:|---:|---:|
+| 25 | 120.8 | 0.8 | 0.2 | 0.3 % |
+| 40 | 119.0 | 2.5 | 1.2 | 1.0 % |
+| 80 | 116.2 | 3.2 | 1.5 | 1.3 % |
+| 150 | 107.5 | 5.2 | 1.8 | 1.9 % |
+| 292, all of them | 102 | 9 | 1 | 2.8 % |
+| no list | 98 | 9 | 1 | 2.8 % |
+
+The longer the list, the less it says, because a misread number is then often on it too. That is why
+the bonus for being on the list shrinks as the list grows. With the same bonus for every list, the
+last row but one would have 19 photos in a wrong folder instead of 10.
+
+## What changed
+
+1. **Riders first.** YOLOX-tiny finds the motorbikes. Each one is brought to a size of 500 pixels
+   and read, and if need be again at 640 and 820 pixels, tilted 20° to either side. The text finder
+   turned out to be fussy: of the 310 numbers in 110 photos, 73 are read from the whole photo as it
+   is, and 124 when it is also tilted 30° to either side.
+2. **Newer text networks**, PP-OCRv5 to find and PP-OCRv6 to read, made lighter with
+   `bench/slim_models.py`.
+3. **One fitted score** of 29 clues in place of the factors of round 2, which were set by hand.
+4. **Every rider is judged alone.** Before, a second rider needed a higher score than the first,
+   and one doubtful longer number sent the whole photo to a person. Now every number that is
+   certain enough gets the photo, whatever else is in it.
+5. **Part of a number.** 14 next to 414 is a piece of the same plate, but 42 can ride next to 242.
+   A piece therefore only loses when both are on the same motorbike, or when it is one loose
+   digit: four riders more on B, no extra mistake.
+6. The photos of a race help each other (`together.rs`). That is **not** measured here: neither set
+   has a real series in it. Tests cover it; real photos of one race still have to.
+
+## Speed and memory
+
+- With photos of 24 megapixels the first reader takes 0.8 GB of memory at most, every next one about
+  0.5 GB more. The app starts as many readers as fit: two on a laptop with 4 GB.
+- A Windows machine of GitHub needs 0.6 s for a photo with one rider and 2.8 s for a group of six,
+  on one thread.
+- A practice race of 4200 photos: 711 s the first time (six readers), and under 3 s to sort it again
+  with another start list, because nothing has to be read twice.
+
+## Tried, and not kept
+
+- **Other ready-made networks.** D-FINE (nano) finds fewer of the bikes with a number than
+  YOLOX-tiny and takes three times as long; YOLOX-nano is a third faster but misses the bike in
+  twice as many photos. The PP-OCRv6 finder does no better than v5 for the same time.
+- **More looks**: blurred, or tilted 40°, 60° and 90°. They find more numbers, but none that are
+  certain enough to sort by, for half as much time again.
+- **Finding digits by their contrast**, without a network. On 79 unread photos it gives 12 right
+  numbers and 57 wrong ones.
+- **Recognising a rider by the colours** of bike and clothes. Two photos of one rider look no more
+  alike than two riders in front of the same photographer.
+
+## What is still missed
+
+Half of the photos with a number on B, and more on A: mud, steep angles, plates of a few pixels, one
+lone digit. The networks have never seen a motocross plate.
+
+## How to repeat this
+
+```bash
+cargo build --release -p mxsort-cli
+target/release/mxsort eval --labels test-data/labels.json --raw test-data/raw --threads 6
+target/release/mxsort eval --labels test-data/web/labels.json --raw test-data/web/raw --threads 6
+```
 
 # Round 2 - short-side scaling and scoring guards
 

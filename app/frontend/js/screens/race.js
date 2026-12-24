@@ -229,7 +229,7 @@ function opened(root, race, params) {
 
   function showLarge(p) {
     viewer.show({ small: picture('thumb', race.id, p.id), large: picture('view', race.id, p.id), full: picture('full', race.id, p.id) },
-      marks ? p.candidates.filter((c) => c.score >= 0.2 || p.numbers.includes(c.number)).map((c) => ({ ...c, sure: p.numbers.includes(c.number) })) : []);
+      marks ? race.marks(p) : []);
   }
 
   function resize(v) {
@@ -314,7 +314,7 @@ function opened(root, race, params) {
   function photoMenu(e) {
     const list = grid.selection().map((p) => race.photo(p.id));
     const [p] = list;
-    const free = p.candidates.filter((c) => c.score >= 0.1 && !p.numbers.includes(c.number)).slice(0, 3);
+    const free = race.marks(p).filter((c) => !c.sure).slice(0, 5);
     openMenu({ x: e.clientX, y: e.clientY }, [
       { text: t('do.number'), keys: KEYS.number, icon: 'hand', action: () => details.type() },
       ...(list.length === 1 ? free.map((c) => ({ text: t('menu.add', { number: c.number }), action: () => save(list, [...p.numbers, c.number]) })) : []),

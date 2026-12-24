@@ -20,6 +20,7 @@ const GUESS = 0.35;
 
 export function fillTile(tile, race, id) {
   const photo = race.photo(id);
+  const best = photo.candidates[0];
   const img = tile.firstChild.firstChild;
   const src = picture('thumb', race.id, photo.id);
   if (img.dataset.src !== src) {
@@ -29,7 +30,7 @@ export function fillTile(tile, race, id) {
   tile.setAttribute('aria-label', `${photo.name}: ${photo.numbers.join(', ') || t(photo.open ? 'noNumberYet' : 'noNumberSeen')}`);
   fill(tile.lastChild,
     photo.numbers.length ? plates(photo.numbers)
-      : photo.open ? h('span', { class: 'open-sign' }, icon('question'), photo.candidates[0]?.score >= GUESS ? plate(photo.candidates[0].number, 'maybe') : h('span', { class: 'cut' }, t(photo.error ? 'damaged' : 'noNumberYet')))
+      : photo.open ? h('span', { class: 'open-sign' }, icon('question'), best && (best.score >= GUESS || race.isClearUnlisted(best)) ? plate(best.number, 'maybe') : h('span', { class: 'cut' }, t(photo.error ? 'damaged' : 'noNumberYet')))
         : h('span', { class: 'cut faint' }, t('noNumberSeen')),
     photo.time && h('span', { class: 'tile-time faint' }, exactClock(photo.time)));
 }

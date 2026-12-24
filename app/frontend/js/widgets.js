@@ -193,6 +193,13 @@ export function meter(part = 0) {
 
 // ---- dialogs -----------------------------------------------------------------------------
 
+/** Put a dialog on the screen, above everything else. */
+export function showDialog(el) {
+  closeMenu();
+  document.body.append(el);
+  el.showModal();
+}
+
 /**
  * Ask something. `buttons`: `[[value, text, look], …]`, the last one is for Enter. Gives the
  * value of the button, or null when the dialog was closed in another way.
@@ -210,8 +217,7 @@ export function dialog({ title, body, buttons, look = '', setup }) {
       el.remove();
       resolve(value);
     });
-    document.body.append(el);
-    el.showModal();
+    showDialog(el);
     const main = foot.at(-1);
     main?.focus();
     setup?.(el, main);

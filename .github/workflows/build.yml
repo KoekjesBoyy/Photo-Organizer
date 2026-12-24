@@ -28,7 +28,7 @@ jobs:
       build: ${{ steps.v.outputs.build }}
       publish: ${{ steps.v.outputs.publish }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: v
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,7 +57,7 @@ jobs:
           - { name: Linux, os: ubuntu-24.04 }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Rust (version from rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
         shell: bash
@@ -93,8 +93,8 @@ jobs:
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Rust (version from rust-toolchain.toml)
@@ -107,7 +107,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libgtk-3-dev patchelf
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libgtk-3-dev patchelf xvfb
       - name: Tauri command line
         run: npm ci --prefix app
 
@@ -158,7 +158,28 @@ jobs:
                      cp $b/deb/*.deb "out/MX-Sorter-$VERSION-Linux.deb" ;;
           esac
           ls -la out
-      - uses: actions/upload-artifact@v4
+
+      # Published is only what works on a computer that has nothing but the installer: the app
+      # draws its first screen, finds its models and reads the numbers in three photos.
+      - name: Install it and let it read photos
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          photos=("$PWD"/crates/mxsort-core/tests/fixtures/rider*.jpg)
+          file="out/MX-Sorter-$VERSION"
+          case "$RUNNER_OS" in
+            Windows) MSYS_NO_PATHCONV=1 "./$file-Windows.exe" /S
+                     "$LOCALAPPDATA/MX Sorter/mx-sorter.exe" --check "${photos[@]}" ;;
+            macOS)   hdiutil attach -nobrowse -mountpoint /tmp/mx-sorter "$file-Mac.dmg"
+                     cp -R "/tmp/mx-sorter/MX Sorter.app" /Applications/
+                     "/Applications/MX Sorter.app/Contents/MacOS/mx-sorter" --check "${photos[@]}" ;;
+            Linux)   sudo apt-get install -y "./$file-Linux.deb"
+                     xvfb-run -a mx-sorter --check "${photos[@]}"
+                     chmod +x "$file-Linux.AppImage"
+                     APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a "./$file-Linux.AppImage" --check "${photos[@]}" ;;
+          esac
+
+      - uses: actions/upload-artifact@v7
         with:
           name: installer-${{ matrix.name }}
           path: out/*
@@ -176,8 +197,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       VERSION: ${{ needs.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: files
           merge-multiple: true

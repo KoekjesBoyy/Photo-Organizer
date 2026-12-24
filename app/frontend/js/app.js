@@ -3,7 +3,7 @@
 import { ask, listen, onDrop, log } from './backend.js';
 import { h, fill } from './dom.js';
 import { t, failure } from './i18n.js';
-import { applySettings } from './prefs.js';
+import { applySettings, nameFolders } from './prefs.js';
 import { store, setNavigator, go, emit, on } from './store.js';
 import { provide, provideAlways } from './commands.js';
 import { shell } from './shell.js';
@@ -62,8 +62,19 @@ provideAlways({
   about: () => aboutDialog(),
 });
 
+/** Where the digits of a number plate are in their line depends on the font this computer has. */
+function measurePlates() {
+  const root = document.documentElement;
+  const canvas = h('canvas').getContext('2d');
+  canvas.font = `700 100px ${getComputedStyle(root).getPropertyValue('--font-plate')}`;
+  const m = canvas.measureText('0');
+  const digits = m.actualBoundingBoxAscent - m.actualBoundingBoxDescent;
+  root.style.setProperty('--lift', `${(digits - m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) / 200}em`);
+}
+
 async function start() {
   [store.info, store.settings] = await Promise.all([ask('get_app_info'), ask('get_settings')]);
+  measurePlates();
   applySettings();
 
   await Promise.all([
@@ -106,9 +117,11 @@ async function start() {
   on('language', draw);
 
   [store.progress, store.races] = await Promise.all([ask('get_run_status'), ask('list_races').catch(() => [])]);
+  if (!store.races.length) await nameFolders().catch(() => {});
   shown.name = store.progress ? 'sorting' : 'home';
   draw();
   if (!store.info.models_ok) trouble({ code: 'no_models', message: store.info.models_dir });
+  ask('ready');
 }
 
 start().catch((e) => {

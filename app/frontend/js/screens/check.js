@@ -55,7 +55,7 @@ export function check(root, race, queue, start, back) {
     at = i;
     const p = photo();
     viewer.show({ small: picture('thumb', race.id, p.id), large: picture('view', race.id, p.id), full: picture('full', race.id, p.id) },
-      p.candidates.filter((c) => c.score >= 0.1 || p.numbers.includes(c.number)).map((c) => ({ ...c, sure: p.numbers.includes(c.number) })));
+      race.marks(p));
     fill(time, p.name, p.time && h('span', { class: 'faint' }, exactClock(p.time)));
     fill(count, t('check.count', { n: at + 1, total: ids.length }));
     bar.set((at + 1) / ids.length);

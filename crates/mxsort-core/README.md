@@ -1,44 +1,38 @@
 # mxsort-core
 
-Core library of MX Sorter: offline text detection + recognition (PP-OCR models,
-ONNX Runtime CPU via the `ort` crate). No Python, no OpenCV at runtime.
+The engine of MX Sorter: reads the race numbers in motocross photos and sorts the photos into a
+folder per rider. Runs on the processor, without internet. How the parts work together is in
+[`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md).
 
-```
-src/ocr/mod.rs     OcrEngine { det, rec }, recognize(&DynamicImage) -> Vec<TextHit>, load_image_oriented()
-src/ocr/det.rs     DB detector: resize policy, BGR normalisation, DBPostProcess (contours, minAreaRect,
-                   box score, Clipper-style unclip, reading-order sort)
-src/ocr/rec.rs     CTC recognizer: crop resize/pad to 48 px height, greedy CTC decode, dictionary loading
-                   (.txt file or the model's `character` metadata)
-src/ocr/imgops.rs  EXIF orientation, cv2-compatible bilinear resize, bicubic perspective crop, NCHW/BGR tensor
-src/ocr/geom.rs    convex hull, min-area rect, Clipper round offset, polygon mean, box ordering
-examples/ocr_image.rs   CLI: hits as JSON + timing
-tests/engine.rs         end-to-end test on tests/fixtures/plate_18_42.jpg
+| | |
+|---|---|
+| `run.rs` | the whole job: find, read, decide, move; stops and goes on at any moment |
+| `scan.rs` | which photos are in a folder, and which of those are in a race already |
+| `recognize.rs` | reads many photos at once, one reader per worker |
+| `ocr/reader.rs` | reads one photo, one rider at a time |
+| `ocr/bikes.rs`, `det.rs`, `rec.rs` | the three networks: motorbikes, text, characters |
+| `ocr/pyramid.rs`, `imgops.rs`, `geom.rs`, `session.rs` | pictures and shapes for those networks |
+| `score.rs` | how likely every number is, with the start list; weights in `score_weights.in` |
+| `plate.rs` | which numbers get the photo |
+| `together.rs` | what the photos of a race tell about each other: bursts, and who takes part |
+| `cache.rs` | everything that was read, so that nothing is read twice |
+| `manifest.rs` | the record of a run: plan, journal, and going on after a crash |
+| `fileops.rs` | moving, copying and undoing without ever losing a photo |
+| `race.rs` | a sorted race, and changing it by hand |
+| `time.rs`, `thumbs.rs`, `system.rs`, `settings.rs`, `types.rs` | capture times, small pictures, memory and disk space, settings, shared types |
 
-src/types.rs       serde types of the UI contract (docs/ARCHITECTURE.md): Settings, RunConfig, Progress, ...
-src/scan.rs        list_photos / scan_folder (skips hidden files, .mxsorter and the output folder)
-src/plate.rs       token normalisation, confusables, start list, scoring and the Sorted/Multi/Unknown decision
-src/burst.rs       EXIF time, burst grouping, propagation of numbers to unknown frames
-src/run.rs         the run: worker pool (one OcrEngine per thread), escalation to 1280 px, manifest, progress
-src/manifest.rs    <output>/.mxsorter/run-<id>.json (atomic save/load, list_runs)
-src/fileops.rs     unique names, move/copy with verification, undo
-src/review.rs      list_unknowns / assign_photo
-src/thumbs.rs      thumbnails, plate crops, thumbnail cache
-src/settings.rs    settings.json load/save
-tests/run_pipeline.rs   run -> review -> undo round trip on temporary copies of the fixture
-```
-
-The headless CLI in `../mxsort-cli` (`mxsort scan|run|undo|runs|unknowns|assign|analyze|eval`)
-drives the same pipeline.
-
-Pre/post-processing mirrors `rapidocr_onnxruntime` 1.4.4 step by step (see
-`../../models/MODELS.md`); `../../bench/dump_rapidocr_ref.py` + `compare_ref.py`
-diff the two implementations on real photos.
-
-Run the example (from the repository root, so `models/` is found):
-
-```
-cargo run --release -p mxsort-core --example ocr_image -- --limit-side 960 photo.jpg
+```bash
+cargo test --profile ci -p mxsort-core                        # everything
+cargo test --profile ci -p mxsort-core --test whole_run       # real photos, from start to undo
 ```
 
-Sessions are single-threaded by default (`OcrOptions::with_threads`); create one
-`OcrEngine` per worker thread.
+`tests/fixtures/README.md` says where the test photos come from.
+
+## Good to know
+
+- The networks are loaded by `ort` 2.0.0-rc.13 with ONNX Runtime linked into the program. The API
+  differs between release candidates: read `~/.cargo/registry/src/*/ort-2.0.0-rc.13/src`.
+- Every worker has its own networks on one thread. That is faster for many photos than one
+  network on many threads, and memory decides how many fit (`effective_threads`).
+- After a change in what is read, raise `ENGINE` in `cache.rs`: older readings are then not used.
+- After a change in the clues of `score.rs`, fit the weights again: `bench/fit_score.py`.

@@ -123,11 +123,7 @@ pub fn features(models: &Path, labels: &Path, raw: &Path, out: &Path, threads: u
             "file": l.file,
             "numbers": Label::normalize(&l.numbers, false),
             "uncertain": Label::normalize(&l.uncertain_numbers, false),
-            // Size of every bike, and how many pixels one look at it takes at size 1.
-            "riders": all.riders.iter().map(|r| {
-                let a = r.area;
-                (r.size, (a[2] - a[0]) * (a[3] - a[1]) / (r.size * r.size))
-            }).collect::<Vec<_>>(),
+            "bikes": all.riders.iter().map(|r| r.bike).collect::<Vec<_>>(),
             "plates": rows,
         }));
     }

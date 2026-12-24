@@ -16,7 +16,8 @@ import { openRaceIn } from '../actions.js';
 
 let version = 0;
 
-export function newRace(root, { path, config } = {}) {
+/** `path`: a folder with photos; `choosing`: ask for it at once. */
+export function newRace(root, { path, config, choosing } = {}) {
   setStep(1);
   const s = store.settings;
   const race = {
@@ -233,5 +234,6 @@ export function newRace(root, { path, config } = {}) {
   showList();
   draw();
   if (path) look(path);
+  else if (choosing) choose();
   return { params: () => ({ path: folder?.path, config: { ...config, ...race, start_list: readStartList(list) } }) };
 }

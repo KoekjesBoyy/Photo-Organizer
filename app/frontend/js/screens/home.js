@@ -45,7 +45,7 @@ export function home(root) {
       h('p', { class: 'lead muted' }, t('home.welcome.text')),
       h('ol', { class: 'how' }, step(1, 'folder'), step(2, 'read'), step(3, 'sorted')),
       h('div', { class: 'drop' }, icon('folder'), h('div', { class: 'grow' }, h('b', null, t('home.drop')), h('p', { class: 'muted' }, t('home.drop.text'))),
-        button(t('home.choose'), () => run('new'), { look: 'primary' })));
+        button(t('home.choose'), () => go('new', { choosing: true }), { look: 'primary' })));
   }
 
   // ---- the races ----

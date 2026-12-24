@@ -1,11 +1,2 @@
-# Python benchmark environment for MX Sorter (see bench/README.md)
-pip
-numpy
-pillow
-opencv-python-headless
-onnxruntime
-onnx
-# PP-OCRv4 ch det/rec + cls models are bundled inside this wheel (1.x line)
-rapidocr_onnxruntime
-# 2.x/3.x line: bundles PP-OCRv6 small, downloads other models on demand
-rapidocr
+numpy  # fit_score.py, slim_models.py
+onnx   # slim_models.py

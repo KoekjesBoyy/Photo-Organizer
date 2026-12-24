@@ -4,15 +4,14 @@ import { ask } from './backend.js';
 import { h, fill } from './dom.js';
 import { t, photos } from './i18n.js';
 import { store, on, go } from './store.js';
-import { confirm, dialog, meter, toast, trouble } from './widgets.js';
+import { confirm, dialog, meter, showDialog, toast, trouble } from './widgets.js';
 
 /** Put all photos of a race back, with a bar while it takes long. */
 async function undo(r) {
   const bar = meter(null);
   const text = h('p', { class: 'muted' }, t('putBack.busy'));
   const box = h('dialog', { class: 'waiting', oncancel: (e) => e.preventDefault() }, h('div', { class: 'dialog-body' }, h('h2', null, r.name), text, bar));
-  document.body.append(box);
-  box.showModal();
+  showDialog(box);
   const off = on('undoing', ({ done, total }) => {
     bar.set(done / Math.max(total, 1));
     fill(text, t('putBack.count', { done, total }));

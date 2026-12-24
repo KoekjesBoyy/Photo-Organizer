@@ -41,7 +41,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-UA = "MXSorterBench/0.1 (test-data collection; github.com/KoekjesBoyy)"
+UA = "test-photo-download/1.0 (Python urllib)"
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW_DIR = os.path.join(HERE, "raw")
 MANIFEST = os.path.join(HERE, "manifest.csv")

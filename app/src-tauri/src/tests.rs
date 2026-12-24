@@ -310,7 +310,7 @@ fn what_cannot_be_says_so() {
 
     // Web pages from elsewhere get nothing.
     assert!(desk.ask_from("https://example.com", "get_settings", json!({})).is_err());
-    assert_eq!(desk.ok("ping", json!({})), "pong");
+    desk.ok("ready", json!({}));
     desk.ok("frontend_log", json!({ "level": "info", "message": "hello" }));
     desk.ok("keep_open", json!({}));
 }

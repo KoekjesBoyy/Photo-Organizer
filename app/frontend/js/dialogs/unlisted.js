@@ -4,6 +4,7 @@
 import { picture } from '../backend.js';
 import { h, button, plate } from '../dom.js';
 import { t, photos } from '../i18n.js';
+import { showDialog } from '../widgets.js';
 
 /** Up to `most` photos of different moments, the clearest first. */
 function clearest(list, number, most = 4) {
@@ -65,9 +66,8 @@ export function unlistedDialog(race) {
       }
       e.stopPropagation();
     });
-    document.body.append(el);
     count();
-    el.showModal();
+    showDialog(el);
     boxes[0]?.focus();
   });
 }
