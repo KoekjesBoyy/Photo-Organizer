@@ -136,6 +136,15 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
+    /// Write what the plate check sees around boxes in photos (used by bench/plate_check.py)
+    Look {
+        /// boxes.json: [{file, quad}]
+        boxes: PathBuf,
+        #[arg(long)]
+        raw: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Write what the number score is made of for labelled photos (input of bench/fit_score.py)
     Features {
         #[arg(long)]
@@ -146,6 +155,10 @@ enum Cmd {
         out: PathBuf,
         #[arg(long, default_value_t = 0)]
         threads: usize,
+        /// Everything that was read: kept in this file, and taken from it when it exists. Saves
+        /// minutes when only the clues in score.rs changed
+        #[arg(long)]
+        readings: Option<PathBuf>,
     },
 }
 
@@ -266,7 +279,8 @@ fn main() -> Result<()> {
         }
         Cmd::Analyze { photos, read, json } => measure::analyze(&models_dir(cli.models)?, &photos, &read, json)?,
         Cmd::Eval { labels, raw, read, verbose, json } => measure::eval(&models_dir(cli.models)?, &labels, &raw, &read, verbose, json)?,
-        Cmd::Features { labels, raw, out, threads } => measure::features(&models_dir(cli.models)?, &labels, &raw, &out, threads)?,
+        Cmd::Look { boxes, raw, out } => measure::look(&models_dir(cli.models)?, &boxes, &raw, &out)?,
+        Cmd::Features { labels, raw, out, threads, readings } => measure::features(&models_dir(cli.models)?, &labels, &raw, &out, threads, readings.as_deref())?,
     }
     Ok(())
 }

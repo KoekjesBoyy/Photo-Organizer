@@ -1,31 +1,32 @@
 [
-    -1.8034, // bias
-    0.3748, // share
-    -0.5459, // votes
-    -0.9032, // two votes
-    -0.1010, // confidence
-    0.7291, // weakest digit
-    0.3912, // very clear
-    0.9733, // looks
-    0.2531, // two looks
-    0.6120, // found
-    -0.3135, // only a person
-    0.8992, // size on bike
-    -0.9315, // size on bike 2
-    -0.4663, // size
-    0.0917, // size 2
-    -0.4009, // inside bike
-    -1.3023, // height on bike
-    -0.6054, // off centre
-    0.1750, // bike score
-    -1.8484, // one digit
-    0.0217, // three digits
-    -0.7702, // width per digit
-    -0.1152, // wide agrees
-    -0.3028, // part of longer
-    0.0830, // letters around
-    -0.8792, // at the edge
-    -0.6797, // runner-up
-    -7.2400, // percent sign
-    1.6370, // contrast
+    -1.6284, // bias
+    0.6917, // share
+    -0.8980, // votes
+    -1.5517, // two votes
+    0.3387, // confidence
+    0.5096, // weakest digit
+    0.2761, // very clear
+    1.1889, // looks
+    0.1483, // two looks
+    0.5414, // found
+    -0.3000, // only a person
+    0.4805, // size on bike
+    -0.4746, // size on bike 2
+    0.5432, // size
+    -0.1340, // size 2
+    -0.7312, // inside bike
+    -1.9578, // height on bike
+    0.1996, // off centre
+    -0.3733, // bike score
+    -2.3047, // one digit
+    0.0041, // three digits
+    -0.6423, // width per digit
+    -0.0520, // wide agrees
+    -1.0825, // part of longer
+    -0.0439, // letters around
+    -0.9000, // at the edge
+    -1.2984, // runner-up
+    -5.0305, // percent sign
+    1.8231, // contrast
+    0.2030, // on a plate
 ]

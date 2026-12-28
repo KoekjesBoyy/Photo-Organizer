@@ -23,7 +23,7 @@ use crate::types::photo_id;
 
 /// Raise this when the networks, or the way they are used, change: old readings are then
 /// not used any more.
-const ENGINE: u32 = 1;
+const ENGINE: u32 = 2;
 /// Folders with photos that are remembered, and for how long.
 const KEEP_FOLDERS: usize = 6;
 const KEEP_FOR: Duration = Duration::from_secs(60 * 24 * 3600);

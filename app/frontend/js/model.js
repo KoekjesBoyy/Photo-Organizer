@@ -8,6 +8,8 @@ import { emit } from './store.js';
 const SERIES = 2000;
 /** Numbers of photos this close in time are worth suggesting. */
 const NEAR = 10_000;
+/** From this probability on a guess is shown: on its photo and under it. */
+export const GUESS = 0.6;
 
 export class Race {
   constructor({ race, photos, failed, unlisted_from }) {
@@ -72,9 +74,9 @@ export class Race {
     return score >= this.unlistedFrom && this.isUnlisted(number);
   }
 
-  /** The numbers worth pointing out in a photo; more guesses when it has none yet. */
+  /** The numbers worth pointing out in a photo: those it has, and guesses that are more often right than wrong. */
   marks(photo) {
-    const worth = (c) => c.score >= (photo.open ? 0.1 : 0.2) || this.isClearUnlisted(c);
+    const worth = (c) => c.score >= GUESS || this.isClearUnlisted(c);
     return photo.candidates.map((c) => ({ ...c, sure: photo.numbers.includes(c.number) })).filter((c) => c.sure || worth(c));
   }
 

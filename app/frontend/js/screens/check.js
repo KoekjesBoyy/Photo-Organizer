@@ -12,7 +12,7 @@ import { fillTile, makeTile } from '../tiles.js';
 import { firstTour, startTour } from '../coach.js';
 
 /** A number is filled in beforehand from this probability on. */
-const PREFILL = 0.5;
+const PREFILL = 0.8;
 
 /** Go through `queue`, photos of `race`, from number `start`; `back` closes it. */
 export function check(root, race, queue, start, back) {

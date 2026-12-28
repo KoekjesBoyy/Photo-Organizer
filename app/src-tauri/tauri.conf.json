@@ -32,6 +32,7 @@
       "../../models/yolox_tiny.onnx": "models/yolox_tiny.onnx",
       "../../models/finder.onnx": "models/finder.onnx",
       "../../models/reader.onnx": "models/reader.onnx",
+      "../../models/plates.onnx": "models/plates.onnx",
       "../../models/MODELS.md": "models/MODELS.md",
       "../../models/LICENSE-APACHE-2.0.txt": "models/LICENSE-APACHE-2.0.txt"
     },

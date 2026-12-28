@@ -10,6 +10,11 @@ pub fn side(a: [f32; 2], b: [f32; 2]) -> f32 {
     (a[0] - b[0]).hypot(a[1] - b[1])
 }
 
+/// The upright box around four corners: left, top, right, bottom.
+pub fn bounds(q: &Quad) -> [f32; 4] {
+    q.iter().fold([f32::MAX, f32::MAX, f32::MIN, f32::MIN], |b, p| [b[0].min(p[0]), b[1].min(p[1]), b[2].max(p[0]), b[3].max(p[1])])
+}
+
 /// Andrew's monotone chain convex hull; returns the hull counter-clockwise
 /// (in image coordinates where y grows downwards this appears clockwise).
 pub fn convex_hull(points: &[(f64, f64)]) -> Vec<(f64, f64)> {

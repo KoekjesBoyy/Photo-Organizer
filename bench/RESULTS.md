@@ -2,6 +2,80 @@
 
 Newest round first. Every number is a real `mxsort eval` run unless marked "offline".
 
+# Round 4 - only numbers that are on a plate
+
+Date: 2026-12-28, after version 0.2.0. Machine: Apple M5 Pro. "Old" is 0.2.0, built again and
+measured on the same day with the same photos. A and B are the sets of round 3: A is the exam, B is
+for tuning.
+
+The app drew boxes on gloves, helmets, wheels, logos and trees. Nothing ever checked whether a
+number was on a plate, and a guess was drawn from a chance of 10 % on.
+
+## Old and new
+
+| | with a number: right / wrong / unknown | without, yet sorted | photos in a wrong folder | riders found | one photo, one thread |
+|---|---:|---:|---:|---:|---:|
+| A, old | 71 / 2 / 118 | 1 | 3 = 0.8 % | 103 | 446 ms |
+| **A, new** | **83 / 1 / 107** | **0** | **1 = 0.3 %** | **109** | **559 ms** |
+| B, old | 100 / 9 / 110 | 1 | 10 = 2.8 % | 230 | 604 ms |
+| **B, new** | **112 / 3 / 104** | **0** | **3 = 0.8 %** | **248** | **726 ms** |
+
+Counted from `mxsort analyze --json` with the rules of `eval`. The times are those of a sample, 40
+photos of A and 30 of B.
+
+What the app draws on the photos, sorted numbers and guesses together:
+
+| | right | unsure label | wrong |
+|---|---:|---:|---:|
+| A, old | 136 | 12 | 54 |
+| **A, new** | **135** | **9** | **2** |
+| B, old | 274 | 10 | 97 |
+| **B, new** | **275** | **8** | **13** |
+
+Of the 442 boxes that are left, the 85 that are wrong, unsure or below 0.93 were looked at one by
+one. Nearly all of the wrong ones are on a real plate that was misread or that has another label. One
+is on a sign next to the track, one on a logo on a chest protector and one on a helmet.
+
+A was measured after each of the three versions of this round. The choice between them was made on
+B; the version before the last had no photo of A in a wrong folder, the last one has one (100 read
+as 10).
+
+## Strictness
+
+Counted from the scores of the same run:
+
+| strictness | needs at least | A: right / wrong / unknown | A: wrong folder | B: right / wrong / unknown | B: wrong folder |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0.75 | 97 / 1 / 93 | 0.3 % | 120 / 6 / 93 | 1.9 % |
+| **60** | **0.93** | **83 / 1 / 107** | **0.3 %** | **112 / 3 / 104** | **0.8 %** |
+| 100 | 0.97 | 60 / 0 / 131 | 0 % | 94 / 1 / 124 | 0.3 % |
+
+## With a start list
+
+With all numbers of the set on the list (`--start-list auto`):
+
+| | right / wrong / unknown | without, yet sorted | wrong folder | riders found |
+|---|---:|---:|---:|---:|
+| A, old | 77 / 3 / 111 | 1 | 1.1 % | 113 |
+| **A, new** | **88 / 1 / 102** | **0** | **0.3 %** | **120** |
+| B, old | 104 / 10 / 105 | 1 | 3.0 % | 241 |
+| **B, new** | **112 / 4 / 102** | **0** | **1.1 %** | **253** |
+
+## What changed
+
+1. **A plate check** (`models/plates.onnx`, made by `plate_check.py`). It looks at three cut-outs
+   around a box and tells whether that is on a rider's number. It learned from boxes in web photos
+   that are in neither A nor B. On the boxes of B it gives a plate a higher value than something else
+   in 98 % of the pairs. A box that is not on a plate no longer counts, also when it is on the start
+   list.
+2. **Boxes next to a plate** were added as wrong examples. Without them a wheel with a plate just
+   above it came through.
+3. **A fifth look**, larger and not tilted. A sixth and a seventh hardly find more.
+4. **Longer numbers** win from a part of themselves only with at least 35 % of its votes (was 12 %).
+   This stops 96 from becoming 196.
+5. **Stricter**: a number needs 0.93 for a folder (was 0.87). A guess is drawn from 0.6 on (was 0.1)
+   and filled in from 0.8 on (was 0.5).
+
 # Round 3 - one rider at a time, and a score that means something
 
 Date: 2026-12-24, version 0.2.0. Machine: Apple M5 Pro. The networks are in

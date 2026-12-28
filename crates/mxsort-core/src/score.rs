@@ -6,15 +6,21 @@
 //! labelled web photos (`bench/fit_score.py`), never on the exam set.
 
 use crate::ocr::{Crop, Quad, Read, Reading, Spot};
-use crate::ocr::geom::side;
+use crate::ocr::geom::{bounds, side};
 use crate::plate::{is_single_edit, normalize_token, split_tokens, StartList};
 
 /// Two boxes that share this much of the smaller one are the same plate.
 const SAME_PLATE: f32 = 0.6;
+/// Log-odds of the plate check. Below this it is not the number of a rider but a glove, a helmet,
+/// a logo or a sign: however clear it was read, it does not count.
+const ON_A_PLATE: f32 = 1.0;
 /// Two bikes that share this much of the smaller one may be the same bike, found twice.
 const SAME_BIKE: f32 = 0.3;
 /// A longer number read this clearly at the same spot wins from its cut-off part.
 const LONGER_MIN: f32 = 0.6;
+/// It also needs this share of the votes of the shorter one: the edge of a plate looks like a 1
+/// now and then (96 becomes 196).
+const LONGER_VOTES: f32 = 0.35;
 /// Read with at least this certainty, a number is what it says: the start list may doubt it
 /// but does not replace it.
 const CLEAR_READ: f32 = 0.9;
@@ -34,13 +40,15 @@ const CORRECTED_MAX: f32 = 0.8;
 
 /// Nothing that was seen so far looks like the number of this rider.
 const HOPELESS: f32 = 0.05;
+/// After this many looks that is reason enough to stop.
+const GIVE_UP: usize = 3;
 
-pub const FEATURES: usize = 29;
+pub const FEATURES: usize = 30;
 pub const FEATURE_NAMES: [&str; FEATURES] = [
     "bias", "share", "votes", "two votes", "confidence", "weakest digit", "very clear", "looks", "two looks", "found", "only a person",
     "size on bike", "size on bike 2", "size", "size 2", "inside bike", "height on bike", "off centre", "bike score", "one digit",
     "three digits", "width per digit", "wide agrees", "part of longer", "letters around", "at the edge", "runner-up", "percent sign",
-    "contrast",
+    "contrast", "on a plate",
 ];
 const WEIGHTS: [f32; FEATURES] = include!("score_weights.in");
 
@@ -119,8 +127,8 @@ pub fn numbers(r: &Reading, rules: &Rules) -> Vec<Scored> {
 }
 
 /// Riders that need no other look after `looks` of them: the number is known with at least
-/// probability `enough`, or two looks showed nothing like a number. (Looking on would find
-/// one in a hundred of those after all, for half as much work again.)
+/// probability `enough`, or three looks showed nothing like a number. (Two looks would save
+/// a fifth of the work, but miss one in twenty riders that can be read.)
 pub fn done_riders(r: &Reading, rules: &Rules, enough: f32, looks: usize) -> Vec<u8> {
     let mut best = vec![0.0f32; r.riders.len()];
     for plate in plates(r, rules) {
@@ -129,7 +137,7 @@ pub fn done_riders(r: &Reading, rules: &Rules, enough: f32, looks: usize) -> Vec
             best[i as usize] = best[i as usize].max(p);
         }
     }
-    let done = |p: f32| p >= enough || (looks >= 2 && p < HOPELESS);
+    let done = |p: f32| p >= enough || (looks >= GIVE_UP && p < HOPELESS);
     best.iter().enumerate().filter(|(_, p)| done(**p)).map(|(i, _)| i as u8).collect()
 }
 
@@ -174,10 +182,6 @@ fn weight(c: Crop) -> f32 {
         Crop::Wide | Crop::Tight => 0.6,
         Crop::Side => 0.3,
     }
-}
-
-fn bounds(q: &Quad) -> [f32; 4] {
-    q.iter().fold([f32::MAX, f32::MAX, f32::MIN, f32::MIN], |b, p| [b[0].min(p[0]), b[1].min(p[1]), b[2].max(p[0]), b[3].max(p[1])])
 }
 
 /// Whether one of these riders may be one of the others.
@@ -263,7 +267,7 @@ fn plate(r: &Reading, group: &[&Spot], rules: &Rules) -> Option<Plate> {
         let longer = (0..all.len())
             .filter(|&o| {
                 let (long, short) = (&all[o], &all[i]);
-                long.number.len() > short.number.len() && long.number.contains(short.number.as_str()) && long.conf >= LONGER_MIN && long.votes >= 0.12 * short.votes
+                long.number.len() > short.number.len() && long.number.contains(short.number.as_str()) && long.conf >= LONGER_MIN && long.votes >= LONGER_VOTES * short.votes
             })
             .reduce(|a, b| if all[b].votes > all[a].votes { b } else { a });
         if let Some(o) = longer {
@@ -280,6 +284,10 @@ fn plate(r: &Reading, group: &[&Spot], rules: &Rules) -> Option<Plate> {
     let is_it = |t: &Read| number_in(&t.text, rules.letters).is_some_and(|(n, _)| n == number);
     let same: Vec<&&Spot> = group.iter().filter(|s| s.reads.iter().any(|(_, t)| is_it(t))).collect();
     let main = same.iter().copied().reduce(|a, b| if b.found > a.found { b } else { a })?;
+    let on_plate = same.iter().map(|s| s.plate).sum::<f32>() / same.len() as f32;
+    if on_plate < ON_A_PLATE {
+        return None;
+    }
     let q = &main.quad;
     let height = (side(q[0], q[3]) + side(q[1], q[2])) / 2.0;
     let width = (side(q[0], q[1]) + side(q[2], q[3])) / 2.0;
@@ -346,6 +354,7 @@ fn plate(r: &Reading, group: &[&Spot], rules: &Rules) -> Option<Plate> {
         runner_up.min(1.0),
         yes(percent),
         same.iter().map(|s| s.contrast).fold(0.0, f32::max).min(80.0) / 80.0,
+        on_plate,
     ];
 
     // 4. A number that is not on the start list but differs in one digit from exactly one
@@ -378,7 +387,7 @@ mod tests {
         let x = if r == 0 { 370.0 } else { 1070.0 };
         let quad = [[x, 510.0], [x + 70.0, 510.0], [x + 70.0, 560.0], [x, 560.0]];
         let reads = [Crop::Base, Crop::Padded, Crop::Wide, Crop::Tight].into_iter().zip(texts).map(|(c, t)| (c, Read { text: t.into(), conf, low: conf })).collect();
-        Spot { rider: r, look, found: 0.8, quad, contrast: 70.0, reads }
+        Spot { rider: r, look, found: 0.8, quad, contrast: 70.0, plate: 4.0, reads }
     }
 
     fn found(r: &Reading, rules: &Rules) -> Vec<(String, f32)> {
@@ -409,6 +418,21 @@ mod tests {
         let mut r = two_riders();
         r.spots.push(plate_of(0, 0, 0.45, ["67", "57", "B7", "61"]));
         assert!(found(&r, &Rules::default())[0].1 < 0.5);
+    }
+
+    #[test]
+    fn a_number_that_is_not_on_a_plate_does_not_count() {
+        // A clear 2, but on a glove; and the same number on the plate as well.
+        let mut r = two_riders();
+        r.spots.push(Spot { plate: -3.0, ..plate_of(0, 0, 0.999, ["2"; 4]) });
+        assert!(found(&r, &Rules::default()).is_empty());
+        let list = StartList::parse("2 18");
+        assert!(found(&r, &Rules { letters: false, list: Some(&list) }).is_empty(), "nor when it is on the start list");
+        r.spots.push(plate_of(1, 0, 0.999, ["67"; 4]));
+        assert_eq!(numbers(&r, &Rules::default()).iter().map(|s| s.number.as_str()).collect::<Vec<_>>(), ["67"]);
+        // Kept on disk all the same: the rule may change, the reading does not.
+        keep_numbers_only(&mut r);
+        assert_eq!(r.spots.len(), 2);
     }
 
     #[test]
@@ -448,9 +472,9 @@ mod tests {
         let mut r = two_riders();
         r.spots.push(plate_of(0, 0, 0.999, ["67"; 4]));
         let p = found(&r, &rules)[0].1;
-        assert_eq!(done_riders(&r, &rules, p - 0.01, 1), [0], "one look is too little to give up on the other rider");
-        assert_eq!(done_riders(&r, &rules, p - 0.01, 2), [0, 1]);
-        assert_eq!(done_riders(&r, &rules, 0.9999, 2), [1], "67 needs another look");
+        assert_eq!(done_riders(&r, &rules, p - 0.01, 2), [0], "two looks are too few to give up on the other rider");
+        assert_eq!(done_riders(&r, &rules, p - 0.01, 3), [0, 1]);
+        assert_eq!(done_riders(&r, &rules, 0.9999, 3), [1], "67 needs another look");
     }
 
     #[test]

@@ -2,6 +2,15 @@
 
 Downloads are on the [releases page](https://github.com/KoekjesBoyy/Photo-Organizer/releases).
 
+## 0.2.1 (2026-12-28)
+
+- A number only counts if it is on a number plate or on a rider's back
+- Far fewer wrong boxes, like those on hands, wheels or in the air: 15 in the 721 test photos, in 0.2.0 it was 151
+- Fewer photos in the wrong folder: 4 of the 721 test photos, it was 13
+- More photos sorted: 195 of the 410 with a readable number, it was 171
+- Looks up to five times at a rider that is hard to read. A photo takes 20 to 25% longer
+- A guess is only shown from 60% sure, and only filled in for you from 80%
+
 ## 0.2.0 (2026-12-24)
 
 First release with installers for Windows, Mac and Linux.

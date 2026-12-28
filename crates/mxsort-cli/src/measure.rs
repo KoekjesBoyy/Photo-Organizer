@@ -6,7 +6,8 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Instant;
 
 use anyhow::{bail, Context, Result};
-use mxsort_core::ocr::{Reading, LOOKS};
+use mxsort_core::ocr::plates::PlateCheck;
+use mxsort_core::ocr::{load_photo, Quad, Reading, MODELS};
 use mxsort_core::plate::{PlateOptions, StartList};
 use mxsort_core::recognize::{effective_threads, recognize_photos, PhotoOutcome, RecognizeParams};
 use mxsort_core::score::{self, Rules};
@@ -76,7 +77,7 @@ pub fn analyze(models: &Path, photos: &[PathBuf], read: &ReadArgs, json: bool) -
 
 fn print_analysis(o: &PhotoOutcome, threshold: f32) {
     let t = &o.spent;
-    println!("{}  {}x{}  {:.0} ms: open {:.0}, bikes {:.0}, {} looks {:.0}, {} reads {:.0}", o.path.display(), o.width, o.height, o.ms, t.open, t.bikes, t.looks, t.find, t.reads, t.read);
+    println!("{}  {}x{}  {:.0} ms: open {:.0}, bikes {:.0}, {} looks {:.0}, {} reads {:.0}, {} checks {:.0}", o.path.display(), o.width, o.height, o.ms, t.open, t.bikes, t.looks, t.find, t.reads, t.read, t.checks, t.check);
     if let Some(e) = &o.error {
         println!("  ERROR: {e}");
     }
@@ -87,12 +88,49 @@ fn print_analysis(o: &PhotoOutcome, threshold: f32) {
     }
     for s in &r.spots {
         let texts: Vec<String> = s.reads.iter().map(|(c, t)| format!("{c:?} {:?} {:.2}", t.text, t.conf)).collect();
-        println!("  rider {} look {}: found {:.2} at ({:.0},{:.0})  {}", s.rider, s.look, s.found, s.quad[0][0], s.quad[0][1], texts.join("  "));
+        println!("  rider {} look {}: found {:.2}, on a plate {:.1}, at ({:.0},{:.0})  {}", s.rider, s.look, s.found, s.plate, s.quad[0][0], s.quad[0][1], texts.join("  "));
     }
     for c in &o.analysis.candidates {
         println!("  {:<5} {:.3}  read as {:?} ({:.2})", c.number, c.score, c.source_text, c.conf);
     }
     println!("  => {:?} {:?}  (needs {threshold:.2})", o.analysis.status, o.analysis.numbers);
+}
+
+#[derive(Deserialize)]
+struct Boxed {
+    file: String,
+    quad: Quad,
+}
+
+/// For every box the clues of the plate check, one after the other as little-endian floats.
+pub fn look(models: &Path, boxes: &Path, raw: &Path, out: &Path) -> Result<()> {
+    let boxes: Vec<Boxed> = serde_json::from_str(&std::fs::read_to_string(boxes)?).context("parsing the boxes")?;
+    let mut files: Vec<&str> = boxes.iter().map(|b| b.file.as_str()).collect();
+    files.sort_unstable();
+    files.dedup();
+    let next = AtomicUsize::new(0);
+    let work = || -> Result<Vec<(usize, Vec<f32>)>> {
+        let mut check = PlateCheck::new(&models.join(MODELS[3]), 1)?;
+        let mut seen = Vec::new();
+        while let Some(file) = files.get(next.fetch_add(1, Ordering::Relaxed)) {
+            let photo = load_photo(&raw.join(file))?;
+            for (i, b) in boxes.iter().enumerate().filter(|(_, b)| b.file == **file) {
+                seen.push((i, check.run(&photo, &b.quad)?.0));
+            }
+        }
+        Ok(seen)
+    };
+    let mut all = Vec::new();
+    std::thread::scope(|s| -> Result<()> {
+        let workers: Vec<_> = (0..effective_threads(0)).map(|_| s.spawn(work)).collect();
+        for w in workers {
+            all.extend(w.join().expect("a worker does not panic")?);
+        }
+        Ok(())
+    })?;
+    all.sort_by_key(|(i, _)| *i);
+    std::fs::write(out, all.iter().flat_map(|(_, s)| s).flat_map(|v| v.to_le_bytes()).collect::<Vec<u8>>())?;
+    Ok(())
 }
 
 /// One plate after `looks` looks at each rider.
@@ -104,15 +142,25 @@ struct PlateRow<'a> {
     x: &'a [f32],
 }
 
-pub fn features(models: &Path, labels: &Path, raw: &Path, out: &Path, threads: usize) -> Result<()> {
+pub fn features(models: &Path, labels: &Path, raw: &Path, out: &Path, threads: usize, keep: Option<&Path>) -> Result<()> {
     let (paths, labels) = labelled(labels, raw)?;
     let plate = PlateOptions::default();
     let params = RecognizeParams { models_dir: models, threads, plate: &plate, start_list: None, cache: None, keep_readings: true, thorough: true };
-    let outcomes = read_all(&paths, &params)?;
+    let readings: Vec<Option<Reading>> = match keep.filter(|k| k.is_file()) {
+        Some(k) => serde_json::from_slice(&std::fs::read(k)?).context("parsing the kept readings")?,
+        None => read_all(&paths, &params)?.into_iter().map(|o| o.reading).collect(),
+    };
+    if readings.len() != labels.len() {
+        bail!("the kept readings are of {} photos, the labels of {}", readings.len(), labels.len());
+    }
+    if let Some(k) = keep.filter(|k| !k.is_file()) {
+        std::fs::write(k, serde_json::to_vec(&readings)?)?;
+    }
+    let looks = readings.iter().flatten().flat_map(|r| &r.spots).map(|s| s.look + 1).max().unwrap_or(1);
     let mut photos = Vec::new();
-    for (l, o) in labels.iter().zip(&outcomes) {
-        let Some(all) = &o.reading else { continue };
-        let stages: Vec<_> = (1..=LOOKS.len() as u8)
+    for (l, all) in labels.iter().zip(&readings) {
+        let Some(all) = all else { continue };
+        let stages: Vec<_> = (1..=looks)
             .map(|k| {
                 let part = Reading { spots: all.spots.iter().filter(|s| s.look < k).cloned().collect(), ..all.clone() };
                 (k, score::plates(&part, &Rules::default()))

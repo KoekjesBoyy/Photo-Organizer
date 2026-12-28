@@ -11,7 +11,7 @@ use anyhow::{bail, Context, Result};
 use crate::time::PhotoMeta;
 use crate::cache::Cache;
 use crate::manifest::file_identity;
-use crate::ocr::{decode_photo, PlateReader, Pyramid, Reading, Spent, BIKE_MODEL, DET_MODEL, REC_MODEL};
+use crate::ocr::{decode_photo, PlateReader, Pyramid, Reading, Spent, MODELS};
 use crate::plate::{analyze, PlateAnalysis, PlateOptions, PlateStatus, StartList};
 use crate::score::{done_riders, keep_numbers_only, Rules};
 use crate::system;
@@ -27,7 +27,7 @@ const MAX_THREADS: usize = 16;
 const MEMORY_RESERVED: u64 = 2_500_000_000;
 const MEMORY_PER_WORKER: u64 = 600_000_000;
 /// A rider whose number is this certain is not looked at again.
-const CERTAIN: f32 = 0.9;
+const CERTAIN: f32 = 0.95;
 
 /// Lock a mutex, also after another thread panicked with it.
 pub(crate) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -45,9 +45,9 @@ pub(crate) fn panic_message(payload: Box<dyn std::any::Any + Send>) -> String {
     }
 }
 
-/// `true` when all three networks are in the folder.
+/// `true` when all networks are in the folder.
 pub fn models_ok(models_dir: &Path) -> bool {
-    [BIKE_MODEL, DET_MODEL, REC_MODEL].iter().all(|f| models_dir.join(f).is_file())
+    MODELS.iter().all(|f| models_dir.join(f).is_file())
 }
 
 /// Locate the models folder: `$MXSORT_MODELS`, then the given hints, then
@@ -160,7 +160,7 @@ pub struct RecognizeParams<'a> {
     pub cache: Option<&'a Cache>,
     /// For measuring: keep everything that was read in the outcome ...
     pub keep_readings: bool,
-    /// ... and look at every rider four times, also when its number is certain.
+    /// ... and look at every rider five times, also when its number is certain.
     pub thorough: bool,
 }
 
@@ -322,7 +322,7 @@ mod tests {
     fn models_lookup() {
         let dir = tempfile::tempdir().unwrap();
         assert!(!models_ok(dir.path()));
-        for f in [BIKE_MODEL, DET_MODEL, REC_MODEL] {
+        for f in MODELS {
             std::fs::write(dir.path().join(f), b"x").unwrap();
         }
         assert!(models_ok(dir.path()));

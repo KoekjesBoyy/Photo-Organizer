@@ -40,7 +40,7 @@ explains the rest.
 | [`crates/mxsort-cli`](crates/mxsort-cli/src/main.rs) | `mxsort`: the same from the command line, and for measuring |
 | [`app/src-tauri`](app/README.md) | the desktop app (Tauri 2) |
 | [`app/frontend`](app/frontend/README.md) | the screens: plain HTML, CSS and JavaScript |
-| [`models`](models/MODELS.md) | the three networks |
+| [`models`](models/MODELS.md) | the four networks |
 | [`bench`](bench/README.md) | measurements, and the scripts behind the networks and the pictures |
 
 Rust comes by itself with [rustup](https://rustup.rs) (the version is in `rust-toolchain.toml`);

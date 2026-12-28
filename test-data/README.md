@@ -28,6 +28,9 @@ unclassified. What is really in them is in `labels.json`, see `LABELS.md`.
 
 `web/` is a second set, for tuning: the labels of 361 photos from the open web and the list of
 where they came from. Those photos are not free to share, so they are only on Luca's computer.
+`web/boxes.csv` says of 1561 boxes in web photos whether they are on a rider's number (`plate`, 1 or
+0) and where they are (four corners, in pixels of the upright photo); `bench/plate_check.py` learns
+from the ones that are not in `web/labels.json`.
 
 ## Re-downloading
 

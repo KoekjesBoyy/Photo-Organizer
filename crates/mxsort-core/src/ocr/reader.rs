@@ -2,7 +2,7 @@
 //!
 //! The text finder is fussy: whether it sees a plate depends on how large and how tilted the
 //! number is. So every motorbike is brought to a known size first and is looked at up to
-//! four times, each time a little larger or tilted the other way, until its number is
+//! five times, each time a little larger or tilted the other way, until its number is
 //! certain or there clearly is none. Every rider in the photo gets the same treatment, also
 //! those at the edge.
 
@@ -14,18 +14,17 @@ use serde::{Deserialize, Serialize};
 
 use super::bikes::{BikeFinder, Found, Rect, Scene};
 use super::det::{Detector, GRID};
-use super::geom::{side, Quad};
+use super::geom::{bounds, side, Quad};
+use super::plates::PlateCheck;
 use super::pyramid::Pyramid;
 use super::rec::{crop_for, Read, Recognizer};
 
-pub const BIKE_MODEL: &str = "yolox_tiny.onnx";
-pub const DET_MODEL: &str = "finder.onnx";
-pub const REC_MODEL: &str = "reader.onnx";
+/// The bike finder, the text finder, the text reader and the plate check.
+pub const MODELS: [&str; 4] = ["yolox_tiny.onnx", "finder.onnx", "reader.onnx", "plates.onnx"];
 
 /// `(size of the bike in pixels, tilt in degrees)` of the looks at one rider, cheapest first.
-/// Each one finds plates the ones before it miss. Blurred and further tilted looks find still
-/// more numbers, but none that are certain enough to sort by: not worth half as much time again.
-pub const LOOKS: [(f32, f32); 4] = [(500.0, 0.0), (640.0, 20.0), (640.0, -20.0), (820.0, 20.0)];
+/// Each one finds plates the ones before it miss. A sixth and seventh find hardly any more.
+pub const LOOKS: [(f32, f32); 5] = [(500.0, 0.0), (640.0, 20.0), (640.0, -20.0), (820.0, 20.0), (1000.0, 0.0)];
 /// Riders looked at in one photo, largest first.
 const MAX_RIDERS: usize = 12;
 /// Smaller bikes (photo pixels) hold no readable number.
@@ -51,6 +50,8 @@ const MAX_ASPECT: f32 = 6.0;
 const TALL: f32 = 0.67;
 /// Anything smaller (photo pixels) is unreadable.
 const MIN_BOX: f32 = 4.0;
+/// Boxes that cover each other this much (shared part of both together) look the same to the plate check.
+const SAME_BOX: f32 = 0.7;
 
 /// A motorbike with its rider.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -94,6 +95,8 @@ pub struct Spot {
     pub quad: Quad,
     /// Spread of the brightness inside the box, 0..=128.
     pub contrast: f32,
+    /// Log-odds that this is on the number of a rider; 0 when nothing like a number was read.
+    pub plate: f32,
     pub reads: Vec<(Crop, Read)>,
 }
 
@@ -118,13 +121,17 @@ pub struct Spent {
     /// Reading it, and how many times.
     pub read: f64,
     pub reads: u32,
+    /// Checking that it is on a plate, and how many times.
+    pub check: f64,
+    pub checks: u32,
 }
 
-/// The three networks. Not shareable between threads: every worker has its own.
+/// The four networks. Not shareable between threads: every worker has its own.
 pub struct PlateReader {
     bikes: BikeFinder,
     det: Detector,
     rec: Recognizer,
+    check: PlateCheck,
     /// About the last photo.
     pub spent: Spent,
 }
@@ -132,9 +139,10 @@ pub struct PlateReader {
 impl PlateReader {
     pub fn new(models: &Path, threads: usize) -> Result<Self> {
         Ok(Self {
-            bikes: BikeFinder::new(&models.join(BIKE_MODEL), threads).context("loading the bike finder")?,
-            det: Detector::new(&models.join(DET_MODEL), threads).context("loading the text finder")?,
-            rec: Recognizer::new(&models.join(REC_MODEL), threads).context("loading the text reader")?,
+            bikes: BikeFinder::new(&models.join(MODELS[0]), threads).context("loading the bike finder")?,
+            det: Detector::new(&models.join(MODELS[1]), threads).context("loading the text finder")?,
+            rec: Recognizer::new(&models.join(MODELS[2]), threads).context("loading the text reader")?,
+            check: PlateCheck::new(&models.join(MODELS[3]), threads).context("loading the plate check")?,
             spent: Spent::default(),
         })
     }
@@ -189,9 +197,29 @@ impl PlateReader {
             let (contrast, reads) = self.read_box(photo, &quad, aspect)?;
             self.spent.read += ms(start);
             self.spent.reads += reads.len() as u32;
-            out.spots.push(Spot { rider, look, found: round(found.score, 1e4), quad, contrast: round(contrast, 10.0), reads });
+            let plate = if reads.iter().any(|(_, r)| looks_like_a_number(&r.text)) { self.plate(photo, &quad, &out.spots)? } else { 0.0 };
+            out.spots.push(Spot { rider, look, found: round(found.score, 1e4), quad, contrast: round(contrast, 10.0), plate, reads });
         }
         Ok(())
+    }
+
+    /// Is it on a plate? An earlier look may have found the same box already.
+    fn plate(&mut self, photo: &Pyramid, q: &Quad, before: &[Spot]) -> Result<f32> {
+        let b = bounds(q);
+        let same = |s: &&Spot| {
+            let o = bounds(&s.quad);
+            let i = super::bikes::intersection(&b, &o);
+            s.plate != 0.0 && i / (super::bikes::area(&b) + super::bikes::area(&o) - i).max(1e-6) >= SAME_BOX
+        };
+        if let Some(s) = before.iter().find(same) {
+            return Ok(s.plate);
+        }
+        let start = Instant::now();
+        let odds = round(self.check.check(photo, q)?, 100.0);
+        self.spent.check += ms(start);
+        self.spent.checks += 1;
+        // 0 stands for "not checked".
+        Ok(if odds == 0.0 { 0.01 } else { odds })
     }
 
     fn read_box(&mut self, photo: &Pyramid, q: &Quad, aspect: f32) -> Result<(f32, Vec<(Crop, Read)>)> {

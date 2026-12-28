@@ -9,7 +9,7 @@ folder per rider. Runs on the processor, without internet.
 | `scan.rs` | which photos are in a folder, and which of those are in a race already |
 | `recognize.rs` | reads many photos at once, one reader per worker |
 | `ocr/reader.rs` | reads one photo, one rider at a time |
-| `ocr/bikes.rs`, `det.rs`, `rec.rs` | the three networks: motorbikes, text, characters |
+| `ocr/bikes.rs`, `det.rs`, `rec.rs`, `plates.rs` | the four networks: motorbikes, text, characters, and whether it is on a number plate |
 | `ocr/pyramid.rs`, `imgops.rs`, `geom.rs`, `session.rs` | pictures and shapes for those networks |
 | `score.rs` | how likely every number is, with the start list; weights in `score_weights.in` |
 | `plate.rs` | which numbers get the photo |

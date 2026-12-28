@@ -14,14 +14,14 @@ use crate::types::Candidate;
 pub const CONFUSABLE_FACTOR: f32 = 0.85;
 /// Guesses kept per photo.
 pub const MAX_CANDIDATES: usize = 5;
-/// Less likely guesses are not worth showing.
-const MIN_CANDIDATE: f32 = 0.03;
+/// Less likely guesses are not worth showing: nine out of ten are wrong.
+const MIN_CANDIDATE: f32 = 0.1;
 
 /// The probability a number needs for its folder, from the strictness setting (0..=100).
 /// Higher = fewer wrong folders and more unknown photos. The values come from the labelled
 /// web photos, see `bench/RESULTS.md`.
 pub fn threshold_for_strictness(strictness: u8) -> f32 {
-    const POINTS: [(f32, f32); 3] = [(0.0, 0.60), (60.0, 0.87), (100.0, 0.97)];
+    const POINTS: [(f32, f32); 3] = [(0.0, 0.75), (60.0, 0.93), (100.0, 0.97)];
     let s = strictness.min(100) as f32;
     let (a, b) = if s <= POINTS[1].0 { (POINTS[0], POINTS[1]) } else { (POINTS[1], POINTS[2]) };
     a.1 + (b.1 - a.1) * (s - a.0) / (b.0 - a.0)
@@ -368,8 +368,8 @@ mod tests {
 
     #[test]
     fn strictness_mapping() {
-        assert!((threshold_for_strictness(0) - 0.60).abs() < 1e-6);
-        assert!((threshold_for_strictness(60) - 0.87).abs() < 1e-6);
+        assert!((threshold_for_strictness(0) - 0.75).abs() < 1e-6);
+        assert!((threshold_for_strictness(60) - 0.93).abs() < 1e-6);
         assert!((threshold_for_strictness(100) - 0.97).abs() < 1e-6);
         assert!((threshold_for_strictness(200) - 0.97).abs() < 1e-6);
         assert!((1..=100u8).all(|s| threshold_for_strictness(s) > threshold_for_strictness(s - 1)));

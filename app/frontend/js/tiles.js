@@ -4,6 +4,7 @@ import { picture } from './backend.js';
 import { h, fill, plate } from './dom.js';
 import { icon } from './icons.js';
 import { t, exactClock } from './i18n.js';
+import { GUESS } from './model.js';
 
 export function makeTile() {
   const img = h('img', { alt: '', decoding: 'async' });
@@ -14,9 +15,6 @@ export function makeTile() {
 
 /** At most three plates, and how many more there are. */
 export const plates = (numbers) => h('span', { class: 'plates' }, numbers.slice(0, 3).map((n) => plate(n)), numbers.length > 3 && h('span', { class: 'faint' }, `+${numbers.length - 3}`));
-
-/** From this probability on a guess is worth showing. */
-const GUESS = 0.35;
 
 export function fillTile(tile, race, id) {
   const photo = race.photo(id);

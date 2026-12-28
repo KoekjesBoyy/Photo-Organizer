@@ -2,9 +2,12 @@
 
     cargo build --release -p mxsort-cli
     ./target/release/mxsort features --labels test-data/web/labels.json \
-        --raw test-data/web/raw --out bench/out/features.json
+        --raw test-data/web/raw --out bench/out/features.json --readings bench/out/readings.json
     bench/.venv/bin/python bench/fit_score.py bench/out/features.json            # look
     bench/.venv/bin/python bench/fit_score.py bench/out/features.json --write    # and use it
+
+`--readings` keeps what was read. Delete that file when something in ocr/ changed; when only the
+clues in score.rs did, it saves reading all photos again.
 
 It is a plain logistic regression: is this plate really the number of a rider in the photo?
 The table comes from a cross-check: every photo is judged by weights fitted without it.
@@ -19,24 +22,31 @@ import numpy as np
 
 WEIGHTS = Path(__file__).resolve().parent.parent / "crates/mxsort-core/src/score_weights.in"
 FOLDS = 6
+# Seen on a handful of photos only, so what they seem to say is chance (all 22 numbers at the edge
+# of a photo happened to be right). They keep a cautious weight: a digit may be missing there.
+FIXED = {"only a person": -0.3, "at the edge": -0.9}
 
 
-def fit(X, y, w, l2):
-    """Newton's method on standardised features; returns weights for the raw ones."""
+def fit(X, y, w, l2, fixed):
+    """Newton's method on standardised features; returns weights for the raw ones. `fixed` are
+    the weights that are given, by column."""
+    given = np.zeros(X.shape[1])
+    given[list(fixed)] = list(fixed.values())
+    offset, X = X @ given, np.where(given != 0, 0, X)
     mu, sd = X.mean(0), X.std(0) + 1e-9
     mu[0], sd[0] = 0, 1  # the bias
     Z, b = (X - mu) / sd, np.zeros(X.shape[1])
     reg = np.eye(X.shape[1]) * l2
     reg[0, 0] = 1e-6
     for _ in range(100):
-        p = 1 / (1 + np.exp(-Z @ b))
+        p = 1 / (1 + np.exp(-Z @ b - offset))
         step = np.linalg.solve((Z * (w * p * (1 - p))[:, None]).T @ Z + reg, Z.T @ (w * (p - y)) + reg @ b)
         b -= step
         if abs(step).max() < 1e-8:
             break
     out = b / sd
     out[0] = b[0] - (b[1:] * mu[1:] / sd[1:]).sum()
-    return out
+    return np.where(given != 0, given, out)
 
 
 def training_rows(photos):
@@ -85,7 +95,7 @@ def numbers(photo, weights):
 
 def table(photos, scores):
     print("needs   right  wrong  unknown  |  wrong without number  |  riders found  |  wrong folder")
-    for t in (0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.93, 0.95, 0.97):
+    for t in (0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.87, 0.9, 0.93, 0.95, 0.97):
         right = wrong = unknown = empty_wrong = found = riders = 0
         for p, s in zip(photos, scores):
             got = {n for n, v in s.items() if v >= t}
@@ -105,16 +115,17 @@ def table(photos, scores):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("features", type=Path)
-    ap.add_argument("--l2", type=float, default=2.0)
+    ap.add_argument("--l2", type=float, default=8.0)
     ap.add_argument("--write", action="store_true", help="replace score_weights.in")
     a = ap.parse_args()
     data = json.loads(a.features.read_text())
     names, photos = data["features"], data["photos"]
+    fixed = {names.index(n): v for n, v in FIXED.items()}
 
     fold = np.random.default_rng(0).permutation(len(photos)) % FOLDS
     scores = [None] * len(photos)
     for k in range(FOLDS):
-        w = fit(*training_rows([p for p, f in zip(photos, fold) if f != k]), a.l2)
+        w = fit(*training_rows([p for p, f in zip(photos, fold) if f != k]), a.l2, fixed)
         for i in np.flatnonzero(fold == k):
             scores[i] = numbers(photos[i], w)
     X, y, w = training_rows(photos)
@@ -129,7 +140,7 @@ def main():
         if hits:
             print(f"{lo:.2f}-{min(hi, 1):.2f}    {np.mean(hits):.2f}  ({len(hits)})")
 
-    weights = fit(X, y, w, a.l2)
+    weights = fit(X, y, w, a.l2, fixed)
     if a.write:
         lines = [f"    {v:.4f}, // {n}" for v, n in zip(weights, names)]
         WEIGHTS.write_text("[\n" + "\n".join(lines) + "\n]\n")
